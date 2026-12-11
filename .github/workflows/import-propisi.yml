@@ -1,0 +1,47 @@
+name: Import Hanzi worksheets
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'propisi-package/**'
+      - '.github/workflows/import-propisi.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Reassemble and verify the archive
+        shell: bash
+        run: |
+          cat propisi-package/part-*.bin > /tmp/propisi.zip
+          echo "5754b12c8a45db58a8c4fbe5409c8190ac8f66a559cb758a3c686e39cb4f50a1  /tmp/propisi.zip" | sha256sum -c -
+      - name: Extract into propisi folder
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          target = Path("propisi")
+          target.mkdir(exist_ok=True)
+          with ZipFile("/tmp/propisi.zip") as archive:
+              for item in archive.infolist():
+                  p = PurePosixPath(item.filename)
+                  if p.is_absolute() or ".." in p.parts:
+                      raise ValueError(f"Unsafe archive entry: {item.filename}")
+              archive.extractall(target)
+          assert (target / "index.html").is_file()
+          print("Extracted successfully")
+          PY
+      - name: Commit extracted site files
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f propisi/
+          git rm -r --quiet propisi-package
+          git commit -m "Publish full Hanzi worksheets app" || exit 0
+          git push origin HEAD:main
