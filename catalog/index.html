@@ -54,11 +54,20 @@ footer{background:var(--ink);color:#fffdec;padding:39px 0}footer .foot{display:f
 .logo{flex-shrink:0;gap:0}
 .header-inner{min-height:110px}
 @media(max-width:590px){.brand-logo-full{width:148px}.header-inner{min-height:80px}}
+
+/* Brand-matched header: crop only the mascot from the uploaded transparent logo */
+.logo{display:flex;align-items:center;gap:8px;flex-shrink:0;text-decoration:none;letter-spacing:normal}
+.mandarin-mascot{display:block;flex:none;width:93px;height:110px;background-image:url("./assets/mandarinskii-play-logo.webp");background-repeat:no-repeat;background-size:356px 177px;background-position:-135px 0}
+.brand-wordmark{display:inline-block;font:900 clamp(17px,2.1vw,25px)/1 'Nunito',system-ui,sans-serif;letter-spacing:-.055em;color:#fa7327;white-space:nowrap}
+.brand-play-green{display:inline-block;font:900 15px/1 'Nunito',system-ui,sans-serif;letter-spacing:.025em;background:#7d9d3b;color:white;padding:8px 11px;border-radius:10px;transform:rotate(-4deg);margin-left:3px}
+.header-inner{min-height:110px}
+@media(max-width:850px){.brand-wordmark{font-size:21px}}
+@media(max-width:590px){.header-inner{min-height:81px}.mandarin-mascot{width:63px;height:78px;background-size:267px 133px;background-position:-101px 0}.brand-wordmark{font-size:16px}.brand-play-green{font-size:11px;padding:6px 7px}.logo{gap:4px}.header-cta{display:none}}
 </style>
 </head>
 <body>
 <header class="site-header"><div class="shell header-inner">
-<a class="logo" href="./" aria-label="Мандаринский PLAY"><img class="brand-logo-full" src="./assets/mandarinskii-play-logo.webp" alt="Мандаринский PLAY" width="220" height="109"></a>
+<a class="logo" href="./" aria-label="Мандаринский PLAY"><span class="mandarin-mascot" aria-hidden="true"></span><span class="brand-wordmark">МАНДАРИНСКИЙ</span><span class="brand-play-green">PLAY</span></a>
 <nav aria-label="Навигация"><a href="#catalog">Игры и прописи</a><a href="https://mandarinskii.ru/" target="_blank" rel="noopener noreferrer">О проекте</a></nav>
 <a class="header-cta" href="https://mandarinskii.ru/" target="_blank" rel="noopener noreferrer">ОСНОВНОЙ САЙТ ↗</a>
 </div></header>
