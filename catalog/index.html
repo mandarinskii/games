@@ -52,22 +52,22 @@ footer{background:var(--ink);color:#fffdec;padding:39px 0}footer .foot{display:f
 .brand-logo{display:block;width:clamp(144px,20vw,220px);height:auto;max-height:70px;object-fit:contain}.logo .brand-play{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.08em;background:var(--lime);padding:5px 8px;border-radius:7px;transform:rotate(-4deg);margin-left:3px}.logo{gap:7px}@media(max-width:590px){.brand-logo{width:148px}.logo .brand-play{font-size:10px;padding:4px 6px}}
 .brand-logo-full{display:block;width:220px;max-width:100%;height:auto;object-fit:contain}
 .logo{flex-shrink:0;gap:0}
-.header-inner{min-height:110px}
+.header-inner{min-height:88px}
 @media(max-width:590px){.brand-logo-full{width:148px}.header-inner{min-height:80px}}
 
 /* Brand-matched header: crop only the mascot from the uploaded transparent logo */
 .logo{display:flex;align-items:center;gap:8px;flex-shrink:0;text-decoration:none;letter-spacing:normal}
-.mandarin-mascot{display:block;flex:none;width:93px;height:110px;background-image:url("./assets/mandarinskii-play-logo.webp");background-repeat:no-repeat;background-size:356px 177px;background-position:-135px 0}
-.brand-wordmark{display:inline-block;font:900 clamp(17px,2.1vw,25px)/1 'Nunito',system-ui,sans-serif;letter-spacing:-.055em;color:#fa7327;white-space:nowrap}
+.mandarin-mascot{display:block;flex:none;width:56px;height:66px;background-image:url("./assets/mandarinskii-play-logo.webp");background-repeat:no-repeat;background-size:214px 106px;background-position:-81px 0}
+.brand-wordmark-image{display:block;width:270px;max-width:100%;height:auto;object-fit:contain;mix-blend-mode:multiply}
 .logo .brand-play-green{display:inline-block;font:900 15px/1 'Nunito',system-ui,sans-serif;letter-spacing:.025em;background:#7d9d3b;color:white;padding:8px 11px;border-radius:10px;transform:rotate(-4deg);margin-left:3px}
 .header-inner{min-height:110px}
-@media(max-width:850px){.brand-wordmark{font-size:21px}}
-@media(max-width:590px){.header-inner{min-height:81px}.mandarin-mascot{width:63px;height:78px;background-size:267px 133px;background-position:-101px 0}.brand-wordmark{font-size:16px}.logo .brand-play-green{font-size:11px;padding:6px 7px}.logo{gap:4px}.header-cta{display:none}}
+@media(max-width:850px){.brand-wordmark-image{width:218px}}
+@media(max-width:590px){.header-inner{min-height:76px}.mandarin-mascot{width:43px;height:51px;background-size:164px 81px;background-position:-62px 0}.brand-wordmark-image{width:175px}.logo .brand-play-green{font-size:11px;padding:6px 7px}.logo{gap:3px}.header-cta{display:none}}
 </style>
 </head>
 <body>
 <header class="site-header"><div class="shell header-inner">
-<a class="logo" href="./" aria-label="Мандаринский PLAY"><span class="mandarin-mascot" aria-hidden="true"></span><span class="brand-wordmark">МАНДАРИНСКИЙ</span><span class="brand-play-green">PLAY</span></a>
+<a class="logo" href="./" aria-label="Мандаринский PLAY"><span class="mandarin-mascot" aria-hidden="true"></span><img class="brand-wordmark-image" src="./assets/mandarinskii-wordmark.webp" alt="МАНДАРИНСКИЙ" width="270" height="56"><span class="brand-play-green">PLAY</span></a>
 <nav aria-label="Навигация"><a href="#catalog">Игры и прописи</a><a href="https://mandarinskii.ru/" target="_blank" rel="noopener noreferrer">О проекте</a></nav>
 <a class="header-cta" href="https://mandarinskii.ru/" target="_blank" rel="noopener noreferrer">ОСНОВНОЙ САЙТ ↗</a>
 </div></header>
