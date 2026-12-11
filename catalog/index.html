@@ -36,7 +36,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(43px,6.1vw,81px);line-height:1.02;let
 .filters{display:flex;gap:12px;margin:27px 0 28px;flex-wrap:wrap}.input-wrap{position:relative;flex:1 1 270px}.input-wrap:before{content:"⌕";font-size:25px;position:absolute;left:17px;top:6px;pointer-events:none}
 .filters input,.filters select{height:52px;border:1.8px solid var(--ink);border-radius:15px;background:var(--cream);color:var(--ink);padding:0 17px;min-width:0;font-weight:800}.filters input{width:100%;padding-left:47px}.filters select{flex:1 1 170px;max-width:220px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.game-card{background:var(--cream);border:2px solid var(--ink);border-radius:23px;overflow:hidden;display:flex;flex-direction:column;box-shadow:7px 8px 0 #dfe3b8;transition:transform .2s,box-shadow .2s}.game-card:hover{transform:translateY(-5px);box-shadow:10px 12px 0 #dfe3b8}
-.cover{height:245px;background:#dce7dc;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden}.cover.beach{background:#b4dce7}.cover.hanzi{background:#f9ddad}
+.cover{height:245px;background:#dce7dc;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden}.cover.beach{background:#b4dce7}.cover.hanzi{background:#f9ddad}.cover.duanwu{background:#e2e093}
 .cover:before{content:"";width:230px;height:230px;position:absolute;border:2px solid var(--ink);border-radius:49% 51% 58% 42%;background:#fffaf0;transform:rotate(22deg)}
 .cover-icon{position:relative;font-size:112px;filter:drop-shadow(3px 7px 0 #00000012);transform:rotate(-8deg)}.cover.hanzi .cover-icon{font-size:100px}
 .cover-stamp{position:absolute;top:18px;left:19px;padding:7px 13px;background:var(--cream);border:1.5px solid var(--ink);border-radius:22px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:900}
@@ -130,7 +130,7 @@ footer small{opacity:1}footer .foot{font-size:13px}
 <div class="section-top"><div><div class="label">Мандаринский PLAY / 探索</div><h2 class="magic-heading"><span class="orange-word">Выбирай</span> <span class="green-word">и играй</span><img src="./assets/sparkle.webp" alt="" aria-hidden="true"></h2></div><span class="count" id="counter" aria-live="polite"></span></div>
 <div class="filters"><label class="input-wrap"><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Поиск</span><input id="search" type="search" placeholder="Найти игру или тему…" aria-label="Поиск по играм"></label>
 <select id="level" aria-label="Уровень"><option value="">Все уровни</option><option>Начальный</option><option>HSK 1</option><option>HSK 2</option><option>HSK 3</option><option>YCT</option></select>
-<select id="topic" aria-label="Тема"><option value="">Все темы</option><option>Лексика</option><option>Фонетика</option><option>Чтение</option></select></div>
+<select id="topic" aria-label="Тема"><option value="">Все темы</option><option>Лексика</option><option>Фонетика</option><option>Чтение</option><option>Культура</option></select></div>
 <div class="cards" id="games"></div><p class="empty" id="empty" hidden>По вашему запросу игр пока нет. Попробуйте другой фильтр.</p>
 </div></section>
 <section class="callout"><div class="shell callout-inner"><div><h2 class="magic-heading callout-title"><span class="orange-word">Каждый урок</span> может быть <span class="green-word">волшебным!</span></h2><p>Больше материалов, презентаций и идей — на сайте «Мандаринский».</p></div><a class="btn" href="https://mandarinskii.ru/" target="_blank" rel="noopener noreferrer">ПЕРЕЙТИ НА САЙТ ↗</a></div></section>
@@ -140,7 +140,8 @@ footer small{opacity:1}footer .foot{font-size:13px}
 "use strict";
 const games=[
 {name:"你去海边带什么？",description:"Что возьмёшь с собой на море? Интерактивная игра для тренировки китайской лексики.",level:"Начальный",topic:"Лексика",emoji:"🏖️",cover:"beach",url:"../",type:"Интерактивная игра"},
-{name:"Прописи иероглифов",description:"Создавай свои прописи: порядок черт, пиньинь, тренировка написания и листы для печати.",level:"Начальный",topic:"Лексика",emoji:"✍️",cover:"hanzi",url:"../propisi/",type:"Генератор прописей"}
+{name:"Прописи иероглифов",description:"Создавай свои прописи: порядок черт, пиньинь, тренировка написания и листы для печати.",level:"Начальный",topic:"Лексика",emoji:"✍️",cover:"hanzi",url:"../propisi/",type:"Генератор прописей"},
+{name:"端午节 — Праздник драконьих лодок",description:"Шесть уровней: викторина о празднике, слова, фонетика, предложения и фабрика цзунцзы. Играй самостоятельно или командами.",level:"Начальный",topic:"Культура",emoji:"🐉",cover:"duanwu",url:"../duanwu/",type:"Интерактивная игра"}
 ];
 const grid=document.getElementById("games"),empty=document.getElementById("empty"),counter=document.getElementById("counter");
 const search=document.getElementById("search"),level=document.getElementById("level"),topic=document.getElementById("topic");

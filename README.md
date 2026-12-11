@@ -7,3 +7,9 @@
 Приложение доступно по адресу: https://mandarinskii.github.io/games/propisi/
 
 Каталог игр: https://mandarinskii.github.io/games/catalog/
+
+## 端午节 — Праздник драконьих лодок
+
+Шесть игровых уровней для одного игрока или команд: викторина, слова, фонетика, предложения и фабрика цзунцзы.
+
+Игра: https://mandarinskii.github.io/games/duanwu/
