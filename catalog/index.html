@@ -98,6 +98,22 @@ footer small{opacity:1}footer .foot{font-size:13px}
 @media(min-width:1000px){.magic-wand{right:1%}}
 @media(max-width:850px){.magic-wand{right:0;width:58px}.magic-star-two{right:5%;top:82px}.cover{height:170px}}
 @media(max-width:590px){.catalog{padding-top:45px}.magic-heading img{width:37px;height:37px;margin-left:3px}.magic-wand{display:none}.magic-star-one{width:43px;top:-25px;right:0}.magic-star-two{width:33px;top:85px;right:2%;opacity:.55}.magic-heading .orange-word,.magic-heading .green-word{-webkit-text-stroke:3px #fffdf5}.cover{height:150px}.cover-icon{width:27px;height:27px;font-size:15px}.cover-icon img{width:18px;height:18px}.card-body{padding:20px}.callout{padding:26px 0}footer{padding:13px 0}}
+
+/* Compact game cards: shrink the entire tile, not just its icon */
+.cards{grid-template-columns:repeat(auto-fill,minmax(230px,300px));gap:22px;justify-content:start}
+.game-card{width:100%;border-radius:19px}
+.cover{height:122px}
+.cover-icon{width:76px;height:76px;font-size:43px;box-shadow:0 3px 10px #303f2320}
+.cover-icon img{width:53px;height:53px}
+.cover-stamp{top:12px;left:12px;font-size:9px;padding:5px 9px}
+.corner{font-size:17px;right:13px;bottom:10px}
+.card-body{padding:17px 18px 19px}
+.card-body h3{font-size:22px;margin-bottom:8px}
+.card-body p{font-size:14px;line-height:1.45;margin-bottom:13px}
+.card-meta{font-size:10px}
+.card-link{font-size:11px;padding:10px 13px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{height:125px}}
+@media(max-width:590px){.cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.cover{height:115px}.cover-icon{width:70px;height:70px;font-size:40px}.cover-icon img{width:49px;height:49px}}
 </style>
 </head>
 <body>
