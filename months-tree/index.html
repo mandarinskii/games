@@ -1,0 +1,4547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>月份树 · Дерево месяцев</title>
+  <style>
+    :root {
+      --ink: #464c10;
+      --olive: #abb654;
+      --olive-dark: #89953d;
+      --leaf: #b8dd83;
+      --leaf-deep: #8fbe62;
+      --sky: #cceffc;
+      --pink: #ffd3df;
+      --yellow: #fff0a6;
+      --cream: #fffaf0;
+      --white: #ffffff;
+      --shadow: 0 12px 26px rgba(97, 108, 39, 0.16);
+      --soft-shadow: 0 8px 18px rgba(97, 108, 39, 0.12);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 11% 17%, rgba(255, 211, 223, 0.7) 0 90px, transparent 92px),
+        radial-gradient(circle at 86% 12%, rgba(255, 240, 166, 0.85) 0 110px, transparent 112px),
+        radial-gradient(circle at 82% 82%, rgba(204, 239, 252, 0.95) 0 150px, transparent 152px),
+        linear-gradient(180deg, #fffdf8 0%, #f1fbef 100%);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .game {
+      width: min(1440px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: clamp(14px, 2vw, 28px);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 14px clamp(14px, 2vw, 24px);
+      background: rgba(255, 255, 255, 0.78);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: clamp(26px, 4.4vw, 54px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .title-block p {
+      margin: 8px 0 0;
+      font-size: clamp(14px, 1.7vw, 18px);
+      font-weight: 700;
+      color: #6f782b;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quick-jump {
+      display: none;
+    }
+
+    .score {
+      min-width: 94px;
+      padding: 12px 18px;
+      text-align: center;
+      background: var(--yellow);
+      border: 3px solid var(--white);
+      border-radius: 999px;
+      box-shadow: var(--soft-shadow);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .btn,
+    .toggle {
+      min-height: 48px;
+      padding: 11px 18px;
+      color: var(--ink);
+      background: var(--white);
+      border: 3px solid var(--white);
+      border-radius: 999px;
+      box-shadow: var(--soft-shadow);
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn.primary {
+      color: var(--white);
+      background: var(--olive);
+    }
+
+    .btn:hover,
+    .toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px rgba(97, 108, 39, 0.16);
+    }
+
+    .btn:disabled,
+    .toggle:disabled {
+      opacity: 0.45;
+      cursor: default;
+      transform: none;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--sky);
+    }
+
+    .lesson-nav,
+    .book-nav {
+      position: relative;
+      display: grid;
+      gap: 12px;
+      padding: 12px clamp(12px, 2vw, 20px);
+      background:
+        linear-gradient(90deg, rgba(255, 240, 166, 0.42), rgba(255, 255, 255, 0.86), rgba(204, 239, 252, 0.42));
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+      z-index: 10;
+    }
+
+    .lesson-nav {
+      grid-template-columns: repeat(6, minmax(110px, 1fr));
+      align-items: stretch;
+    }
+
+    .lesson-step {
+      min-height: 58px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      color: rgba(70, 76, 16, 0.72);
+      background: rgba(255, 255, 255, 0.72);
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      box-shadow: 0 5px 12px rgba(97, 108, 39, 0.08);
+      cursor: pointer;
+      font-weight: 900;
+      text-align: left;
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .lesson-step:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+    }
+
+    .lesson-step.active {
+      color: var(--ink);
+      background: #fff0a6;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .lesson-step.done {
+      color: #4f751d;
+      background: #eef9dd;
+    }
+
+    .lesson-number {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      background: var(--olive);
+      border-radius: 50%;
+      font-size: 15px;
+    }
+
+    .lesson-name {
+      min-width: 0;
+      font-size: 15px;
+      line-height: 1.12;
+    }
+
+    .book-nav {
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+    }
+
+    .book-page-label {
+      display: grid;
+      place-items: center;
+      min-height: 48px;
+      color: #6f782b;
+      background: rgba(255, 255, 255, 0.74);
+      border: 3px solid var(--white);
+      border-radius: 999px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .switch {
+      width: 42px;
+      height: 24px;
+      padding: 3px;
+      display: inline-flex;
+      justify-content: flex-end;
+      background: var(--olive);
+      border-radius: 999px;
+      transition: justify-content 0.2s ease, background 0.2s ease;
+    }
+
+    .switch::before {
+      content: "";
+      width: 18px;
+      height: 18px;
+      background: var(--white);
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(70, 76, 16, 0.18);
+    }
+
+    body.hide-pinyin .switch {
+      justify-content: flex-start;
+      background: #b9c1c4;
+    }
+
+    .playground {
+      display: grid;
+      grid-template-columns: minmax(640px, 1fr) minmax(300px, 390px);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .slide[hidden] {
+      display: none;
+    }
+
+    .slide:not([hidden]) {
+      animation: pageOpen 0.34s ease both;
+      transform-origin: center left;
+    }
+
+    .tree-panel,
+    .cards-panel {
+      position: relative;
+      min-height: 620px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .tree-panel {
+      display: grid;
+      place-items: center;
+      padding: 8px;
+    }
+
+    .cloud {
+      position: absolute;
+      width: 170px;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 999px;
+      filter: blur(0.2px);
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud::before {
+      width: 72px;
+      height: 72px;
+      left: 24px;
+      top: -30px;
+    }
+
+    .cloud::after {
+      width: 88px;
+      height: 88px;
+      right: 18px;
+      top: -42px;
+    }
+
+    .cloud.one {
+      left: 5%;
+      top: 11%;
+      transform: rotate(-5deg);
+    }
+
+    .cloud.two {
+      right: 6%;
+      top: 18%;
+      transform: scale(0.82) rotate(4deg);
+    }
+
+    .tree-wrap {
+      position: relative;
+      width: min(100%, 820px);
+      aspect-ratio: 1.08 / 1;
+    }
+
+    .tree-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .leaf-slot {
+      position: absolute;
+      width: clamp(116px, 13.2vw, 158px);
+      height: clamp(82px, 9.3vw, 108px);
+      display: grid;
+      place-items: center;
+      border-radius: 68% 42% 66% 42% / 58% 48% 68% 48%;
+      background:
+        radial-gradient(circle at 31% 28%, rgba(255, 255, 255, 0.55), transparent 28%),
+        linear-gradient(135deg, #cff09a, var(--leaf));
+      border: 4px solid var(--white);
+      box-shadow: var(--soft-shadow);
+      transform: translate(-50%, -50%) rotate(var(--r));
+      transition: transform 0.22s ease, filter 0.22s ease;
+      z-index: 3;
+    }
+
+    .leaf-slot::before {
+      content: "";
+      position: absolute;
+      left: 17%;
+      top: 52%;
+      width: 66%;
+      height: 3px;
+      background: rgba(98, 138, 58, 0.25);
+      border-radius: 999px;
+      transform: rotate(-14deg);
+    }
+
+    .leaf-slot::after {
+      content: attr(data-label);
+      position: absolute;
+      inset: auto auto 7px 50%;
+      transform: translateX(-50%);
+      max-width: 88%;
+      padding: 3px 8px;
+      color: rgba(70, 76, 16, 0.55);
+      background: rgba(255, 255, 255, 0.48);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .leaf-slot.ready {
+      outline: 4px dashed rgba(255, 255, 255, 0.9);
+      outline-offset: -13px;
+    }
+
+    .leaf-slot.hover {
+      filter: brightness(1.05) saturate(1.08);
+      transform: translate(-50%, -50%) rotate(var(--r)) scale(1.06);
+    }
+
+    .leaf-slot.correct {
+      animation: leafHappy 0.72s ease both;
+      background:
+        radial-gradient(circle at 31% 28%, rgba(255, 255, 255, 0.62), transparent 30%),
+        linear-gradient(135deg, #dff7a9, #9bd875);
+    }
+
+    .leaf-slot.filled::after {
+      display: none;
+    }
+
+    .slot-inner {
+      position: relative;
+      z-index: 2;
+      width: 84%;
+      min-height: 58px;
+      display: grid;
+      place-items: center;
+    }
+
+    .cards-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cards-panel h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .hint {
+      min-height: 44px;
+      margin: 0;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      color: #6f782b;
+      background: rgba(255, 240, 166, 0.6);
+      border: 2px solid var(--white);
+      border-radius: 16px;
+      font-weight: 800;
+    }
+
+    .hint.success {
+      color: #4f751d;
+      background: rgba(207, 240, 154, 0.78);
+    }
+
+    .hint.try {
+      color: #8c5a62;
+      background: rgba(255, 211, 223, 0.78);
+    }
+
+    .cards {
+      flex: 1;
+      align-content: start;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .month-card {
+      position: relative;
+      min-height: 86px;
+      padding: 10px 8px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 31% 28%, rgba(255, 255, 255, 0.6), transparent 29%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0)),
+        var(--card-color);
+      border: 4px solid var(--white);
+      border-radius: 68% 42% 66% 42% / 58% 48% 68% 48%;
+      box-shadow: var(--soft-shadow);
+      cursor: grab;
+      overflow: hidden;
+      touch-action: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+      z-index: 8;
+    }
+
+    .month-card::before {
+      content: "";
+      position: absolute;
+      left: 17%;
+      top: 52%;
+      width: 66%;
+      height: 3px;
+      background: rgba(98, 138, 58, 0.18);
+      border-radius: 999px;
+      transform: rotate(-14deg);
+      pointer-events: none;
+    }
+
+    .month-card::after {
+      content: "";
+      position: absolute;
+      inset: 8px auto auto 18%;
+      width: 26px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 50%;
+      transform: rotate(-18deg);
+      pointer-events: none;
+    }
+
+    .month-card:active {
+      cursor: grabbing;
+    }
+
+    .month-card:hover {
+      transform: translateY(-2px) rotate(-1deg);
+      box-shadow: 0 13px 21px rgba(97, 108, 39, 0.15);
+    }
+
+    .month-card.dragging {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: var(--drag-width);
+      pointer-events: none;
+      transform: translate(var(--drag-x), var(--drag-y)) rotate(2deg) scale(1.04);
+      box-shadow: 0 20px 34px rgba(70, 76, 16, 0.22);
+      z-index: 1000;
+    }
+
+    .month-card.placed {
+      width: 100%;
+      min-height: 60px;
+      padding: 8px 9px;
+      cursor: default;
+      transform: none;
+      box-shadow: 0 6px 14px rgba(97, 108, 39, 0.12);
+    }
+
+    .month-card .hanzi,
+    .month-card .pinyin {
+      position: relative;
+      z-index: 2;
+    }
+
+    .month-card .hanzi {
+      display: block;
+      font-size: clamp(24px, 2.2vw, 34px);
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .month-card .pinyin {
+      display: block;
+      margin-top: 7px;
+      font-size: clamp(13px, 1.1vw, 16px);
+      line-height: 1;
+      color: #6f782b;
+      font-weight: 900;
+    }
+
+    body.hide-pinyin .pinyin,
+    body.hide-pinyin .stroke-pinyin {
+      display: none;
+    }
+
+    .celebration {
+      position: absolute;
+      inset: 0;
+      display: none;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .celebration.show {
+      display: block;
+    }
+
+    .final-message {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: min(86%, 620px);
+      padding: 22px;
+      text-align: center;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.9);
+      border: 4px solid var(--white);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      transform: translate(-50%, -50%) scale(0.88);
+      opacity: 0;
+      z-index: 25;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .final-message.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .final-message strong {
+      display: block;
+      font-size: clamp(28px, 4vw, 52px);
+      line-height: 1.1;
+    }
+
+    .final-message span {
+      display: block;
+      margin-top: 8px;
+      color: #6f782b;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .star {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #ffd95c;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 56%, 79% 91%, 50% 69%, 21% 91%, 32% 56%, 2% 35%, 39% 35%);
+      animation: sparkle 1.35s ease-in-out infinite;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 12px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--c);
+      animation: confettiFall 1.7s ease-in infinite;
+    }
+
+    .complete .leaf-slot {
+      animation: treeAlive 2.4s ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    .drag-placeholder {
+      min-height: 86px;
+      border: 3px dashed rgba(171, 182, 84, 0.32);
+      border-radius: 68% 42% 66% 42% / 58% 48% 68% 48%;
+      background: rgba(255, 255, 255, 0.38);
+    }
+
+    .character-slide {
+      position: relative;
+      min-height: 700px;
+      padding: clamp(16px, 2vw, 28px);
+      display: grid;
+      grid-template-columns: minmax(520px, 1.1fr) minmax(320px, 0.9fr);
+      gap: 18px;
+      background:
+        radial-gradient(circle at 9% 12%, rgba(255, 217, 92, 0.38) 0 70px, transparent 72px),
+        radial-gradient(circle at 89% 18%, rgba(255, 211, 223, 0.6) 0 100px, transparent 102px),
+        radial-gradient(circle at 82% 84%, rgba(204, 239, 252, 0.85) 0 130px, transparent 132px),
+        rgba(255, 255, 255, 0.72);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .character-slide::before,
+    .character-slide::after {
+      content: attr(data-character);
+      position: absolute;
+      color: rgba(255, 217, 92, 0.23);
+      font-size: 210px;
+      font-weight: 900;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .character-slide::before {
+      right: 3%;
+      top: 2%;
+      transform: rotate(10deg);
+    }
+
+    .character-slide::after {
+      left: 2%;
+      bottom: -42px;
+      transform: rotate(-13deg);
+    }
+
+    .lesson-panel {
+      position: relative;
+      z-index: 2;
+      padding: clamp(14px, 1.8vw, 22px);
+      background: rgba(255, 255, 255, 0.82);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .star-field {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .star-field span {
+      position: absolute;
+      width: var(--s);
+      height: var(--s);
+      background: var(--c);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 56%, 79% 91%, 50% 69%, 21% 91%, 32% 56%, 2% 35%, 39% 35%);
+      opacity: 0.78;
+      transform: rotate(var(--r));
+      animation: sparkle 1.8s ease-in-out infinite;
+      animation-delay: var(--d);
+    }
+
+    .character-slide[data-theme="star"] .star-field span {
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 56%, 79% 91%, 50% 69%, 21% 91%, 32% 56%, 2% 35%, 39% 35%);
+    }
+
+    .character-slide[data-theme="period"] .star-field span {
+      border-radius: 8px;
+      clip-path: none;
+    }
+
+    .character-slide[data-theme="sky"] .star-field span {
+      height: calc(var(--s) * 0.52);
+      border-radius: 999px;
+      clip-path: none;
+    }
+
+    .character-slide[data-theme="sun"] .star-field span {
+      border-radius: 50%;
+      clip-path: none;
+      box-shadow: 0 0 0 8px rgba(255, 217, 92, 0.2);
+    }
+
+    .character-hero {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .big-character {
+      width: clamp(118px, 14vw, 170px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      color: #111111;
+      background:
+        linear-gradient(90deg, transparent 49%, rgba(70, 76, 16, 0.12) 49% 51%, transparent 51%),
+        linear-gradient(0deg, transparent 49%, rgba(70, 76, 16, 0.12) 49% 51%, transparent 51%),
+        linear-gradient(45deg, transparent 49.4%, rgba(70, 76, 16, 0.1) 49.4% 50.6%, transparent 50.6%),
+        linear-gradient(-45deg, transparent 49.4%, rgba(70, 76, 16, 0.1) 49.4% 50.6%, transparent 50.6%),
+        #ffffff;
+      border: 3px solid #c8c8c8;
+      border-radius: 8px;
+      font-family: "KaiTi", "STKaiti", "SimSun", serif;
+      font-size: clamp(86px, 10vw, 126px);
+      font-weight: 700;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .character-info h2 {
+      margin: 0;
+      font-size: clamp(30px, 4.4vw, 56px);
+      line-height: 1;
+    }
+
+    .character-info p {
+      margin: 8px 0 0;
+      color: #6f782b;
+      font-size: clamp(16px, 1.8vw, 22px);
+      font-weight: 900;
+    }
+
+    .lesson-progress {
+      display: inline-flex;
+      margin-top: 10px;
+      padding: 7px 12px;
+      background: var(--yellow);
+      border: 2px solid var(--white);
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .task-list {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0 18px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task-list li {
+      padding: 10px 14px;
+      background: rgba(255, 240, 166, 0.55);
+      border: 2px solid var(--white);
+      border-radius: 16px;
+      font-weight: 900;
+    }
+
+    .copybook {
+      overflow: hidden;
+      background: #ffffff;
+      border: 3px solid #c7c7c7;
+      border-radius: 14px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .copybook-image {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .stroke-row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      border-bottom: 2px solid #c7c7c7;
+    }
+
+    .mini-cell {
+      position: relative;
+      min-height: 52px;
+      display: grid;
+      place-items: center;
+      border-right: 2px solid #d6d6d6;
+      background:
+        linear-gradient(45deg, transparent 48.5%, rgba(170, 170, 170, 0.25) 49% 51%, transparent 51.5%),
+        linear-gradient(-45deg, transparent 48.5%, rgba(170, 170, 170, 0.25) 49% 51%, transparent 51.5%),
+        #ffffff;
+      color: #111111;
+      font-family: "KaiTi", "STKaiti", "SimSun", serif;
+      font-size: 34px;
+      font-weight: 700;
+    }
+
+    .mini-cell:last-child,
+    .practice-cell:last-child {
+      border-right: 0;
+    }
+
+    .mini-cell .stroke-mark {
+      position: absolute;
+      color: #e93c38;
+      font: 900 18px/1 "Trebuchet MS", Arial, sans-serif;
+      transform: rotate(-10deg);
+    }
+
+    .pinyin-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 2px solid #c7c7c7;
+    }
+
+    .pinyin-box {
+      min-height: 54px;
+      display: grid;
+      place-items: center;
+      border-right: 2px solid #c7c7c7;
+      background: repeating-linear-gradient(0deg, #ffffff 0 17px, #d9d9d9 18px 19px);
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .practice-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .practice-cell {
+      min-height: clamp(132px, 17vw, 210px);
+      display: grid;
+      place-items: center;
+      border-right: 2px solid #c7c7c7;
+      background:
+        linear-gradient(90deg, transparent 49.5%, rgba(170, 170, 170, 0.22) 49.5% 50.5%, transparent 50.5%),
+        linear-gradient(0deg, transparent 49.5%, rgba(170, 170, 170, 0.22) 49.5% 50.5%, transparent 50.5%),
+        linear-gradient(45deg, transparent 49.5%, rgba(170, 170, 170, 0.18) 49.5% 50.5%, transparent 50.5%),
+        linear-gradient(-45deg, transparent 49.5%, rgba(170, 170, 170, 0.18) 49.5% 50.5%, transparent 50.5%),
+        #ffffff;
+      font-family: "KaiTi", "STKaiti", "SimSun", serif;
+      font-size: clamp(96px, 13vw, 162px);
+      font-weight: 700;
+    }
+
+    .practice-cell.example {
+      color: #111111;
+    }
+
+    .practice-cell.trace {
+      color: rgba(0, 0, 0, 0.22);
+    }
+
+    .writing-board {
+      display: grid;
+      gap: 14px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      min-height: 360px;
+      background:
+        linear-gradient(90deg, transparent 49.5%, rgba(70, 76, 16, 0.18) 49.5% 50.5%, transparent 50.5%),
+        linear-gradient(0deg, transparent 49.5%, rgba(70, 76, 16, 0.18) 49.5% 50.5%, transparent 50.5%),
+        linear-gradient(45deg, transparent 49.6%, rgba(70, 76, 16, 0.13) 49.6% 50.4%, transparent 50.4%),
+        linear-gradient(-45deg, transparent 49.6%, rgba(70, 76, 16, 0.13) 49.6% 50.4%, transparent 50.4%),
+        #ffffff;
+      border: 3px solid #c7c7c7;
+      border-radius: 16px;
+      overflow: hidden;
+      touch-action: none;
+      box-shadow: var(--soft-shadow);
+    }
+
+    #writingCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .ghost-character {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: rgba(0, 0, 0, 0.12);
+      font-family: "KaiTi", "STKaiti", "SimSun", serif;
+      font-size: clamp(170px, 25vw, 280px);
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .stroke-question {
+      padding: 16px;
+      background: rgba(204, 239, 252, 0.68);
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .stroke-question h3 {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+
+    .stroke-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stroke-option {
+      min-height: 58px;
+      color: var(--ink);
+      background: var(--white);
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      box-shadow: var(--soft-shadow);
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .stroke-option:hover {
+      transform: translateY(-2px);
+    }
+
+    .stroke-option.good {
+      color: #4f751d;
+      background: #d8f2b3;
+    }
+
+    .stroke-option.bad {
+      color: #8c5a62;
+      background: #ffd3df;
+    }
+
+    .screen-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .week-game {
+      position: relative;
+      min-height: 720px;
+      padding: clamp(16px, 2vw, 28px);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 211, 223, 0.62) 0 90px, transparent 92px),
+        radial-gradient(circle at 82% 12%, rgba(255, 240, 166, 0.75) 0 110px, transparent 112px),
+        linear-gradient(180deg, #ecf9ff 0 48%, #e9f7d7 48% 100%);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .week-skyline {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .week-skyline::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 120px;
+      background:
+        radial-gradient(ellipse at 12% 88%, rgba(171, 182, 84, 0.35) 0 90px, transparent 92px),
+        radial-gradient(ellipse at 64% 94%, rgba(143, 190, 98, 0.28) 0 130px, transparent 132px);
+    }
+
+    .teacher-panel {
+      position: absolute;
+      right: 22px;
+      top: 86px;
+      width: min(360px, calc(100% - 44px));
+      padding: 16px;
+      display: none;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .teacher-panel.show {
+      display: grid;
+      gap: 12px;
+    }
+
+    .teacher-panel label {
+      display: grid;
+      gap: 6px;
+      font-weight: 900;
+    }
+
+    .teacher-panel select,
+    .teacher-panel input {
+      min-height: 42px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: #ffffff;
+      border: 2px solid #e3e6c8;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 800;
+    }
+
+    .post-layout {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .post-status {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .post-progress {
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.78);
+      border: 3px solid var(--white);
+      border-radius: 999px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .post-progress-label {
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 900;
+    }
+
+    .post-progress-fill {
+      height: 12px;
+      width: var(--progress);
+      background: linear-gradient(90deg, #ffd95c, #9bd875);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .post-side,
+    .village {
+      min-height: 590px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .post-side {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 14px;
+    }
+
+    .postman {
+      min-height: 210px;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      background: rgba(204, 239, 252, 0.5);
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .postman-image {
+      width: min(100%, 220px);
+      max-height: 260px;
+      object-fit: cover;
+      object-position: center top;
+      border: 4px solid var(--white);
+      border-radius: 18px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .week-complete .postman-image {
+      animation: wave 0.72s ease-in-out infinite;
+    }
+
+    .letter-pile {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .letter-card {
+      position: relative;
+      min-height: 92px;
+      padding: 20px 18px 14px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--ink);
+      background: url("envelope-week.png") center / 100% 100% no-repeat;
+      border: 0;
+      border-radius: 14px;
+      filter: drop-shadow(0 10px 16px rgba(97, 108, 39, 0.18));
+      cursor: grab;
+      touch-action: none;
+      font-weight: 900;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+      z-index: 8;
+    }
+
+    .letter-card::before,
+    .letter-card::after {
+      content: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 8px;
+    }
+
+    .letter-card::before {
+      background:
+        linear-gradient(35deg, transparent 49%, rgba(171, 182, 84, 0.22) 50%, transparent 51%),
+        linear-gradient(-35deg, transparent 49%, rgba(171, 182, 84, 0.22) 50%, transparent 51%);
+    }
+
+    .letter-card.dragging {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: var(--drag-width);
+      pointer-events: none;
+      transform: translate(var(--drag-x), var(--drag-y)) rotate(-3deg) scale(1.04);
+      box-shadow: 0 18px 32px rgba(70, 76, 16, 0.22);
+      z-index: 1000;
+    }
+
+    .letter-card.selected {
+      outline: 4px solid rgba(255, 217, 92, 0.85);
+      transform: translateY(-3px);
+    }
+
+    .letter-card .hanzi {
+      position: relative;
+      z-index: 2;
+      font-size: 24px;
+    }
+
+    .letter-card .pinyin {
+      position: relative;
+      z-index: 2;
+      display: block;
+      max-width: 88%;
+      margin-top: 0;
+      padding: 4px 10px;
+      color: #464c10;
+      background: rgba(255, 255, 255, 0.68);
+      border-radius: 999px;
+      font-size: 16px;
+      white-space: nowrap;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .letter-card.audio-mode {
+      min-height: 92px;
+    }
+
+    .audio-letter {
+      position: relative;
+      z-index: 2;
+      display: inline-grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      background: var(--sky);
+      border: 3px solid var(--white);
+      border-radius: 50%;
+      font-size: 24px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .village {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 14px;
+      align-content: center;
+    }
+
+    .house {
+      position: relative;
+      min-height: 228px;
+      display: grid;
+      justify-items: center;
+      align-items: center;
+      border-radius: 18px;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .house.hover {
+      transform: translateY(-5px) scale(1.03);
+      filter: brightness(1.04);
+    }
+
+    .house.happy {
+      animation: houseHop 0.6s ease;
+    }
+
+    .house-card {
+      position: relative;
+      width: min(100%, 190px);
+      min-height: 210px;
+      display: block;
+      background: rgba(255, 255, 255, 0.56);
+      border: 4px solid var(--white);
+      border-radius: 16px;
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+    }
+
+    .house-image {
+      width: 100%;
+      height: 210px;
+      display: block;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .house-label {
+      position: absolute;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      padding: 5px 9px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 2px solid var(--roof);
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .mailbox {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: 76px;
+      min-height: 38px;
+      display: grid;
+      place-items: center;
+      color: rgba(70, 76, 16, 0.55);
+      background: #ffffff;
+      border: 3px solid rgba(171, 182, 84, 0.48);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .house.delivered .mailbox {
+      color: #4f751d;
+      background: #d8f2b3;
+    }
+
+
+    .post-message {
+      min-height: 48px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 240, 166, 0.65);
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      box-shadow: var(--soft-shadow);
+      font-weight: 900;
+    }
+
+    .post-message.success {
+      color: #4f751d;
+      background: rgba(216, 242, 179, 0.86);
+    }
+
+    .post-message.try {
+      color: #8c5a62;
+      background: rgba(255, 211, 223, 0.86);
+    }
+
+    .week-final {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(90%, 560px);
+      padding: 24px;
+      display: none;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid var(--white);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      transform: translate(-50%, -50%);
+      z-index: 30;
+    }
+
+    .week-final.show {
+      display: block;
+    }
+
+    .week-final strong {
+      display: block;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.12;
+    }
+
+    .birds {
+      position: absolute;
+      inset: 70px 0 auto;
+      height: 80px;
+      display: none;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .week-complete .birds {
+      display: block;
+    }
+
+    .bird {
+      position: absolute;
+      left: -60px;
+      top: var(--top);
+      width: 28px;
+      height: 12px;
+      border-top: 4px solid #6f782b;
+      border-radius: 50%;
+      animation: fly 4s linear infinite;
+      animation-delay: var(--delay);
+    }
+
+    .bird::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: -4px;
+      width: 28px;
+      height: 12px;
+      border-top: 4px solid #6f782b;
+      border-radius: 50%;
+    }
+
+    .stroke-match {
+      position: relative;
+      min-height: 700px;
+      padding: clamp(16px, 2vw, 28px);
+      display: grid;
+      grid-template-columns: 1fr minmax(260px, 340px);
+      gap: 18px;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 240, 166, 0.8) 0 90px, transparent 92px),
+        radial-gradient(circle at 88% 18%, rgba(255, 211, 223, 0.7) 0 110px, transparent 112px),
+        radial-gradient(circle at 78% 86%, rgba(204, 239, 252, 0.9) 0 140px, transparent 142px),
+        rgba(255, 255, 255, 0.72);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .stroke-match-board,
+    .stroke-number-panel {
+      position: relative;
+      z-index: 2;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .stroke-match-board h2,
+    .stroke-number-panel h2 {
+      margin: 0 0 12px;
+      font-size: clamp(22px, 2.8vw, 34px);
+    }
+
+    .stroke-character-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 14px;
+    }
+
+    .stroke-character-card {
+      min-height: 182px;
+      padding: 12px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      justify-items: center;
+      gap: 8px;
+      background:
+        linear-gradient(90deg, transparent 49.5%, rgba(70, 76, 16, 0.12) 49.5% 50.5%, transparent 50.5%),
+        linear-gradient(0deg, transparent 49.5%, rgba(70, 76, 16, 0.12) 49.5% 50.5%, transparent 50.5%),
+        linear-gradient(45deg, transparent 49.5%, rgba(70, 76, 16, 0.09) 49.5% 50.5%, transparent 50.5%),
+        linear-gradient(-45deg, transparent 49.5%, rgba(70, 76, 16, 0.09) 49.5% 50.5%, transparent 50.5%),
+        #ffffff;
+      border: 4px solid var(--white);
+      border-radius: 18px;
+      box-shadow: var(--soft-shadow);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .stroke-character-card.hover {
+      transform: translateY(-5px) scale(1.02);
+      filter: brightness(1.04);
+    }
+
+    .stroke-character-card.done {
+      background:
+        linear-gradient(90deg, transparent 49.5%, rgba(70, 76, 16, 0.1) 49.5% 50.5%, transparent 50.5%),
+        linear-gradient(0deg, transparent 49.5%, rgba(70, 76, 16, 0.1) 49.5% 50.5%, transparent 50.5%),
+        #f1fbef;
+    }
+
+    .stroke-pinyin {
+      color: #4c5a9f;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .stroke-hanzi {
+      display: grid;
+      place-items: center;
+      font-family: "KaiTi", "STKaiti", "SimSun", serif;
+      font-size: clamp(58px, 7vw, 92px);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stroke-drop {
+      min-width: 76px;
+      min-height: 48px;
+      display: grid;
+      place-items: center;
+      color: rgba(70, 76, 16, 0.45);
+      background: rgba(255, 240, 166, 0.55);
+      border: 3px dashed rgba(171, 182, 84, 0.55);
+      border-radius: 999px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .stroke-character-card.done .stroke-drop {
+      color: #4f751d;
+      background: #d8f2b3;
+      border-style: solid;
+    }
+
+    .stroke-number-panel {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+
+    .stroke-numbers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stroke-number {
+      min-height: 72px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.65), transparent 28%),
+        var(--card-color);
+      border: 4px solid var(--white);
+      border-radius: 68% 42% 66% 42% / 58% 48% 68% 48%;
+      box-shadow: var(--soft-shadow);
+      font-size: 30px;
+      font-weight: 900;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .stroke-number.selected {
+      outline: 4px solid rgba(255, 217, 92, 0.9);
+      transform: translateY(-3px);
+    }
+
+    .stroke-number.dragging {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: var(--drag-width);
+      pointer-events: none;
+      transform: translate(var(--drag-x), var(--drag-y)) rotate(4deg) scale(1.05);
+      z-index: 1000;
+      box-shadow: 0 18px 32px rgba(70, 76, 16, 0.22);
+    }
+
+    .stroke-match-final {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(90%, 560px);
+      padding: 24px;
+      display: none;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid var(--white);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      transform: translate(-50%, -50%);
+      z-index: 30;
+    }
+
+    .stroke-match-final.show {
+      display: block;
+    }
+
+    .calendar-game {
+      position: relative;
+      min-height: 760px;
+      padding: clamp(16px, 2vw, 28px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(250px, 310px);
+      gap: 18px;
+      background:
+        radial-gradient(circle at 12% 20%, rgba(255, 240, 166, 0.88) 0 120px, transparent 122px),
+        radial-gradient(circle at 88% 18%, rgba(204, 239, 252, 0.9) 0 135px, transparent 137px),
+        linear-gradient(180deg, #f9fff7 0%, #f2fbff 52%, #fff8dc 100%);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .calendar-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .calendar-board,
+    .calendar-answer-panel {
+      position: relative;
+      z-index: 2;
+      padding: 22px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .calendar-board {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      align-items: center;
+    }
+
+    .calendar-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .calendar-intro h2,
+    .calendar-answer-panel h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 36px);
+    }
+
+    .calendar-timer {
+      width: 96px;
+      min-width: 96px;
+      min-height: 96px;
+      display: grid;
+      place-items: center;
+      color: #4f751d;
+      background: #fff0a6;
+      border: 4px solid var(--white);
+      border-radius: 50%;
+      box-shadow: var(--soft-shadow);
+      font-weight: 900;
+    }
+
+    .calendar-timer span {
+      font-size: 38px;
+      line-height: 0.9;
+    }
+
+    .calendar-timer small {
+      margin-top: -18px;
+      font-size: 13px;
+    }
+
+    .calendar-progress {
+      height: 18px;
+      padding: 3px;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid var(--white);
+      border-radius: 999px;
+      box-shadow: inset 0 2px 5px rgba(70, 76, 16, 0.12);
+    }
+
+    .calendar-progress span {
+      display: block;
+      width: var(--time);
+      height: 100%;
+      background: linear-gradient(90deg, #9bd875, #84d5f5, #ffd95c);
+      border-radius: inherit;
+      transition: width 0.25s ease;
+    }
+
+    .calendar-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(96px, 1fr));
+      gap: clamp(12px, 1.5vw, 22px);
+      align-items: center;
+      justify-content: center;
+      max-width: 1120px;
+      min-height: 560px;
+      margin: 0 auto;
+    }
+
+    .calendar-card {
+      position: relative;
+      grid-column: span 2;
+      min-height: clamp(185px, 18vw, 270px);
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      border: 4px solid var(--white);
+      border-radius: 20px;
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+      aspect-ratio: 3 / 2;
+      transition: opacity 0.8s ease, filter 0.8s ease, transform 0.35s ease;
+    }
+
+    .calendar-card:nth-child(4) {
+      grid-column: 2 / span 2;
+    }
+
+    .calendar-card:nth-child(5) {
+      grid-column: 4 / span 2;
+    }
+
+    .calendar-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.96;
+      z-index: 0;
+    }
+
+    .calendar-card.gone {
+      opacity: 0.18;
+      filter: grayscale(0.9) blur(0.4px);
+      transform: translateY(10px) scale(0.94);
+    }
+
+    .calendar-card.gone .calendar-hanzi {
+      opacity: 0;
+    }
+
+    .calendar-card.remains {
+      animation: calendarPop 0.72s ease;
+    }
+
+    .calendar-hanzi {
+      position: relative;
+      z-index: 1;
+      align-self: center;
+      margin-top: 18%;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      max-width: 68%;
+      font-size: clamp(22px, 2.4vw, 34px);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-shadow:
+        0 3px 0 rgba(255, 255, 255, 0.88),
+        0 0 12px rgba(255, 255, 255, 0.95),
+        0 8px 18px rgba(70, 76, 16, 0.18);
+    }
+
+    .calendar-answer-panel {
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .calendar-level-control {
+      min-height: 48px;
+      display: grid;
+      place-items: center;
+      padding: 8px 12px;
+      color: #6f782b;
+      background: #fff8d8;
+      border: 3px solid var(--white);
+      border-radius: 16px;
+      box-shadow: var(--soft-shadow);
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .calendar-answer-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .calendar-answer {
+      min-height: 58px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      color: var(--ink);
+      background: #ffffff;
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      box-shadow: var(--soft-shadow);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .calendar-answer:hover,
+    .calendar-answer.selected {
+      transform: translateY(-2px);
+      background: #fff0a6;
+    }
+
+    .calendar-answer.correct {
+      background: #d8f2b3;
+    }
+
+    .calendar-answer.missed,
+    .calendar-answer.wrong {
+      background: #ffd3df;
+    }
+
+    .calendar-answer .pinyin {
+      color: #4c5a9f;
+      font-size: 14px;
+    }
+
+    .calendar-final {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(90%, 520px);
+      padding: 24px;
+      display: none;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid var(--white);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      transform: translate(-50%, -50%);
+      z-index: 30;
+    }
+
+    .calendar-final.show {
+      display: block;
+    }
+
+    .calendar-final strong {
+      display: block;
+      font-size: clamp(34px, 5vw, 56px);
+    }
+
+    .calendar-stars span {
+      position: absolute;
+      width: var(--s);
+      height: var(--s);
+      background: var(--c);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 56%, 80% 92%, 50% 70%, 20% 92%, 32% 56%, 2% 35%, 39% 35%);
+      opacity: 0.72;
+      animation: sparkle 2.8s ease-in-out infinite;
+      animation-delay: var(--d);
+      z-index: 1;
+    }
+
+    .week-wheel {
+      position: relative;
+      min-height: 760px;
+      padding: clamp(16px, 2vw, 28px);
+      display: grid;
+      grid-template-columns: minmax(520px, 1fr) minmax(300px, 380px);
+      gap: 18px;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 240, 166, 0.78) 0 130px, transparent 132px),
+        radial-gradient(circle at 86% 82%, rgba(255, 211, 223, 0.72) 0 120px, transparent 122px),
+        linear-gradient(180deg, #f9fff7 0%, #eefaff 100%);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .wheel-board,
+    .wheel-panel {
+      position: relative;
+      z-index: 2;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .wheel-board {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 14px;
+    }
+
+    .wheel-status {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .wheel-status h2,
+    .wheel-panel h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 36px);
+    }
+
+    .wheel-stage {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      align-content: center;
+      min-height: 610px;
+      padding-top: 110px;
+    }
+
+    .wheel-day-arc {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      width: min(560px, 90%);
+      height: 150px;
+      transform: translateX(-50%);
+      border-top: 12px solid #ffd95c;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .wheel-day-arc span {
+      position: absolute;
+      top: 54px;
+      color: var(--ink);
+      font-family: "KaiTi", "STKaiti", "SimSun", serif;
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 900;
+      text-shadow: 0 3px 0 #ffffff, 0 8px 18px rgba(70, 76, 16, 0.18);
+    }
+
+    .wheel-day-arc span:first-child {
+      left: 10%;
+      transform: rotate(-24deg);
+    }
+
+    .wheel-day-arc .today {
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%);
+      color: #ff7d8e;
+    }
+
+    .wheel-day-arc span:last-child {
+      right: 10%;
+      transform: rotate(24deg);
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: 98px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ff7d8e;
+      font-size: 46px;
+      text-shadow: 0 4px 0 #ffffff, 0 10px 18px rgba(70, 76, 16, 0.2);
+      z-index: 4;
+    }
+
+    .wheel-shell {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .wheel-disc {
+      width: min(560px, 82vw);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 10px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 18px 34px rgba(70, 76, 16, 0.2);
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      transform: rotate(var(--wheel-rotation, 0deg));
+      transition: transform var(--wheel-spin-time, 3.2s) cubic-bezier(.16,.78,.16,1);
+      background: #ffffff;
+    }
+
+    .wheel-center-label {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(124px, 18vw, 156px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      transform: translate(-50%, -50%);
+      color: var(--ink);
+      background: #ffffff;
+      border: 6px solid var(--olive);
+      border-radius: 50%;
+      box-shadow: 0 8px 18px rgba(70, 76, 16, 0.18);
+      font-family: "KaiTi", "STKaiti", "SimSun", serif;
+      font-size: clamp(22px, 2.4vw, 30px);
+      font-weight: 900;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .wheel-disc.no-animation {
+      transition: none;
+    }
+
+    .wheel-disc svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wheel-sector-text {
+      fill: var(--ink);
+      font-size: 20px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .audio-gap {
+      position: relative;
+      min-height: 680px;
+      padding: clamp(16px, 2vw, 28px);
+      background:
+        radial-gradient(circle at 14% 22%, rgba(255, 240, 166, 0.82) 0 130px, transparent 132px),
+        radial-gradient(circle at 88% 78%, rgba(204, 239, 252, 0.88) 0 150px, transparent 152px),
+        linear-gradient(180deg, #fffdf8 0%, #f2fbff 100%);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .audio-gap-board {
+      position: relative;
+      z-index: 2;
+      min-height: 620px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 3px solid var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .audio-gap-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .audio-gap-header h2 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3.4vw, 42px);
+    }
+
+    .audio-gap-score {
+      min-width: 88px;
+      min-height: 58px;
+      display: grid;
+      place-items: center;
+      background: var(--yellow);
+      border: 3px solid var(--white);
+      border-radius: 999px;
+      box-shadow: var(--soft-shadow);
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .audio-question-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .audio-question-card {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 14px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 4px solid var(--white);
+      border-radius: 24px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .audio-question-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .audio-question-number {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      background: var(--olive);
+      border-radius: 50%;
+      font-weight: 900;
+    }
+
+    .audio-play-btn {
+      min-width: 58px;
+      min-height: 58px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+    }
+
+    .audio-sentence {
+      min-height: 72px;
+      display: block;
+      padding: 16px;
+      text-align: center;
+      background: rgba(255, 240, 166, 0.62);
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      font-family: "KaiTi", "STKaiti", "SimSun", serif;
+      font-size: clamp(24px, 2.8vw, 36px);
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .audio-gap-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 38px;
+      margin: 0 2px;
+      vertical-align: middle;
+      color: rgba(70, 76, 16, 0.58);
+      background: rgba(255, 255, 255, 0.78);
+      border: 3px dashed rgba(171, 182, 84, 0.65);
+      border-radius: 12px;
+    }
+
+    .audio-question-card.done .audio-gap-blank {
+      color: #4f751d;
+      background: #eef9dd;
+      border-style: solid;
+      border-color: #9bd875;
+    }
+
+    .audio-options {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .audio-option {
+      min-height: 64px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: var(--card-color);
+      border: 4px solid var(--white);
+      border-radius: 20px;
+      box-shadow: var(--soft-shadow);
+      font-family: "KaiTi", "STKaiti", "SimSun", serif;
+      font-size: 32px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .audio-option:hover {
+      transform: translateY(-2px);
+    }
+
+    .audio-option.good {
+      background: #d8f2b3;
+    }
+
+    .audio-option.bad {
+      background: #ffd3df;
+    }
+
+    .audio-gap-final {
+      display: none;
+      justify-self: center;
+      width: min(100%, 520px);
+      padding: 18px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid var(--white);
+      border-radius: 24px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .audio-gap-final.show {
+      display: block;
+    }
+
+    .audio-gap-final strong {
+      display: block;
+      font-size: clamp(34px, 5vw, 56px);
+    }
+
+    .wheel-panel {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+
+    .wheel-tools {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wheel-settings {
+      display: none;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(255, 248, 216, 0.72);
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .wheel-settings.show {
+      display: grid;
+    }
+
+    .wheel-settings label {
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #6f782b;
+    }
+
+    .wheel-settings select,
+    .wheel-settings input[type="range"] {
+      min-height: 42px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: #ffffff;
+      border: 3px solid var(--white);
+      border-radius: 14px;
+      box-shadow: var(--soft-shadow);
+      font: inherit;
+    }
+
+
+    @keyframes leafHappy {
+      0% { transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
+      30% { transform: translate(-50%, -50%) rotate(calc(var(--r) - 8deg)) scale(1.09); }
+      62% { transform: translate(-50%, -50%) rotate(calc(var(--r) + 7deg)) scale(1.06); }
+      100% { transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
+    }
+
+    @keyframes treeAlive {
+      0%, 100% { transform: translate(-50%, -50%) rotate(var(--r)); }
+      50% { transform: translate(-50%, -50%) rotate(calc(var(--r) + 4deg)) translateY(-3px); }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0.4; transform: scale(0.7) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.18) rotate(22deg); }
+    }
+
+    @keyframes confettiFall {
+      0% { opacity: 0; transform: translateY(-40px) rotate(0deg); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(460px) rotate(260deg); }
+    }
+
+    @keyframes houseHop {
+      0%, 100% { transform: translateY(0); }
+      35% { transform: translateY(-12px) rotate(-1deg); }
+      70% { transform: translateY(2px) rotate(1deg); }
+    }
+
+    @keyframes wave {
+      0%, 100% { transform: rotate(-28deg); }
+      50% { transform: rotate(-58deg); }
+    }
+
+    @keyframes fly {
+      0% { transform: translateX(0) translateY(0); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateX(calc(100vw + 120px)) translateY(-24px); opacity: 0; }
+    }
+
+    @keyframes calendarPop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      42% { transform: translateY(-10px) scale(1.04) rotate(-1deg); }
+      70% { transform: translateY(2px) scale(1.01) rotate(1deg); }
+    }
+
+    @keyframes pageOpen {
+      0% { opacity: 0; transform: translateX(18px) rotateY(-3deg); }
+      100% { opacity: 1; transform: translateX(0) rotateY(0); }
+    }
+
+    @media (max-width: 980px) {
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+
+      .lesson-nav {
+        grid-template-columns: repeat(3, minmax(120px, 1fr));
+      }
+
+      .playground {
+        grid-template-columns: 1fr;
+      }
+
+      .character-slide {
+        grid-template-columns: 1fr;
+      }
+
+      .post-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .stroke-match {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-game {
+        grid-template-columns: 1fr;
+      }
+
+      .week-wheel {
+        grid-template-columns: 1fr;
+      }
+
+      .audio-question-list {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-row {
+        grid-template-columns: repeat(6, minmax(54px, 1fr));
+        max-width: 760px;
+        min-height: auto;
+      }
+
+      .wheel-disc {
+        width: min(460px, 86vw);
+      }
+
+      .post-side {
+        min-height: auto;
+        grid-template-columns: 220px 1fr;
+        grid-template-rows: auto auto;
+      }
+
+      .post-message {
+        grid-column: 1 / -1;
+      }
+
+      .village {
+        grid-template-columns: repeat(3, minmax(130px, 1fr));
+        min-height: auto;
+      }
+
+      .tree-panel {
+        min-height: 590px;
+      }
+
+      .cards-panel {
+        min-height: auto;
+      }
+
+      .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .game {
+        padding: 10px;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .lesson-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .lesson-step {
+        min-height: 52px;
+      }
+
+      .book-nav {
+        grid-template-columns: 1fr;
+      }
+
+      .wheel-status {
+        display: grid;
+      }
+
+      .audio-gap-header {
+        display: grid;
+      }
+
+      .audio-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .score,
+      .btn,
+      .toggle {
+        width: 100%;
+        padding-inline: 10px;
+        justify-content: center;
+      }
+
+      .tree-panel {
+        min-height: 520px;
+      }
+
+      .tree-wrap {
+        width: 720px;
+        max-width: none;
+        transform: scale(0.78);
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .character-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .stroke-row {
+        grid-template-columns: repeat(6, 1fr);
+      }
+
+      .pinyin-row,
+      .practice-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .canvas-wrap {
+        min-height: 320px;
+      }
+
+      .post-status {
+        grid-template-columns: 1fr;
+      }
+
+      .post-side {
+        grid-template-columns: 1fr;
+      }
+
+      .village {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+        padding: 12px;
+      }
+
+      .stroke-character-grid {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+
+      .stroke-numbers {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .calendar-intro {
+        align-items: flex-start;
+      }
+
+      .calendar-row {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+        max-width: 440px;
+      }
+
+      .calendar-card {
+        grid-column: auto;
+        min-height: 250px;
+      }
+
+      .calendar-card:nth-child(4),
+      .calendar-card:nth-child(5) {
+        grid-column: auto;
+      }
+
+      .house {
+        min-height: 202px;
+      }
+
+      .teacher-panel {
+        left: 10px;
+        right: 10px;
+        top: 150px;
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="Интерактивная игра для урока китайского языка">
+    <header class="topbar">
+      <div class="title-block">
+        <h1>月份树 · Дерево месяцев</h1>
+        <p>Перетащи китайские месяцы на правильные листья дерева.</p>
+      </div>
+
+      <div class="controls" aria-label="Панель управления">
+        <div class="score" id="score" aria-live="polite">0/12</div>
+        <button class="btn primary" type="button" id="checkBtn">Проверить</button>
+        <button class="btn" type="button" id="resetBtn">Начать заново</button>
+        <button class="btn quick-jump" type="button" id="nextSlideBtn">Пропись 星</button>
+        <button class="btn quick-jump" type="button" id="weekGameBtn">Почтальон недели</button>
+        <button class="btn quick-jump" type="button" id="strokeMatchBtn">Черты</button>
+        <button class="btn quick-jump" type="button" id="calendarGameBtn">Календари</button>
+        <button class="toggle" type="button" id="pinyinBtn" aria-pressed="true">
+          <span class="switch" aria-hidden="true"></span>
+          Пиньинь
+        </button>
+      </div>
+    </header>
+
+    <nav class="lesson-nav" aria-label="Страницы учебника">
+      <button class="lesson-step active" type="button" data-page="months">
+        <span class="lesson-number">1</span>
+        <span class="lesson-name">Месяцы</span>
+      </button>
+      <button class="lesson-step" type="button" data-page="characters">
+        <span class="lesson-number">2</span>
+        <span class="lesson-name">Прописи</span>
+      </button>
+      <button class="lesson-step" type="button" data-page="week">
+        <span class="lesson-number">3</span>
+        <span class="lesson-name">Дни недели</span>
+      </button>
+      <button class="lesson-step" type="button" data-page="strokes">
+        <span class="lesson-number">4</span>
+        <span class="lesson-name">Черты</span>
+      </button>
+      <button class="lesson-step" type="button" data-page="calendar">
+        <span class="lesson-number">5</span>
+        <span class="lesson-name">Память</span>
+      </button>
+      <button class="lesson-step" type="button" data-page="wheel">
+        <span class="lesson-number">6</span>
+        <span class="lesson-name">Колесо</span>
+      </button>
+      <button class="lesson-step" type="button" data-page="audioGap">
+        <span class="lesson-number">7</span>
+        <span class="lesson-name">Аудио</span>
+      </button>
+    </nav>
+
+    <section class="playground slide" id="monthsSlide">
+      <div class="tree-panel" id="treePanel">
+        <div class="cloud one"></div>
+        <div class="cloud two"></div>
+
+        <div class="tree-wrap" id="treeWrap">
+          <svg class="tree-art" viewBox="0 0 820 760" role="img" aria-label="Большое дерево с листьями для месяцев">
+            <path d="M405 716 C391 611 396 534 410 460 C381 501 341 529 283 554" fill="none" stroke="#9b6338" stroke-width="22" stroke-linecap="round"/>
+            <path d="M425 716 C438 607 436 531 421 457 C460 500 508 529 566 548" fill="none" stroke="#9b6338" stroke-width="22" stroke-linecap="round"/>
+            <path d="M408 716 C406 590 414 468 406 323" fill="none" stroke="#a96d3e" stroke-width="54" stroke-linecap="round"/>
+            <path d="M405 476 C347 422 290 399 226 385" fill="none" stroke="#a96d3e" stroke-width="20" stroke-linecap="round"/>
+            <path d="M414 430 C487 368 541 343 618 333" fill="none" stroke="#a96d3e" stroke-width="20" stroke-linecap="round"/>
+            <path d="M408 367 C357 318 316 292 255 277" fill="none" stroke="#a96d3e" stroke-width="18" stroke-linecap="round"/>
+            <path d="M415 337 C472 285 532 258 611 244" fill="none" stroke="#a96d3e" stroke-width="18" stroke-linecap="round"/>
+            <ellipse cx="410" cy="714" rx="210" ry="31" fill="#d4eaa7"/>
+            <path d="M371 383 C387 454 383 548 364 642" fill="none" stroke="#7a4b30" stroke-width="7" stroke-linecap="round" opacity="0.22"/>
+            <path d="M444 386 C432 486 442 571 468 648" fill="none" stroke="#7a4b30" stroke-width="7" stroke-linecap="round" opacity="0.18"/>
+          </svg>
+
+          <div class="leaf-slot ready" data-month="1" data-label="январь" style="left: 28%; top: 25%; --r: -20deg; --delay: 0.1s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="2" data-label="февраль" style="left: 44%; top: 16%; --r: 12deg; --delay: 0.25s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="3" data-label="март" style="left: 62%; top: 22%; --r: -8deg; --delay: 0.05s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="4" data-label="апрель" style="left: 72%; top: 36%; --r: 18deg; --delay: 0.35s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="5" data-label="май" style="left: 61%; top: 48%; --r: -17deg; --delay: 0.2s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="6" data-label="июнь" style="left: 76%; top: 58%; --r: 11deg; --delay: 0.45s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="7" data-label="июль" style="left: 48%; top: 35%; --r: 7deg; --delay: 0.3s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="8" data-label="август" style="left: 34%; top: 44%; --r: -12deg; --delay: 0.15s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="9" data-label="сентябрь" style="left: 20%; top: 39%; --r: 16deg; --delay: 0.4s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="10" data-label="октябрь" style="left: 25%; top: 58%; --r: -7deg; --delay: 0.28s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="11" data-label="ноябрь" style="left: 44%; top: 59%; --r: 14deg; --delay: 0.08s;"><div class="slot-inner"></div></div>
+          <div class="leaf-slot ready" data-month="12" data-label="декабрь" style="left: 58%; top: 68%; --r: -16deg; --delay: 0.5s;"><div class="slot-inner"></div></div>
+        </div>
+
+        <div class="celebration" id="celebration" aria-hidden="true"></div>
+        <div class="final-message" id="finalMessage" aria-live="polite">
+          <strong>太棒了！你收集了月份树！</strong>
+          <span>Все 12 месяцев на своих листьях.</span>
+          <button class="btn primary" type="button" id="finalNextBtn">Перейти к прописи 星</button>
+        </div>
+      </div>
+
+      <aside class="cards-panel" aria-label="Карточки месяцев">
+        <h2>Карточки месяцев</h2>
+        <p class="hint" id="message" aria-live="polite">Выбери карточку и положи её на лист с таким же номером.</p>
+        <div class="cards" id="cards"></div>
+      </aside>
+    </section>
+
+    <section class="character-slide slide" id="characterSlide" data-character="星" data-theme="star" hidden aria-label="Обучающий слайд с прописью иероглифа">
+      <div class="star-field" aria-hidden="true">
+        <span style="left: 6%; top: 9%; --s: 28px; --c: #ffd95c; --r: 12deg; --d: 0s;"></span>
+        <span style="left: 18%; top: 86%; --s: 20px; --c: #ff98b2; --r: -18deg; --d: .4s;"></span>
+        <span style="left: 34%; top: 7%; --s: 18px; --c: #84d5f5; --r: 28deg; --d: .8s;"></span>
+        <span style="left: 61%; top: 13%; --s: 24px; --c: #ffd95c; --r: -8deg; --d: .2s;"></span>
+        <span style="left: 87%; top: 35%; --s: 30px; --c: #9bd875; --r: 19deg; --d: .7s;"></span>
+        <span style="left: 72%; top: 88%; --s: 22px; --c: #ff98b2; --r: -25deg; --d: .5s;"></span>
+      </div>
+
+      <div class="lesson-panel">
+        <div class="character-hero">
+          <div class="big-character" id="lessonCharacter" aria-label="Иероглиф">星</div>
+          <div class="character-info">
+            <h2 id="lessonTitle">星</h2>
+            <p id="lessonMeta">xīng · звезда</p>
+            <span class="lesson-progress" id="lessonProgress">1/4</span>
+          </div>
+        </div>
+
+        <ul class="task-list">
+          <li>1. Напиши иероглиф в тетради.</li>
+          <li>2. Обведи и напиши иероглиф на экране.</li>
+          <li>3. Выбери правильное количество черт.</li>
+        </ul>
+
+        <div class="copybook" aria-label="Пропись иероглифа">
+          <img class="copybook-image" id="copybookImage" src="copybook-xing.png" alt="Пропись иероглифа 星">
+        </div>
+      </div>
+
+      <div class="lesson-panel writing-board">
+        <div>
+          <h2>Напиши на экране</h2>
+          <p class="hint" id="writeHint">Обведи серый иероглиф пальцем, мышкой или стилусом.</p>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="ghost-character" id="ghostCharacter">星</div>
+          <canvas id="writingCanvas" aria-label="Поле для письма иероглифа"></canvas>
+        </div>
+
+        <div class="screen-actions">
+          <button class="btn" type="button" id="clearCanvasBtn">Очистить экран</button>
+          <button class="btn" type="button" id="prevCharBtn">Предыдущий</button>
+          <button class="btn primary" type="button" id="nextCharBtn">Следующий</button>
+          <button class="btn" type="button" id="backToMonthsBtn">Назад к месяцам</button>
+        </div>
+
+        <div class="stroke-question">
+          <h3 id="strokeQuestion">Сколько черт в иероглифе 星?</h3>
+          <div class="stroke-options" id="strokeOptions" aria-label="Выбор количества черт">
+            <button class="stroke-option" type="button" data-strokes="8">8</button>
+            <button class="stroke-option" type="button" data-strokes="9">9</button>
+            <button class="stroke-option" type="button" data-strokes="10">10</button>
+          </div>
+          <p class="hint" id="strokeMessage" aria-live="polite">Подумай о порядке черт и выбери ответ.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="week-game slide" id="weekGameSlide" hidden aria-label="Игра Почтальон недели">
+      <div class="week-skyline"></div>
+      <div class="birds" aria-hidden="true">
+        <span class="bird" style="--top: 12px; --delay: 0s;"></span>
+        <span class="bird" style="--top: 42px; --delay: .9s;"></span>
+        <span class="bird" style="--top: 25px; --delay: 1.8s;"></span>
+      </div>
+
+      <div class="post-status">
+        <div class="post-progress" style="--progress: 0%;" id="postProgress">
+          <div class="post-progress-label">
+            <span>Почта</span>
+            <span id="postProgressText">0 / 7 писем доставлено</span>
+          </div>
+          <div class="post-progress-fill"></div>
+        </div>
+        <button class="btn" type="button" id="teacherPanelBtn">⚙️</button>
+      </div>
+
+      <div class="teacher-panel" id="teacherPanel" aria-label="Панель учителя">
+        <label>
+          Режим
+          <select id="weekModeSelect">
+            <option value="full">Иероглифы + пиньинь</option>
+            <option value="hanzi">Только иероглифы</option>
+            <option value="audio">Аудирование</option>
+          </select>
+        </label>
+        <label>
+          Количество дней
+          <select id="dayCountSelect">
+            <option value="7">7 дней</option>
+            <option value="5">5 дней: 星期一–星期五</option>
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" id="weekPinyinToggle" checked>
+          Показывать пиньинь
+        </label>
+        <label>
+          <input type="checkbox" id="weekSoundToggle" checked>
+          Включить озвучку
+        </label>
+        <div class="screen-actions">
+          <button class="btn" type="button" id="shuffleLettersBtn">Перемешать письма и домики</button>
+          <button class="btn primary" type="button" id="restartWeekBtn">Начать заново</button>
+        </div>
+      </div>
+
+      <div class="post-layout">
+        <aside class="post-side">
+          <div class="postman" aria-label="Весёлый китайский почтальон">
+            <img class="postman-image" src="postman-week.png" alt="Весёлый китайский почтальон с письмами">
+          </div>
+          <div class="letter-pile" id="letterPile" aria-label="Стопка писем"></div>
+          <p class="post-message" id="postMessage" aria-live="polite">Возьми письмо и доставь его в правильный домик.</p>
+        </aside>
+
+        <div class="village" id="village" aria-label="Китайская деревня с домиками дней недели"></div>
+      </div>
+
+      <div class="celebration" id="weekCelebration" aria-hidden="true"></div>
+      <div class="week-final" id="weekFinal" aria-live="polite">
+        <strong>🎉<br>太棒了！<br>邮件都送到了！</strong>
+        <p>Вся почта доставлена!</p>
+        <button class="btn primary" type="button" id="goStrokeMatchBtn">К количеству черт</button>
+        <button class="btn primary" type="button" id="playWeekAgainBtn">Играть ещё раз</button>
+      </div>
+    </section>
+
+    <section class="stroke-match slide" id="strokeMatchSlide" hidden aria-label="Игра на количество черт в иероглифах">
+      <div class="star-field" aria-hidden="true">
+        <span style="left: 7%; top: 10%; --s: 26px; --c: #ffd95c; --r: 12deg; --d: 0s;"></span>
+        <span style="left: 90%; top: 18%; --s: 24px; --c: #ff98b2; --r: -16deg; --d: .4s;"></span>
+        <span style="left: 80%; top: 84%; --s: 20px; --c: #84d5f5; --r: 24deg; --d: .7s;"></span>
+      </div>
+
+      <div class="stroke-match-board">
+        <h2>Иероглифы</h2>
+        <p class="hint" id="strokeMatchMessage" aria-live="polite">Перетащи число к иероглифу или выбери число, затем нажми на карточку.</p>
+        <div class="stroke-character-grid" id="strokeCharacterGrid"></div>
+      </div>
+
+      <aside class="stroke-number-panel">
+        <h2>Количество черт</h2>
+        <div class="stroke-numbers" id="strokeNumbers"></div>
+        <div class="screen-actions">
+          <button class="btn" type="button" id="shuffleStrokeNumbersBtn">Перемешать</button>
+          <button class="btn primary" type="button" id="restartStrokeMatchBtn">Начать заново</button>
+        </div>
+      </aside>
+
+      <div class="celebration" id="strokeMatchCelebration" aria-hidden="true"></div>
+      <div class="stroke-match-final" id="strokeMatchFinal" aria-live="polite">
+        <strong>🎉 太棒了！</strong>
+        <p>Все иероглифы нашли своё количество черт.</p>
+        <button class="btn primary" type="button" id="goCalendarGameBtn">К календарям</button>
+        <button class="btn primary" type="button" id="playStrokeMatchAgainBtn">Играть ещё раз</button>
+      </div>
+    </section>
+
+    <section class="calendar-game slide" id="calendarGameSlide" hidden aria-label="Игра с календарями дней недели">
+      <div class="calendar-stars" aria-hidden="true">
+        <span style="left: 9%; top: 12%; --s: 24px; --c: #ffd95c; --d: 0s;"></span>
+        <span style="left: 24%; top: 86%; --s: 18px; --c: #ff98b2; --d: .4s;"></span>
+        <span style="left: 76%; top: 10%; --s: 22px; --c: #84d5f5; --d: .7s;"></span>
+        <span style="left: 91%; top: 72%; --s: 26px; --c: #9bd875; --d: .2s;"></span>
+      </div>
+
+      <div class="calendar-board">
+        <div class="calendar-intro">
+          <div>
+            <h2>Запомни дни недели</h2>
+            <p class="hint" id="calendarMessage" aria-live="polite">Смотри на календарики. Через 10 секунд четыре дня исчезнут.</p>
+          </div>
+          <div class="calendar-timer" aria-label="Таймер">
+            <span id="calendarTimerText">10</span>
+            <small>сек.</small>
+          </div>
+        </div>
+
+        <div class="calendar-progress" id="calendarProgress" style="--time: 100%;">
+          <span></span>
+        </div>
+
+        <div class="calendar-row" id="calendarRow" aria-label="Пять календарей с днями недели"></div>
+      </div>
+
+      <aside class="calendar-answer-panel">
+        <div class="calendar-level-control" id="calendarLevelText">Уровень 1/5 · исчезают 2</div>
+        <h2>Каких дней не стало?</h2>
+        <p class="hint" id="calendarAnswerHint">Выбери дни недели, которые исчезли с календарей.</p>
+        <div class="calendar-answer-options" id="calendarAnswerOptions"></div>
+        <div class="screen-actions">
+          <button class="btn primary" type="button" id="checkCalendarBtn">Проверить</button>
+          <button class="btn" type="button" id="restartCalendarBtn">Начать заново</button>
+        </div>
+      </aside>
+
+      <div class="celebration" id="calendarCelebration" aria-hidden="true"></div>
+      <div class="calendar-final" id="calendarFinal" aria-live="polite">
+        <strong>太棒了！</strong>
+        <p id="calendarFinalText">Ты вспомнил, какие дни недели исчезли.</p>
+        <button class="btn primary" type="button" id="nextCalendarLevelBtn">Играть дальше →</button>
+        <button class="btn primary" type="button" id="playCalendarAgainBtn">Играть ещё раз</button>
+      </div>
+    </section>
+
+    <section class="week-wheel slide" id="weekWheelSlide" hidden aria-label="Игра Колесо дней недели">
+      <div class="wheel-board">
+        <div class="wheel-status">
+          <div>
+            <h2>星期转盘 · Колесо дней недели</h2>
+            <p class="hint" id="wheelMessage" aria-live="polite">Нажми на колесо или кнопку, чтобы оно плавно повернулось.</p>
+          </div>
+        </div>
+
+        <div class="wheel-stage">
+          <div class="wheel-day-arc" aria-hidden="true">
+            <span>昨天</span>
+            <span class="today">今天</span>
+            <span>明天</span>
+          </div>
+          <div class="wheel-pointer" aria-hidden="true">▼</div>
+          <div class="wheel-shell">
+            <div class="wheel-disc" id="wheelDisc">
+              <svg id="wheelSvg" viewBox="0 0 320 320" role="img" aria-label="Колесо дней недели"></svg>
+            </div>
+            <div class="wheel-center-label" aria-hidden="true">星期几</div>
+          </div>
+          <button class="btn primary" type="button" id="spinWheelBtn">Крутить колесо</button>
+        </div>
+      </div>
+
+      <aside class="wheel-panel">
+        <div class="wheel-tools">
+          <button class="btn" type="button" id="wheelSettingsBtn">⚙️</button>
+          <button class="btn" type="button" id="resetWheelBtn">Начать заново</button>
+        </div>
+
+        <div class="wheel-settings" id="wheelSettings">
+          <label><input type="checkbox" id="wheelSundayToggle" checked> Использовать 星期天</label>
+          <label><input type="checkbox" id="wheelAnimationToggle" checked> Анимации</label>
+          <label>
+            Скорость вращения
+            <input type="range" id="wheelSpeedRange" min="1" max="3" value="2">
+          </label>
+          <label>
+            День для учителя
+            <select id="teacherDaySelect"></select>
+          </label>
+          <button class="btn primary" type="button" id="teacherChooseDayBtn">Выбрать день</button>
+        </div>
+        <p class="hint">Учитель крутит колесо и задаёт вопросы устно: 昨天、今天、明天.</p>
+      </aside>
+    </section>
+
+    <section class="audio-gap slide" id="audioGapSlide" hidden aria-label="Аудио-задание с пропущенным иероглифом">
+      <div class="audio-gap-board">
+        <div class="audio-gap-header">
+          <div>
+            <h2>听一听 · Вставь иероглиф</h2>
+            <p class="hint" id="audioGapMessage" aria-live="polite">Послушай предложение и выбери иероглиф для пропуска.</p>
+          </div>
+          <div class="audio-gap-score" id="audioGapScore">0/4</div>
+        </div>
+
+        <div class="audio-question-list" id="audioQuestionList"></div>
+
+        <div class="audio-gap-final" id="audioGapFinal" aria-live="polite">
+          <strong>太棒了！</strong>
+          <p>Все пропуски заполнены правильно.</p>
+          <button class="btn primary" type="button" id="restartAudioGapBtn">Повторить</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="book-nav" aria-label="Переход между страницами урока">
+      <button class="btn" type="button" id="bookPrevBtn">← Предыдущая страница</button>
+      <div class="book-page-label" id="bookPageLabel">Страница 1 из 7 · Месяцы</div>
+      <button class="btn primary" type="button" id="bookNextBtn">Следующая страница →</button>
+    </nav>
+  </main>
+
+  <script>
+    /*
+      Учителю: чтобы заменить учебный материал, отредактируйте массив months.
+      id должен совпадать с номером листа: data-month="1", data-month="2" и так далее.
+    */
+    const months = [
+      { id: 1, hanzi: "一月", pinyin: "yī yuè" },
+      { id: 2, hanzi: "二月", pinyin: "èr yuè" },
+      { id: 3, hanzi: "三月", pinyin: "sān yuè" },
+      { id: 4, hanzi: "四月", pinyin: "sì yuè" },
+      { id: 5, hanzi: "五月", pinyin: "wǔ yuè" },
+      { id: 6, hanzi: "六月", pinyin: "liù yuè" },
+      { id: 7, hanzi: "七月", pinyin: "qī yuè" },
+      { id: 8, hanzi: "八月", pinyin: "bā yuè" },
+      { id: 9, hanzi: "九月", pinyin: "jiǔ yuè" },
+      { id: 10, hanzi: "十月", pinyin: "shí yuè" },
+      { id: 11, hanzi: "十一月", pinyin: "shí yī yuè" },
+      { id: 12, hanzi: "十二月", pinyin: "shí èr yuè" }
+    ];
+
+    /*
+      Учителю: страницы прописи настраиваются здесь.
+      image — файл картинки-прописи рядом с этим HTML.
+      strokes — правильное количество черт.
+    */
+    const characterLessons = [
+      { hanzi: "星", pinyin: "xīng", meaning: "звезда", strokes: 9, options: [8, 9, 10], image: "copybook-xing.png", theme: "star" },
+      { hanzi: "期", pinyin: "qī", meaning: "период, срок", strokes: 12, options: [10, 11, 12], image: "copybook-qi.png", theme: "period" },
+      { hanzi: "天", pinyin: "tiān", meaning: "небо, день", strokes: 4, options: [3, 4, 5], image: "copybook-tian.png", theme: "sky" },
+      { hanzi: "日", pinyin: "rì", meaning: "солнце, день", strokes: 4, options: [3, 4, 5], image: "copybook-ri.png", theme: "sun" }
+    ];
+
+    /*
+      Учителю: здесь можно заменить дни недели или пиньинь.
+      id используется для проверки соответствия письма и домика.
+    */
+    const weekDays = [
+      { id: 1, hanzi: "星期一", pinyin: "xīng qī yī", audio: "week-xingqi1.wav" },
+      { id: 2, hanzi: "星期二", pinyin: "xīng qī èr", audio: "week-xingqi2.wav" },
+      { id: 3, hanzi: "星期三", pinyin: "xīng qī sān", audio: "week-xingqi3.wav" },
+      { id: 4, hanzi: "星期四", pinyin: "xīng qī sì", audio: "week-xingqi4.wav" },
+      { id: 5, hanzi: "星期五", pinyin: "xīng qī wǔ", audio: "week-xingqi5.wav" },
+      { id: 6, hanzi: "星期六", pinyin: "xīng qī liù", audio: "week-xingqi6.wav" },
+      { id: 7, hanzi: "星期天", pinyin: "xīng qī tiān", audio: "week-xingqitian.wav" }
+    ];
+
+    const calendarLevels = [
+      { level: 1, gone: 2 },
+      { level: 2, gone: 3 },
+      { level: 3, gone: 3 },
+      { level: 4, gone: 4 },
+      { level: 5, gone: 4 }
+    ];
+
+    const audioGapQuestions = [
+      {
+        id: 1,
+        audio: "audio-gap-1.wav",
+        sentence: "今天星期{blank}？",
+        answer: "几",
+        options: ["一", "九", "七", "几"]
+      },
+      {
+        id: 2,
+        audio: "audio-gap-2.mp3",
+        sentence: "今天七月十七号，星期{blank}",
+        answer: "天",
+        options: ["一", "日", "天", "六"]
+      },
+      {
+        id: 3,
+        audio: "audio-gap-3.mp3",
+        sentence: "今天一月二十号，星期{blank}。是我的生日。",
+        answer: "二",
+        options: ["一", "二", "日", "六"]
+      },
+      {
+        id: 4,
+        audio: "audio-gap-4.mp3",
+        sentence: "今天十{blank}月，三{blank}号，星期三。",
+        answers: ["一", "十"],
+        options: ["一", "十", "二", "三"]
+      }
+    ];
+
+    const strokeMatchItems = [
+      { id: "xing", hanzi: "星", pinyin: "xīng", strokes: 9 },
+      { id: "qi", hanzi: "期", pinyin: "qī", strokes: 12 },
+      { id: "tian", hanzi: "天", pinyin: "tiān", strokes: 4 },
+      { id: "ri", hanzi: "日", pinyin: "rì", strokes: 4 },
+      { id: "yue", hanzi: "月", pinyin: "yuè", strokes: 4 },
+      { id: "da", hanzi: "大", pinyin: "dà", strokes: 3 },
+      { id: "wo", hanzi: "我", pinyin: "wǒ", strokes: 7 },
+      { id: "ni", hanzi: "你", pinyin: "nǐ", strokes: 7 }
+    ];
+
+    const cardColors = ["#fff0a6", "#ffd3df", "#cceffc", "#d8f2b3"];
+    const cardsBox = document.querySelector("#cards");
+    const scoreBox = document.querySelector("#score");
+    const message = document.querySelector("#message");
+    const treePanel = document.querySelector("#treePanel");
+    const celebration = document.querySelector("#celebration");
+    const finalMessage = document.querySelector("#finalMessage");
+    const pinyinBtn = document.querySelector("#pinyinBtn");
+    const checkBtn = document.querySelector("#checkBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+    const nextSlideBtn = document.querySelector("#nextSlideBtn");
+    const weekGameBtn = document.querySelector("#weekGameBtn");
+    const strokeMatchBtn = document.querySelector("#strokeMatchBtn");
+    const calendarGameBtn = document.querySelector("#calendarGameBtn");
+    const finalNextBtn = document.querySelector("#finalNextBtn");
+    const monthsSlide = document.querySelector("#monthsSlide");
+    const characterSlide = document.querySelector("#characterSlide");
+    const weekGameSlide = document.querySelector("#weekGameSlide");
+    const strokeMatchSlide = document.querySelector("#strokeMatchSlide");
+    const calendarGameSlide = document.querySelector("#calendarGameSlide");
+    const backToMonthsBtn = document.querySelector("#backToMonthsBtn");
+    const clearCanvasBtn = document.querySelector("#clearCanvasBtn");
+    const writingCanvas = document.querySelector("#writingCanvas");
+    const canvasWrap = document.querySelector("#canvasWrap");
+    const lessonCharacter = document.querySelector("#lessonCharacter");
+    const lessonTitle = document.querySelector("#lessonTitle");
+    const lessonMeta = document.querySelector("#lessonMeta");
+    const lessonProgress = document.querySelector("#lessonProgress");
+    const copybookImage = document.querySelector("#copybookImage");
+    const ghostCharacter = document.querySelector("#ghostCharacter");
+    const writeHint = document.querySelector("#writeHint");
+    const strokeQuestion = document.querySelector("#strokeQuestion");
+    const strokeMessage = document.querySelector("#strokeMessage");
+    const strokeOptionsBox = document.querySelector("#strokeOptions");
+    const prevCharBtn = document.querySelector("#prevCharBtn");
+    const nextCharBtn = document.querySelector("#nextCharBtn");
+    const village = document.querySelector("#village");
+    const letterPile = document.querySelector("#letterPile");
+    const postMessage = document.querySelector("#postMessage");
+    const postProgress = document.querySelector("#postProgress");
+    const postProgressText = document.querySelector("#postProgressText");
+    const teacherPanelBtn = document.querySelector("#teacherPanelBtn");
+    const teacherPanel = document.querySelector("#teacherPanel");
+    const weekModeSelect = document.querySelector("#weekModeSelect");
+    const dayCountSelect = document.querySelector("#dayCountSelect");
+    const weekPinyinToggle = document.querySelector("#weekPinyinToggle");
+    const weekSoundToggle = document.querySelector("#weekSoundToggle");
+    const shuffleLettersBtn = document.querySelector("#shuffleLettersBtn");
+    const restartWeekBtn = document.querySelector("#restartWeekBtn");
+    const playWeekAgainBtn = document.querySelector("#playWeekAgainBtn");
+    const goStrokeMatchBtn = document.querySelector("#goStrokeMatchBtn");
+    const weekCelebration = document.querySelector("#weekCelebration");
+    const weekFinal = document.querySelector("#weekFinal");
+    const strokeCharacterGrid = document.querySelector("#strokeCharacterGrid");
+    const strokeNumbers = document.querySelector("#strokeNumbers");
+    const strokeMatchMessage = document.querySelector("#strokeMatchMessage");
+    const shuffleStrokeNumbersBtn = document.querySelector("#shuffleStrokeNumbersBtn");
+    const restartStrokeMatchBtn = document.querySelector("#restartStrokeMatchBtn");
+    const playStrokeMatchAgainBtn = document.querySelector("#playStrokeMatchAgainBtn");
+    const strokeMatchCelebration = document.querySelector("#strokeMatchCelebration");
+    const strokeMatchFinal = document.querySelector("#strokeMatchFinal");
+    const goCalendarGameBtn = document.querySelector("#goCalendarGameBtn");
+    const calendarLevelText = document.querySelector("#calendarLevelText");
+    const calendarRow = document.querySelector("#calendarRow");
+    const calendarMessage = document.querySelector("#calendarMessage");
+    const calendarAnswerHint = document.querySelector("#calendarAnswerHint");
+    const calendarTimerText = document.querySelector("#calendarTimerText");
+    const calendarProgress = document.querySelector("#calendarProgress");
+    const calendarAnswerOptions = document.querySelector("#calendarAnswerOptions");
+    const checkCalendarBtn = document.querySelector("#checkCalendarBtn");
+    const restartCalendarBtn = document.querySelector("#restartCalendarBtn");
+    const nextCalendarLevelBtn = document.querySelector("#nextCalendarLevelBtn");
+    const playCalendarAgainBtn = document.querySelector("#playCalendarAgainBtn");
+    const calendarCelebration = document.querySelector("#calendarCelebration");
+    const calendarFinal = document.querySelector("#calendarFinal");
+    const calendarFinalText = document.querySelector("#calendarFinalText");
+    const weekWheelSlide = document.querySelector("#weekWheelSlide");
+    const wheelDisc = document.querySelector("#wheelDisc");
+    const wheelSvg = document.querySelector("#wheelSvg");
+    const wheelMessage = document.querySelector("#wheelMessage");
+    const spinWheelBtn = document.querySelector("#spinWheelBtn");
+    const wheelSettingsBtn = document.querySelector("#wheelSettingsBtn");
+    const wheelSettings = document.querySelector("#wheelSettings");
+    const wheelSundayToggle = document.querySelector("#wheelSundayToggle");
+    const wheelAnimationToggle = document.querySelector("#wheelAnimationToggle");
+    const wheelSpeedRange = document.querySelector("#wheelSpeedRange");
+    const teacherDaySelect = document.querySelector("#teacherDaySelect");
+    const teacherChooseDayBtn = document.querySelector("#teacherChooseDayBtn");
+    const resetWheelBtn = document.querySelector("#resetWheelBtn");
+    const audioGapSlide = document.querySelector("#audioGapSlide");
+    const audioGapMessage = document.querySelector("#audioGapMessage");
+    const audioGapScore = document.querySelector("#audioGapScore");
+    const audioQuestionList = document.querySelector("#audioQuestionList");
+    const audioGapFinal = document.querySelector("#audioGapFinal");
+    const restartAudioGapBtn = document.querySelector("#restartAudioGapBtn");
+    const lessonSteps = [...document.querySelectorAll(".lesson-step")];
+    const bookPrevBtn = document.querySelector("#bookPrevBtn");
+    const bookNextBtn = document.querySelector("#bookNextBtn");
+    const bookPageLabel = document.querySelector("#bookPageLabel");
+    const slots = [...document.querySelectorAll(".leaf-slot")];
+
+    let correctCount = 0;
+    let activeDrag = null;
+    let activeLetterDrag = null;
+    let selectedLetter = null;
+    let isWriting = false;
+    let writingContext = null;
+    let currentLessonIndex = 0;
+    let weekDelivered = 0;
+    let activeWeekDays = [];
+    let shuffledHouses = [];
+    let currentWeekAudio = null;
+    let selectedStrokeNumber = null;
+    let activeStrokeDrag = null;
+    let strokeMatched = 0;
+    let calendarTimerId = null;
+    let calendarActiveDays = [];
+    let calendarGoneIds = [];
+    let calendarSelectedAnswers = new Set();
+    let calendarCanAnswer = false;
+    let currentCalendarLevel = 1;
+    let currentLessonPage = "months";
+    let wheelRotation = 0;
+    let wheelTodayId = 1;
+    let audioGapCorrect = 0;
+    let currentGapAudio = null;
+
+    const lessonPages = [
+      { id: "months", title: "Месяцы", show: () => showMonthsSlide() },
+      { id: "characters", title: "Прописи", show: () => showCharacterSlide(0) },
+      { id: "week", title: "Дни недели", show: () => showWeekGame() },
+      { id: "strokes", title: "Черты", show: () => showStrokeMatchGame() },
+      { id: "calendar", title: "Память", show: () => showCalendarGame() },
+      { id: "wheel", title: "Колесо", show: () => showWheelGame() },
+      { id: "audioGap", title: "Аудио", show: () => showAudioGapGame() }
+    ];
+
+    function shuffle(list) {
+      return [...list].sort(() => Math.random() - 0.5);
+    }
+
+    function renderCards() {
+      cardsBox.innerHTML = "";
+      shuffle(months).forEach((month, index) => {
+        cardsBox.appendChild(createCard(month, index));
+      });
+    }
+
+    function createCard(month, index) {
+      const card = document.createElement("div");
+      card.className = "month-card";
+      card.dataset.month = month.id;
+      card.style.setProperty("--card-color", cardColors[index % cardColors.length]);
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("aria-label", `${month.hanzi} ${month.pinyin}`);
+      card.innerHTML = `
+        <span class="hanzi">${month.hanzi}</span>
+        <span class="pinyin">${month.pinyin}</span>
+      `;
+      card.addEventListener("pointerdown", startDrag);
+      return card;
+    }
+
+    function startDrag(event) {
+      const card = event.currentTarget;
+      if (card.classList.contains("placed")) return;
+
+      const rect = card.getBoundingClientRect();
+      const placeholder = document.createElement("div");
+      placeholder.className = "drag-placeholder";
+      card.parentElement.insertBefore(placeholder, card);
+
+      activeDrag = {
+        card,
+        placeholder,
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top,
+        currentSlot: null
+      };
+
+      card.style.setProperty("--drag-width", `${rect.width}px`);
+      card.classList.add("dragging");
+      document.body.appendChild(card);
+      moveCard(event.clientX, event.clientY);
+      card.setPointerCapture(event.pointerId);
+
+      window.addEventListener("pointermove", dragMove);
+      window.addEventListener("pointerup", endDrag, { once: true });
+    }
+
+    function dragMove(event) {
+      if (!activeDrag) return;
+      moveCard(event.clientX, event.clientY);
+
+      const slot = findSlotUnderPoint(event.clientX, event.clientY);
+      if (slot !== activeDrag.currentSlot) {
+        slots.forEach(item => item.classList.remove("hover"));
+        if (slot && !slot.classList.contains("filled")) slot.classList.add("hover");
+        activeDrag.currentSlot = slot;
+      }
+    }
+
+    function moveCard(x, y) {
+      const left = x - activeDrag.offsetX;
+      const top = y - activeDrag.offsetY;
+      activeDrag.card.style.setProperty("--drag-x", `${left}px`);
+      activeDrag.card.style.setProperty("--drag-y", `${top}px`);
+    }
+
+    function findSlotUnderPoint(x, y) {
+      return slots.find(slot => {
+        if (slot.classList.contains("filled")) return false;
+        const rect = slot.getBoundingClientRect();
+        return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+      });
+    }
+
+    function endDrag(event) {
+      if (!activeDrag) return;
+
+      const { card, placeholder } = activeDrag;
+      const slot = findSlotUnderPoint(event.clientX, event.clientY);
+      slots.forEach(item => item.classList.remove("hover"));
+
+      if (slot && Number(slot.dataset.month) === Number(card.dataset.month)) {
+        placeCard(card, slot);
+        placeholder.remove();
+        showMessage("太棒了!", "success");
+        updateScore(1);
+      } else {
+        returnCard(card, placeholder);
+        if (slot) {
+          showMessage("Попробуй ещё раз", "try");
+        } else {
+          showMessage("Положи карточку прямо на лист.", "try");
+        }
+      }
+
+      activeDrag = null;
+    }
+
+    function placeCard(card, slot) {
+      card.classList.remove("dragging");
+      card.classList.add("placed");
+      card.style.removeProperty("--drag-x");
+      card.style.removeProperty("--drag-y");
+      card.style.removeProperty("--drag-width");
+      card.removeEventListener("pointerdown", startDrag);
+      card.removeAttribute("tabindex");
+      slot.querySelector(".slot-inner").appendChild(card);
+      slot.classList.add("filled", "correct");
+      window.setTimeout(() => slot.classList.remove("correct"), 800);
+    }
+
+    function returnCard(card, placeholder) {
+      card.classList.remove("dragging");
+      card.style.removeProperty("--drag-x");
+      card.style.removeProperty("--drag-y");
+      card.style.removeProperty("--drag-width");
+      placeholder.replaceWith(card);
+    }
+
+    function updateScore(delta) {
+      correctCount += delta;
+      scoreBox.textContent = `${correctCount}/12`;
+      if (correctCount === months.length) finishGame();
+    }
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = `hint ${type || ""}`.trim();
+    }
+
+    function finishGame() {
+      treePanel.classList.add("complete");
+      finalMessage.classList.add("show");
+      celebration.classList.add("show");
+      showMessage("Готово! Дерево месяцев собрано.", "success");
+      makeConfetti();
+      gentleSound();
+      window.setTimeout(showCharacterSlide, 1800);
+    }
+
+    function makeConfetti() {
+      celebration.innerHTML = "";
+      const colors = ["#ffd95c", "#ff98b2", "#84d5f5", "#9bd875", "#ffffff"];
+
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("span");
+        piece.className = i % 4 === 0 ? "star" : "confetti";
+        piece.style.left = `${6 + Math.random() * 88}%`;
+        piece.style.top = `${Math.random() * 25}%`;
+        piece.style.setProperty("--c", colors[i % colors.length]);
+        piece.style.animationDelay = `${Math.random() * 1.4}s`;
+        celebration.appendChild(piece);
+      }
+    }
+
+    function gentleSound() {
+      try {
+        const audio = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((frequency, index) => {
+          const oscillator = audio.createOscillator();
+          const gain = audio.createGain();
+          oscillator.frequency.value = frequency;
+          oscillator.type = "sine";
+          gain.gain.setValueAtTime(0.0001, audio.currentTime + index * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.08, audio.currentTime + index * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + index * 0.11 + 0.18);
+          oscillator.connect(gain).connect(audio.destination);
+          oscillator.start(audio.currentTime + index * 0.11);
+          oscillator.stop(audio.currentTime + index * 0.11 + 0.2);
+        });
+      } catch (error) {
+        /* Звук необязателен: если браузер блокирует AudioContext, игра продолжает работать. */
+      }
+    }
+
+    checkBtn.addEventListener("click", () => {
+      if (correctCount === months.length) {
+        showMessage("太棒了！Все месяцы уже на месте.", "success");
+      } else {
+        const left = months.length - correctCount;
+        showMessage(`Пока правильно: ${correctCount}/12. Осталось: ${left}.`, "");
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      correctCount = 0;
+      scoreBox.textContent = "0/12";
+      slots.forEach(slot => {
+        slot.classList.remove("filled", "correct", "hover");
+        slot.querySelector(".slot-inner").innerHTML = "";
+      });
+      treePanel.classList.remove("complete");
+      finalMessage.classList.remove("show");
+      celebration.classList.remove("show");
+      celebration.innerHTML = "";
+      showMessage("Выбери карточку и положи её на лист с таким же номером.", "");
+      renderCards();
+      showMonthsSlide();
+    });
+
+    pinyinBtn.addEventListener("click", () => {
+      const hidden = document.body.classList.toggle("hide-pinyin");
+      pinyinBtn.setAttribute("aria-pressed", String(!hidden));
+    });
+
+    function renderCharacterLesson() {
+      const lesson = characterLessons[currentLessonIndex];
+      characterSlide.dataset.character = lesson.hanzi;
+      characterSlide.dataset.theme = lesson.theme;
+      characterSlide.setAttribute("aria-label", `Обучающий слайд с прописью иероглифа ${lesson.hanzi}`);
+      lessonCharacter.textContent = lesson.hanzi;
+      lessonCharacter.setAttribute("aria-label", `Иероглиф ${lesson.hanzi}`);
+      lessonTitle.textContent = lesson.hanzi;
+      lessonMeta.textContent = `${lesson.pinyin} · ${lesson.meaning}`;
+      lessonProgress.textContent = `${currentLessonIndex + 1}/${characterLessons.length}`;
+      copybookImage.src = lesson.image;
+      copybookImage.alt = `Пропись иероглифа ${lesson.hanzi}`;
+      ghostCharacter.textContent = lesson.hanzi;
+      writingCanvas.setAttribute("aria-label", `Поле для письма иероглифа ${lesson.hanzi}`);
+      writeHint.textContent = `Обведи серый иероглиф ${lesson.hanzi} пальцем, мышкой или стилусом.`;
+      strokeQuestion.textContent = `Сколько черт в иероглифе ${lesson.hanzi}?`;
+      strokeMessage.textContent = "Подумай о порядке черт и выбери ответ.";
+      strokeMessage.className = "hint";
+      prevCharBtn.disabled = currentLessonIndex === 0;
+      nextCharBtn.textContent = currentLessonIndex === characterLessons.length - 1 ? "Готово" : "Следующий";
+
+      strokeOptionsBox.innerHTML = "";
+      lesson.options.forEach(option => {
+        const button = document.createElement("button");
+        button.className = "stroke-option";
+        button.type = "button";
+        button.dataset.strokes = option;
+        button.textContent = option;
+        button.addEventListener("click", () => checkStrokeAnswer(button, lesson));
+        strokeOptionsBox.appendChild(button);
+      });
+
+      resizeWritingCanvas();
+    }
+
+    function checkStrokeAnswer(button, lesson) {
+      [...strokeOptionsBox.querySelectorAll(".stroke-option")].forEach(option => option.classList.remove("good", "bad"));
+      if (Number(button.dataset.strokes) === lesson.strokes) {
+        button.classList.add("good");
+        strokeMessage.textContent = `太棒了! В иероглифе ${lesson.hanzi} действительно ${lesson.strokes} черт.`;
+        strokeMessage.className = "hint success";
+        gentleSound();
+      } else {
+        button.classList.add("bad");
+        strokeMessage.textContent = "Попробуй ещё раз.";
+        strokeMessage.className = "hint try";
+      }
+    }
+
+    function updateBookProgress(pageId) {
+      currentLessonPage = pageId;
+      const pageIndex = lessonPages.findIndex(page => page.id === pageId);
+      lessonSteps.forEach((step, index) => {
+        const isActive = step.dataset.page === pageId;
+        step.classList.toggle("active", isActive);
+        step.classList.toggle("done", index < pageIndex);
+        step.setAttribute("aria-current", isActive ? "page" : "false");
+      });
+
+      const safeIndex = Math.max(0, pageIndex);
+      bookPrevBtn.disabled = safeIndex === 0;
+      bookNextBtn.disabled = safeIndex === lessonPages.length - 1;
+      bookPageLabel.textContent = `Страница ${safeIndex + 1} из ${lessonPages.length} · ${lessonPages[safeIndex].title}`;
+    }
+
+    function openLessonPage(pageId) {
+      const page = lessonPages.find(item => item.id === pageId);
+      if (page) page.show();
+    }
+
+    function moveLessonPage(direction) {
+      const pageIndex = lessonPages.findIndex(page => page.id === currentLessonPage);
+      const nextIndex = Math.min(lessonPages.length - 1, Math.max(0, pageIndex + direction));
+      if (nextIndex !== pageIndex) openLessonPage(lessonPages[nextIndex].id);
+    }
+
+    function showCharacterSlide(index = 0) {
+      currentLessonIndex = index;
+      monthsSlide.hidden = true;
+      characterSlide.hidden = false;
+      weekGameSlide.hidden = true;
+      strokeMatchSlide.hidden = true;
+      calendarGameSlide.hidden = true;
+      weekWheelSlide.hidden = true;
+      audioGapSlide.hidden = true;
+      stopCalendarTimer();
+      updateBookProgress("characters");
+      renderCharacterLesson();
+      const lesson = characterLessons[currentLessonIndex];
+      document.querySelector(".title-block h1").textContent = `${lesson.hanzi} · Пропись иероглифа`;
+      document.querySelector(".title-block p").textContent = "Узнай значение, напиши в тетради и на экране, выбери количество черт.";
+      characterSlide.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showMonthsSlide() {
+      characterSlide.hidden = true;
+      weekGameSlide.hidden = true;
+      strokeMatchSlide.hidden = true;
+      calendarGameSlide.hidden = true;
+      weekWheelSlide.hidden = true;
+      audioGapSlide.hidden = true;
+      monthsSlide.hidden = false;
+      stopCalendarTimer();
+      updateBookProgress("months");
+      document.querySelector(".title-block h1").textContent = "月份树 · Дерево месяцев";
+      document.querySelector(".title-block p").textContent = "Перетащи китайские месяцы на правильные листья дерева.";
+      monthsSlide.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showWeekGame() {
+      monthsSlide.hidden = true;
+      characterSlide.hidden = true;
+      weekGameSlide.hidden = false;
+      strokeMatchSlide.hidden = true;
+      calendarGameSlide.hidden = true;
+      weekWheelSlide.hidden = true;
+      audioGapSlide.hidden = true;
+      stopCalendarTimer();
+      updateBookProgress("week");
+      document.querySelector(".title-block h1").textContent = "邮差的一周 · Почтальон недели";
+      document.querySelector(".title-block p").textContent = "Доставь письма с китайскими днями недели в правильные домики.";
+      renderWeekGame(true);
+      weekGameSlide.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showStrokeMatchGame() {
+      monthsSlide.hidden = true;
+      characterSlide.hidden = true;
+      weekGameSlide.hidden = true;
+      strokeMatchSlide.hidden = false;
+      calendarGameSlide.hidden = true;
+      weekWheelSlide.hidden = true;
+      audioGapSlide.hidden = true;
+      stopCalendarTimer();
+      updateBookProgress("strokes");
+      document.querySelector(".title-block h1").textContent = "汉字笔画 · Количество черт";
+      document.querySelector(".title-block p").textContent = "Подбери правильное количество черт к каждому иероглифу.";
+      renderStrokeMatchGame(true);
+      strokeMatchSlide.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showCalendarGame() {
+      monthsSlide.hidden = true;
+      characterSlide.hidden = true;
+      weekGameSlide.hidden = true;
+      strokeMatchSlide.hidden = true;
+      calendarGameSlide.hidden = false;
+      weekWheelSlide.hidden = true;
+      audioGapSlide.hidden = true;
+      currentCalendarLevel = 1;
+      updateBookProgress("calendar");
+      document.querySelector(".title-block h1").textContent = "日历记忆 · Календарь памяти";
+      document.querySelector(".title-block p").textContent = "Запомни пять дней недели и назови те, которые исчезли.";
+      renderCalendarGame(true);
+      calendarGameSlide.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showWheelGame() {
+      monthsSlide.hidden = true;
+      characterSlide.hidden = true;
+      weekGameSlide.hidden = true;
+      strokeMatchSlide.hidden = true;
+      calendarGameSlide.hidden = true;
+      weekWheelSlide.hidden = false;
+      audioGapSlide.hidden = true;
+      stopCalendarTimer();
+      updateBookProgress("wheel");
+      document.querySelector(".title-block h1").textContent = "星期转盘 · Колесо дней недели";
+      document.querySelector(".title-block p").textContent = "Поверни колесо и определи 昨天, 今天 и 明天.";
+      renderWheelGame(true);
+      weekWheelSlide.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showAudioGapGame() {
+      monthsSlide.hidden = true;
+      characterSlide.hidden = true;
+      weekGameSlide.hidden = true;
+      strokeMatchSlide.hidden = true;
+      calendarGameSlide.hidden = true;
+      weekWheelSlide.hidden = true;
+      audioGapSlide.hidden = false;
+      stopCalendarTimer();
+      updateBookProgress("audioGap");
+      document.querySelector(".title-block h1").textContent = "听一听 · Аудио-пропуски";
+      document.querySelector(".title-block p").textContent = "Послушай предложение и выбери нужный иероглиф.";
+      renderAudioGapGame(true);
+      audioGapSlide.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resizeWritingCanvas() {
+      const rect = canvasWrap.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      writingCanvas.width = Math.max(1, Math.round(rect.width * ratio));
+      writingCanvas.height = Math.max(1, Math.round(rect.height * ratio));
+      writingContext = writingCanvas.getContext("2d");
+      writingContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+      writingContext.lineWidth = 12;
+      writingContext.lineCap = "round";
+      writingContext.lineJoin = "round";
+      writingContext.strokeStyle = "#222222";
+    }
+
+    function canvasPoint(event) {
+      const rect = writingCanvas.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    }
+
+    function startWriting(event) {
+      isWriting = true;
+      writingCanvas.setPointerCapture(event.pointerId);
+      const point = canvasPoint(event);
+      writingContext.beginPath();
+      writingContext.moveTo(point.x, point.y);
+    }
+
+    function writeStroke(event) {
+      if (!isWriting) return;
+      const point = canvasPoint(event);
+      writingContext.lineTo(point.x, point.y);
+      writingContext.stroke();
+    }
+
+    function stopWriting() {
+      if (!isWriting) return;
+      isWriting = false;
+      writingContext.closePath();
+    }
+
+    function getWeekSettings() {
+      return {
+        mode: weekModeSelect.value,
+        dayCount: Number(dayCountSelect.value),
+        showPinyin: weekPinyinToggle.checked,
+        sound: weekSoundToggle.checked
+      };
+    }
+
+    function renderWeekGame(resetLetters = false) {
+      const settings = getWeekSettings();
+      activeWeekDays = weekDays.slice(0, settings.dayCount);
+      if (resetLetters) {
+        weekDelivered = 0;
+        shuffledHouses = shuffle(activeWeekDays);
+      }
+      if (!shuffledHouses.length) shuffledHouses = shuffle(activeWeekDays);
+      weekGameSlide.classList.remove("week-complete");
+      weekFinal.classList.remove("show");
+      weekCelebration.classList.remove("show");
+      weekCelebration.innerHTML = "";
+      postMessage.textContent = "Возьми письмо и доставь его в правильный домик.";
+      postMessage.className = "post-message";
+      renderHouses();
+      renderLetters();
+      updatePostProgress();
+    }
+
+    function renderHouses() {
+      const roofs = ["#ff98b2", "#84d5f5", "#ffd95c", "#9bd875", "#c8a6ff", "#ffbe7b", "#74d6c8"];
+      const walls = ["#fff0a6", "#ffd3df", "#d8f2b3", "#cceffc", "#f4e1ff", "#ffe0b8", "#d7fff4"];
+      village.innerHTML = "";
+      shuffledHouses.forEach((day, index) => {
+        const house = document.createElement("div");
+        house.className = "house";
+        house.dataset.day = day.id;
+        house.style.setProperty("--roof", roofs[index % roofs.length]);
+        house.style.setProperty("--wall", walls[index % walls.length]);
+        house.innerHTML = `
+          <div class="house-card">
+            <img class="house-image" src="house-week.png" alt="Домик для ${day.hanzi}">
+            <div class="house-label">${day.hanzi}</div>
+            <div class="mailbox">邮箱</div>
+          </div>
+        `;
+        village.appendChild(house);
+      });
+    }
+
+    function renderLetters() {
+      letterPile.innerHTML = "";
+      shuffle(activeWeekDays).forEach(day => {
+        const letter = document.createElement("div");
+        letter.className = "letter-card";
+        letter.dataset.day = day.id;
+        letter.setAttribute("role", "button");
+        letter.setAttribute("tabindex", "0");
+        letter.setAttribute("aria-label", `Письмо ${day.hanzi} ${day.pinyin}`);
+      letter.innerHTML = letterContent(day);
+      letter.addEventListener("pointerdown", startLetterDrag);
+      letter.addEventListener("click", selectLetter);
+      const audioButton = letter.querySelector(".audio-letter");
+      if (audioButton) {
+        const playFromLetter = event => {
+          selectWeekLetter(letter, false);
+          playWeekAudio(day);
+        };
+        audioButton.addEventListener("pointerdown", playFromLetter);
+        audioButton.addEventListener("click", playFromLetter);
+      }
+      letterPile.appendChild(letter);
+    });
+    }
+
+    function letterContent(day) {
+      const settings = getWeekSettings();
+      if (settings.mode === "audio") {
+        return `<span class="audio-letter" aria-label="Прослушать ${day.hanzi}">🔊</span>`;
+      }
+      return `<span class="pinyin">${day.pinyin}</span>`;
+    }
+
+    function startLetterDrag(event) {
+      const letter = event.currentTarget;
+      const rect = letter.getBoundingClientRect();
+
+      activeLetterDrag = {
+        letter,
+        placeholder: null,
+        started: false,
+        startX: event.clientX,
+        startY: event.clientY,
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top,
+        currentHouse: null
+      };
+
+      letter.setPointerCapture(event.pointerId);
+      window.addEventListener("pointermove", letterDragMove);
+      window.addEventListener("pointerup", endLetterDrag, { once: true });
+    }
+
+    function selectLetter(event) {
+      const letter = event.currentTarget;
+      if (getWeekSettings().mode === "audio") {
+        const day = activeWeekDays.find(item => item.id === Number(letter.dataset.day));
+        selectWeekLetter(letter, false);
+        if (day) playWeekAudio(day);
+        return;
+      }
+      selectWeekLetter(letter);
+    }
+
+    function selectWeekLetter(letter, shouldPlayAudio = true) {
+      selectedLetter = letter;
+      document.querySelectorAll(".letter-card").forEach(letter => letter.classList.remove("selected"));
+      selectedLetter.classList.add("selected");
+      postMessage.textContent = "Теперь нажми на нужный домик.";
+      postMessage.className = "post-message";
+      if (shouldPlayAudio && getWeekSettings().mode === "audio") {
+        const day = activeWeekDays.find(item => item.id === Number(letter.dataset.day));
+        if (day) playWeekAudio(day);
+      }
+    }
+
+    function letterDragMove(event) {
+      if (!activeLetterDrag) return;
+      if (!activeLetterDrag.started) {
+        const distance = Math.hypot(event.clientX - activeLetterDrag.startX, event.clientY - activeLetterDrag.startY);
+        if (distance < 8) return;
+        beginLetterDrag();
+      }
+      moveLetter(event.clientX, event.clientY);
+      const house = findHouseUnderPoint(event.clientX, event.clientY);
+      if (house !== activeLetterDrag.currentHouse) {
+        document.querySelectorAll(".house").forEach(item => item.classList.remove("hover"));
+        if (house && !house.classList.contains("delivered")) house.classList.add("hover");
+        activeLetterDrag.currentHouse = house;
+      }
+    }
+
+    function moveLetter(x, y) {
+      const left = x - activeLetterDrag.offsetX;
+      const top = y - activeLetterDrag.offsetY;
+      activeLetterDrag.letter.style.setProperty("--drag-x", `${left}px`);
+      activeLetterDrag.letter.style.setProperty("--drag-y", `${top}px`);
+    }
+
+    function findHouseUnderPoint(x, y) {
+      return [...document.querySelectorAll(".house")].find(house => {
+        if (house.classList.contains("delivered")) return false;
+        const rect = house.getBoundingClientRect();
+        return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+      });
+    }
+
+    function beginLetterDrag() {
+      const { letter } = activeLetterDrag;
+      const rect = letter.getBoundingClientRect();
+      const placeholder = document.createElement("div");
+      placeholder.className = "drag-placeholder";
+      letter.parentElement.insertBefore(placeholder, letter);
+      activeLetterDrag.placeholder = placeholder;
+      activeLetterDrag.started = true;
+      letter.classList.remove("selected");
+      letter.style.setProperty("--drag-width", `${rect.width}px`);
+      letter.classList.add("dragging");
+      document.body.appendChild(letter);
+      moveLetter(activeLetterDrag.startX, activeLetterDrag.startY);
+    }
+
+    function endLetterDrag(event) {
+      if (!activeLetterDrag) return;
+      const { letter, placeholder } = activeLetterDrag;
+      if (!activeLetterDrag.started) {
+        selectWeekLetter(letter);
+        activeLetterDrag = null;
+        return;
+      }
+      let house = findHouseUnderPoint(event.clientX, event.clientY);
+      if (!house) {
+        const rect = letter.getBoundingClientRect();
+        house = findHouseUnderPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+      document.querySelectorAll(".house").forEach(item => item.classList.remove("hover"));
+
+      if (house && Number(house.dataset.day) === Number(letter.dataset.day)) {
+        deliverLetter(letter, placeholder, house);
+      } else {
+        returnLetter(letter, placeholder);
+        postMessage.textContent = "再试一次！";
+        postMessage.className = "post-message try";
+      }
+
+      activeLetterDrag = null;
+    }
+
+    function deliverLetter(letter, placeholder, house) {
+      letter.classList.remove("dragging");
+      letter.style.removeProperty("--drag-x");
+      letter.style.removeProperty("--drag-y");
+      letter.style.removeProperty("--drag-width");
+      letter.remove();
+      if (placeholder) placeholder.remove();
+      selectedLetter = null;
+      house.classList.add("delivered", "happy");
+      house.querySelector(".mailbox").textContent = "📬";
+      window.setTimeout(() => house.classList.remove("happy"), 650);
+      popMiniStar(house);
+      weekDelivered += 1;
+      updatePostProgress();
+      postMessage.textContent = "太棒了！";
+      postMessage.className = "post-message success";
+      gentleSound();
+      if (getWeekSettings().sound) {
+        const deliveredDay = activeWeekDays.find(day => day.id === Number(house.dataset.day));
+        if (deliveredDay) playWeekAudio(deliveredDay);
+      }
+      if (weekDelivered === activeWeekDays.length) finishWeekGame();
+    }
+
+    function returnLetter(letter, placeholder) {
+      letter.classList.remove("dragging");
+      letter.style.removeProperty("--drag-x");
+      letter.style.removeProperty("--drag-y");
+      letter.style.removeProperty("--drag-width");
+      placeholder.replaceWith(letter);
+    }
+
+    function popMiniStar(house) {
+      const star = document.createElement("span");
+      star.className = "star";
+      star.style.left = "50%";
+      star.style.top = "18px";
+      star.style.zIndex = "10";
+      house.appendChild(star);
+      window.setTimeout(() => star.remove(), 900);
+    }
+
+    function updatePostProgress() {
+      const total = activeWeekDays.length || 1;
+      const percent = Math.round((weekDelivered / total) * 100);
+      postProgress.style.setProperty("--progress", `${percent}%`);
+      postProgressText.textContent = `${weekDelivered} / ${total} писем доставлено`;
+    }
+
+    function finishWeekGame() {
+      weekGameSlide.classList.add("week-complete");
+      weekFinal.classList.add("show");
+      weekCelebration.classList.add("show");
+      makeWeekConfetti();
+    }
+
+    function makeWeekConfetti() {
+      weekCelebration.innerHTML = "";
+      const colors = ["#ffd95c", "#ff98b2", "#84d5f5", "#9bd875", "#ffffff"];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement("span");
+        piece.className = i % 5 === 0 ? "star" : "confetti";
+        piece.style.left = `${5 + Math.random() * 90}%`;
+        piece.style.top = `${Math.random() * 18}%`;
+        piece.style.setProperty("--c", colors[i % colors.length]);
+        piece.style.animationDelay = `${Math.random() * 1.4}s`;
+        weekCelebration.appendChild(piece);
+      }
+    }
+
+    function playWeekAudio(day) {
+      if (!day) return;
+      if (currentWeekAudio) {
+        currentWeekAudio.pause();
+        currentWeekAudio.currentTime = 0;
+      }
+      currentWeekAudio = new Audio(day.audio);
+      currentWeekAudio.play().catch(() => speakChinese(day.hanzi));
+    }
+
+    function speakChinese(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "zh-CN";
+      utterance.rate = 0.82;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderStrokeMatchGame(reset = false) {
+      if (reset) strokeMatched = 0;
+      selectedStrokeNumber = null;
+      activeStrokeDrag = null;
+      strokeMatchFinal.classList.remove("show");
+      strokeMatchCelebration.classList.remove("show");
+      strokeMatchCelebration.innerHTML = "";
+      strokeMatchMessage.textContent = "Перетащи число к иероглифу или выбери число, затем нажми на карточку.";
+      strokeMatchMessage.className = "hint";
+
+      strokeCharacterGrid.innerHTML = "";
+      strokeMatchItems.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "stroke-character-card";
+        card.dataset.id = item.id;
+        card.dataset.strokes = item.strokes;
+        card.innerHTML = `
+          <div class="stroke-pinyin">${item.pinyin}</div>
+          <div class="stroke-hanzi">${item.hanzi}</div>
+          <div class="stroke-drop">?</div>
+        `;
+        card.addEventListener("click", () => {
+          if (selectedStrokeNumber) tryPlaceStrokeNumber(selectedStrokeNumber, card);
+        });
+        strokeCharacterGrid.appendChild(card);
+      });
+
+      renderStrokeNumbers();
+    }
+
+    function renderStrokeNumbers() {
+      const colors = ["#fff0a6", "#ffd3df", "#cceffc", "#d8f2b3"];
+      const numbers = shuffle(strokeMatchItems.map(item => item.strokes));
+      strokeNumbers.innerHTML = "";
+      numbers.forEach((value, index) => {
+        const number = document.createElement("div");
+        number.className = "stroke-number";
+        number.dataset.value = value;
+        number.style.setProperty("--card-color", colors[index % colors.length]);
+        number.textContent = value;
+        number.setAttribute("role", "button");
+        number.setAttribute("tabindex", "0");
+        number.addEventListener("pointerdown", startStrokeNumberDrag);
+        number.addEventListener("click", () => selectStrokeNumber(number));
+        strokeNumbers.appendChild(number);
+      });
+    }
+
+    function selectStrokeNumber(number) {
+      selectedStrokeNumber = number;
+      document.querySelectorAll(".stroke-number").forEach(item => item.classList.remove("selected"));
+      number.classList.add("selected");
+      strokeMatchMessage.textContent = "Теперь нажми на иероглиф с таким количеством черт.";
+      strokeMatchMessage.className = "hint";
+    }
+
+    function startStrokeNumberDrag(event) {
+      const number = event.currentTarget;
+      const rect = number.getBoundingClientRect();
+      activeStrokeDrag = {
+        number,
+        started: false,
+        startX: event.clientX,
+        startY: event.clientY,
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top,
+        currentCard: null
+      };
+      number.setPointerCapture(event.pointerId);
+      window.addEventListener("pointermove", strokeNumberMove);
+      window.addEventListener("pointerup", endStrokeNumberDrag, { once: true });
+    }
+
+    function strokeNumberMove(event) {
+      if (!activeStrokeDrag) return;
+      if (!activeStrokeDrag.started) {
+        const distance = Math.hypot(event.clientX - activeStrokeDrag.startX, event.clientY - activeStrokeDrag.startY);
+        if (distance < 8) return;
+        beginStrokeNumberDrag();
+      }
+      const left = event.clientX - activeStrokeDrag.offsetX;
+      const top = event.clientY - activeStrokeDrag.offsetY;
+      activeStrokeDrag.number.style.setProperty("--drag-x", `${left}px`);
+      activeStrokeDrag.number.style.setProperty("--drag-y", `${top}px`);
+
+      const card = findStrokeCardUnderPoint(event.clientX, event.clientY);
+      if (card !== activeStrokeDrag.currentCard) {
+        document.querySelectorAll(".stroke-character-card").forEach(item => item.classList.remove("hover"));
+        if (card && !card.classList.contains("done")) card.classList.add("hover");
+        activeStrokeDrag.currentCard = card;
+      }
+    }
+
+    function beginStrokeNumberDrag() {
+      const { number } = activeStrokeDrag;
+      const rect = number.getBoundingClientRect();
+      activeStrokeDrag.started = true;
+      number.classList.remove("selected");
+      number.style.setProperty("--drag-width", `${rect.width}px`);
+      number.classList.add("dragging");
+      document.body.appendChild(number);
+    }
+
+    function findStrokeCardUnderPoint(x, y) {
+      return [...document.querySelectorAll(".stroke-character-card")].find(card => {
+        if (card.classList.contains("done")) return false;
+        const rect = card.getBoundingClientRect();
+        return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+      });
+    }
+
+    function endStrokeNumberDrag(event) {
+      if (!activeStrokeDrag) return;
+      const { number } = activeStrokeDrag;
+      if (!activeStrokeDrag.started) {
+        selectStrokeNumber(number);
+        activeStrokeDrag = null;
+        return;
+      }
+      const card = findStrokeCardUnderPoint(event.clientX, event.clientY);
+      document.querySelectorAll(".stroke-character-card").forEach(item => item.classList.remove("hover"));
+      number.classList.remove("dragging");
+      number.style.removeProperty("--drag-x");
+      number.style.removeProperty("--drag-y");
+      number.style.removeProperty("--drag-width");
+      strokeNumbers.appendChild(number);
+      if (card) tryPlaceStrokeNumber(number, card);
+      activeStrokeDrag = null;
+    }
+
+    function tryPlaceStrokeNumber(number, card) {
+      if (card.classList.contains("done")) return;
+      if (Number(number.dataset.value) === Number(card.dataset.strokes)) {
+        card.classList.add("done");
+        card.querySelector(".stroke-drop").textContent = number.dataset.value;
+        number.remove();
+        selectedStrokeNumber = null;
+        strokeMatched += 1;
+        strokeMatchMessage.textContent = "太棒了！";
+        strokeMatchMessage.className = "hint success";
+        gentleSound();
+        if (strokeMatched === strokeMatchItems.length) finishStrokeMatchGame();
+      } else {
+        number.classList.remove("selected");
+        selectedStrokeNumber = null;
+        strokeMatchMessage.textContent = "Попробуй ещё раз.";
+        strokeMatchMessage.className = "hint try";
+      }
+    }
+
+    function finishStrokeMatchGame() {
+      strokeMatchFinal.classList.add("show");
+      strokeMatchCelebration.classList.add("show");
+      strokeMatchCelebration.innerHTML = "";
+      const colors = ["#ffd95c", "#ff98b2", "#84d5f5", "#9bd875", "#ffffff"];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("span");
+        piece.className = i % 4 === 0 ? "star" : "confetti";
+        piece.style.left = `${5 + Math.random() * 90}%`;
+        piece.style.top = `${Math.random() * 22}%`;
+        piece.style.setProperty("--c", colors[i % colors.length]);
+        piece.style.animationDelay = `${Math.random() * 1.4}s`;
+        strokeMatchCelebration.appendChild(piece);
+      }
+    }
+
+    function renderCalendarGame(reset = false) {
+      const goneCount = getCalendarGoneCount();
+      if (reset) {
+        calendarActiveDays = shuffle(weekDays).slice(0, 5);
+      }
+      stopCalendarTimer();
+      calendarGoneIds = [];
+      calendarSelectedAnswers = new Set();
+      calendarCanAnswer = false;
+      calendarFinal.classList.remove("show");
+      calendarCelebration.classList.remove("show");
+      calendarCelebration.innerHTML = "";
+      calendarLevelText.textContent = `Уровень ${currentCalendarLevel}/5 · исчезают ${goneCount}`;
+      calendarMessage.textContent = `Уровень ${currentCalendarLevel}. Смотри на календарики. Через 10 секунд исчезнут ${goneCount} ${calendarWord(goneCount)}.`;
+      calendarMessage.className = "hint";
+      calendarAnswerHint.textContent = `Выбери ${goneCount} ${dayWord(goneCount)}, которые исчезли с календарей.`;
+      calendarTimerText.textContent = "10";
+      calendarProgress.style.setProperty("--time", "100%");
+
+      calendarRow.innerHTML = "";
+      calendarActiveDays.forEach((day, index) => {
+        const card = document.createElement("div");
+        card.className = "calendar-card";
+        card.dataset.day = day.id;
+        card.style.setProperty("--calendar-color", cardColors[index % cardColors.length]);
+        card.innerHTML = `
+          <img class="calendar-image" src="calendar-week.png" alt="">
+          <div class="calendar-hanzi">${day.hanzi}</div>
+        `;
+        calendarRow.appendChild(card);
+      });
+
+      renderCalendarAnswers();
+      startCalendarTimer();
+    }
+
+    function getCalendarGoneCount() {
+      const level = calendarLevels.find(item => item.level === currentCalendarLevel) || calendarLevels[0];
+      return level.gone;
+    }
+
+    function calendarWord(count) {
+      if (count === 1) return "календарь";
+      if (count >= 2 && count <= 4) return "календаря";
+      return "календарей";
+    }
+
+    function dayWord(count) {
+      if (count === 1) return "день недели";
+      if (count >= 2 && count <= 4) return "дня недели";
+      return "дней недели";
+    }
+
+    function renderCalendarAnswers() {
+      calendarAnswerOptions.innerHTML = "";
+      weekDays.forEach(day => {
+        const button = document.createElement("button");
+        button.className = "calendar-answer";
+        button.type = "button";
+        button.dataset.day = day.id;
+        button.disabled = true;
+        button.innerHTML = `
+          <span>${day.hanzi}</span>
+        `;
+        button.addEventListener("click", () => toggleCalendarAnswer(button));
+        calendarAnswerOptions.appendChild(button);
+      });
+    }
+
+    function startCalendarTimer() {
+      let secondsLeft = 10;
+      calendarTimerId = window.setInterval(() => {
+        secondsLeft -= 1;
+        calendarTimerText.textContent = String(secondsLeft);
+        calendarProgress.style.setProperty("--time", `${secondsLeft * 10}%`);
+        if (secondsLeft <= 0) revealCalendarQuestion();
+      }, 1000);
+    }
+
+    function stopCalendarTimer() {
+      if (!calendarTimerId) return;
+      window.clearInterval(calendarTimerId);
+      calendarTimerId = null;
+    }
+
+    function revealCalendarQuestion() {
+      stopCalendarTimer();
+      const goneCount = getCalendarGoneCount();
+      calendarGoneIds = shuffle(calendarActiveDays)
+        .slice(0, goneCount)
+        .map(day => day.id);
+      calendarCanAnswer = true;
+      calendarMessage.textContent = `Исчезли ${goneCount} ${calendarWord(goneCount)}. Отметь дни недели, которых не стало.`;
+      calendarMessage.className = "hint";
+
+      document.querySelectorAll(".calendar-card").forEach(card => {
+        if (calendarGoneIds.includes(Number(card.dataset.day))) {
+          card.classList.add("gone");
+        } else {
+          card.classList.add("remains");
+        }
+      });
+
+      document.querySelectorAll(".calendar-answer").forEach(button => {
+        button.disabled = false;
+      });
+      gentleSound();
+    }
+
+    function toggleCalendarAnswer(button) {
+      if (!calendarCanAnswer) return;
+      const dayId = Number(button.dataset.day);
+      const goneCount = getCalendarGoneCount();
+      button.classList.remove("correct", "wrong", "missed");
+      if (calendarSelectedAnswers.has(dayId)) {
+        calendarSelectedAnswers.delete(dayId);
+        button.classList.remove("selected");
+      } else if (calendarSelectedAnswers.size < goneCount) {
+        calendarSelectedAnswers.add(dayId);
+        button.classList.add("selected");
+      } else {
+        calendarMessage.textContent = `Нужно выбрать ровно ${goneCount} ${dayWord(goneCount)}.`;
+        calendarMessage.className = "hint try";
+      }
+    }
+
+    function checkCalendarAnswers() {
+      if (!calendarCanAnswer) {
+        calendarMessage.textContent = "Сначала дождись, когда календарики исчезнут.";
+        calendarMessage.className = "hint try";
+        return;
+      }
+      const goneCount = getCalendarGoneCount();
+      if (calendarSelectedAnswers.size !== goneCount) {
+        calendarMessage.textContent = `Выбери ${goneCount} ${dayWord(goneCount)}.`;
+        calendarMessage.className = "hint try";
+        return;
+      }
+
+      const correctSet = new Set(calendarGoneIds);
+      const isCorrect = [...calendarSelectedAnswers].every(id => correctSet.has(id));
+      document.querySelectorAll(".calendar-answer").forEach(button => {
+        const dayId = Number(button.dataset.day);
+        button.classList.remove("correct", "wrong", "missed");
+        if (correctSet.has(dayId) && calendarSelectedAnswers.has(dayId)) button.classList.add("correct");
+        if (!correctSet.has(dayId) && calendarSelectedAnswers.has(dayId)) button.classList.add("wrong");
+        if (correctSet.has(dayId) && !calendarSelectedAnswers.has(dayId)) button.classList.add("missed");
+      });
+
+      if (isCorrect) {
+        finishCalendarGame();
+      } else {
+        calendarMessage.textContent = "再试一次！ Посмотри на подсветку и попробуй снова.";
+        calendarMessage.className = "hint try";
+      }
+    }
+
+    function finishCalendarGame() {
+      calendarMessage.textContent = `太棒了！ Уровень ${currentCalendarLevel} пройден.`;
+      calendarMessage.className = "hint success";
+      calendarFinalText.textContent = currentCalendarLevel < calendarLevels.length
+        ? `Уровень ${currentCalendarLevel} пройден. Можно идти дальше.`
+        : "Все 5 уровней пройдены!";
+      nextCalendarLevelBtn.hidden = currentCalendarLevel >= calendarLevels.length;
+      calendarFinal.classList.add("show");
+      calendarCelebration.classList.add("show");
+      calendarCelebration.innerHTML = "";
+      const colors = ["#ffd95c", "#ff98b2", "#84d5f5", "#9bd875", "#ffffff"];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("span");
+        piece.className = i % 4 === 0 ? "star" : "confetti";
+        piece.style.left = `${5 + Math.random() * 90}%`;
+        piece.style.top = `${Math.random() * 22}%`;
+        piece.style.setProperty("--c", colors[i % colors.length]);
+        piece.style.animationDelay = `${Math.random() * 1.4}s`;
+        calendarCelebration.appendChild(piece);
+      }
+      gentleSound();
+    }
+
+    function getWheelSettings() {
+      return {
+        useTian: wheelSundayToggle.checked,
+        animations: wheelAnimationToggle.checked,
+        speed: Number(wheelSpeedRange.value)
+      };
+    }
+
+    function getWheelDays() {
+      const russian = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"];
+      return weekDays.map((day, index) => {
+        if (day.id === 7 && !getWheelSettings().useTian) {
+          return { ...day, hanzi: "星期日", pinyin: "xīng qī rì", russian: russian[index] };
+        }
+        return { ...day, russian: russian[index] };
+      });
+    }
+
+    function renderWheelGame(reset = false) {
+      renderWheelSvg();
+      renderTeacherDayOptions();
+      wheelDisc.classList.toggle("no-animation", !getWheelSettings().animations);
+      wheelMessage.textContent = "Нажми на колесо или кнопку, чтобы оно плавно повернулось.";
+      wheelMessage.className = "hint";
+    }
+
+    function renderWheelSvg() {
+      const days = getWheelDays();
+      const colors = ["#fff0a6", "#ffd3df", "#cceffc", "#d8f2b3", "#ffe0b8", "#f4e1ff", "#d7fff4"];
+      const center = 160;
+      const radius = 155;
+      const step = 360 / days.length;
+      wheelSvg.innerHTML = "";
+
+      days.forEach((day, index) => {
+        const start = index * step;
+        const end = start + step;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", describeSector(center, center, radius, start, end));
+        path.setAttribute("fill", colors[index % colors.length]);
+        path.setAttribute("stroke", "#ffffff");
+        path.setAttribute("stroke-width", "4");
+        wheelSvg.appendChild(path);
+
+        const mid = start + step / 2;
+        const point = polarToCartesian(center, center, 96, mid);
+        addWheelText(day.hanzi, point.x, point.y, "wheel-sector-text");
+      });
+
+      const hub = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      hub.setAttribute("cx", "160");
+      hub.setAttribute("cy", "160");
+      hub.setAttribute("r", "36");
+      hub.setAttribute("fill", "#ffffff");
+      hub.setAttribute("stroke", "#abb654");
+      hub.setAttribute("stroke-width", "6");
+      wheelSvg.appendChild(hub);
+    }
+
+    function addWheelText(text, x, y, className) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      node.setAttribute("x", x);
+      node.setAttribute("y", y);
+      node.setAttribute("class", className);
+      node.textContent = text;
+      wheelSvg.appendChild(node);
+    }
+
+    function polarToCartesian(cx, cy, radius, angleDegrees) {
+      const angle = (angleDegrees - 90) * Math.PI / 180;
+      return {
+        x: cx + radius * Math.cos(angle),
+        y: cy + radius * Math.sin(angle)
+      };
+    }
+
+    function describeSector(cx, cy, radius, startAngle, endAngle) {
+      const start = polarToCartesian(cx, cy, radius, endAngle);
+      const end = polarToCartesian(cx, cy, radius, startAngle);
+      const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+      return `M ${cx} ${cy} L ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 0 ${end.x} ${end.y} Z`;
+    }
+
+    function renderTeacherDayOptions() {
+      const selected = teacherDaySelect.value;
+      teacherDaySelect.innerHTML = "";
+      getWheelDays().forEach(day => {
+        const option = document.createElement("option");
+        option.value = day.id;
+        option.textContent = day.hanzi;
+        teacherDaySelect.appendChild(option);
+      });
+      if (selected) teacherDaySelect.value = selected;
+    }
+
+    function spinWheelRandom() {
+      const id = 1 + Math.floor(Math.random() * 7);
+      spinWheelTo(id);
+    }
+
+    function spinWheelTo(dayId) {
+      const settings = getWheelSettings();
+      wheelTodayId = Number(dayId);
+      renderWheelSvg();
+      const sector = 360 / 7;
+      const targetRotation = -sector * (wheelTodayId - 0.5);
+      const current = ((wheelRotation % 360) + 360) % 360;
+      const target = ((targetRotation % 360) + 360) % 360;
+      const delta = ((target - current + 540) % 360) - 180;
+      const turns = settings.animations ? settings.speed + 2 : 0;
+      const duration = settings.animations ? [0, 2200, 3200, 4300][settings.speed] : 0;
+      wheelRotation += turns * 360 + delta;
+      wheelDisc.style.setProperty("--wheel-spin-time", `${duration}ms`);
+      wheelDisc.style.setProperty("--wheel-rotation", `${wheelRotation}deg`);
+      const today = findWheelDay(wheelTodayId);
+      window.setTimeout(() => {
+        wheelMessage.textContent = `Сегодня показывает: ${today.hanzi}. Отработайте 昨天、今天、明天 устно.`;
+        wheelMessage.className = "hint success";
+      }, duration + 80);
+    }
+
+    function findWheelDay(id) {
+      return getWheelDays().find(day => day.id === Number(id));
+    }
+
+    function renderAudioGapGame(reset = false) {
+      audioGapCorrect = 0;
+      audioGapScore.textContent = `0/${audioGapQuestions.length}`;
+      audioGapMessage.textContent = "Послушай предложение и выбери иероглиф для пропуска.";
+      audioGapMessage.className = "hint";
+      audioGapFinal.classList.remove("show");
+      audioQuestionList.innerHTML = "";
+
+      audioGapQuestions.forEach((question, index) => {
+        const card = document.createElement("div");
+        card.className = "audio-question-card";
+        card.dataset.id = question.id;
+        card.dataset.progress = "0";
+        card.innerHTML = `
+          <div class="audio-question-top">
+            <span class="audio-question-number">${index + 1}</span>
+            <button class="btn primary audio-play-btn" type="button" aria-label="Прослушать задание ${index + 1}">🔊</button>
+          </div>
+          <div class="audio-sentence">${renderGapSentence(question.sentence)}</div>
+          <div class="audio-options"></div>
+        `;
+
+        const playButton = card.querySelector(".audio-play-btn");
+        playButton.addEventListener("click", () => playGapAudio(question));
+
+        const optionsBox = card.querySelector(".audio-options");
+        question.options.forEach((option, optionIndex) => {
+          const button = document.createElement("button");
+          button.className = "audio-option";
+          button.type = "button";
+          button.dataset.value = option;
+          button.style.setProperty("--card-color", cardColors[optionIndex % cardColors.length]);
+          button.textContent = option;
+          button.addEventListener("click", () => checkGapAnswer(question, card, button));
+          optionsBox.appendChild(button);
+        });
+
+        audioQuestionList.appendChild(card);
+      });
+    }
+
+    function renderGapSentence(sentence) {
+      let index = 0;
+      return sentence.replaceAll("{blank}", () => {
+        const blank = `<span class="audio-gap-blank" data-blank="${index}">___</span>`;
+        index += 1;
+        return blank;
+      });
+    }
+
+    function playGapAudio(question) {
+      if (currentGapAudio) {
+        currentGapAudio.pause();
+        currentGapAudio.currentTime = 0;
+      }
+      currentGapAudio = new Audio(question.audio);
+      currentGapAudio.play().catch(() => {
+        audioGapMessage.textContent = "Не удалось запустить аудио. Попробуй нажать ещё раз.";
+        audioGapMessage.className = "hint try";
+      });
+    }
+
+    function checkGapAnswer(question, card, button) {
+      if (card.classList.contains("done")) return;
+      const answers = question.answers || [question.answer];
+      const progress = Number(card.dataset.progress || 0);
+      const expected = answers[progress];
+      card.querySelectorAll(".audio-option").forEach(option => option.classList.remove("bad"));
+      if (button.dataset.value === expected) {
+        button.classList.add("good");
+        button.disabled = true;
+        card.querySelector(`.audio-gap-blank[data-blank="${progress}"]`).textContent = expected;
+        card.dataset.progress = String(progress + 1);
+        audioGapMessage.textContent = progress + 1 === answers.length ? "太棒了！" : "Хорошо! Теперь выбери следующий пропуск.";
+        audioGapMessage.className = "hint success";
+        gentleSound();
+        if (progress + 1 === answers.length) {
+          card.classList.add("done");
+          audioGapCorrect += 1;
+          audioGapScore.textContent = `${audioGapCorrect}/${audioGapQuestions.length}`;
+          if (audioGapCorrect === audioGapQuestions.length) {
+            audioGapFinal.classList.add("show");
+          }
+        }
+      } else {
+        button.classList.add("bad");
+        audioGapMessage.textContent = "再试一次！ Послушай ещё раз и выбери другой иероглиф.";
+        audioGapMessage.className = "hint try";
+      }
+    }
+
+    nextSlideBtn.addEventListener("click", () => showCharacterSlide(0));
+    finalNextBtn.addEventListener("click", () => showCharacterSlide(0));
+    backToMonthsBtn.addEventListener("click", showMonthsSlide);
+    prevCharBtn.addEventListener("click", () => {
+      if (currentLessonIndex > 0) {
+        currentLessonIndex -= 1;
+        renderCharacterLesson();
+        const lesson = characterLessons[currentLessonIndex];
+        document.querySelector(".title-block h1").textContent = `${lesson.hanzi} · Пропись иероглифа`;
+      }
+    });
+    nextCharBtn.addEventListener("click", () => {
+      if (currentLessonIndex < characterLessons.length - 1) {
+        currentLessonIndex += 1;
+        renderCharacterLesson();
+        const lesson = characterLessons[currentLessonIndex];
+        document.querySelector(".title-block h1").textContent = `${lesson.hanzi} · Пропись иероглифа`;
+      } else {
+        showWeekGame();
+      }
+    });
+
+    clearCanvasBtn.addEventListener("click", () => {
+      resizeWritingCanvas();
+      strokeMessage.textContent = `Экран очищен. Попробуй написать ${characterLessons[currentLessonIndex].hanzi} ещё раз.`;
+      strokeMessage.className = "hint";
+    });
+
+    writingCanvas.addEventListener("pointerdown", startWriting);
+    writingCanvas.addEventListener("pointermove", writeStroke);
+    writingCanvas.addEventListener("pointerup", stopWriting);
+    writingCanvas.addEventListener("pointercancel", stopWriting);
+    window.addEventListener("resize", () => {
+      if (!characterSlide.hidden) resizeWritingCanvas();
+    });
+
+    weekGameBtn.addEventListener("click", showWeekGame);
+    strokeMatchBtn.addEventListener("click", showStrokeMatchGame);
+    calendarGameBtn.addEventListener("click", showCalendarGame);
+    goStrokeMatchBtn.addEventListener("click", showStrokeMatchGame);
+    teacherPanelBtn.addEventListener("click", () => {
+      teacherPanel.classList.toggle("show");
+    });
+    weekModeSelect.addEventListener("change", () => renderWeekGame(true));
+    dayCountSelect.addEventListener("change", () => renderWeekGame(true));
+    weekPinyinToggle.addEventListener("change", () => {
+      if (weekModeSelect.value === "audio") weekModeSelect.value = "full";
+      renderWeekGame(true);
+    });
+    weekSoundToggle.addEventListener("change", () => {
+      postMessage.textContent = weekSoundToggle.checked ? "Озвучка включена." : "Озвучка выключена.";
+      postMessage.className = "post-message";
+    });
+    shuffleLettersBtn.addEventListener("click", () => renderWeekGame(true));
+    restartWeekBtn.addEventListener("click", () => renderWeekGame(true));
+    playWeekAgainBtn.addEventListener("click", () => renderWeekGame(true));
+    village.addEventListener("click", event => {
+      const house = event.target.closest(".house");
+      if (!house || !selectedLetter || house.classList.contains("delivered")) return;
+      if (Number(house.dataset.day) === Number(selectedLetter.dataset.day)) {
+        deliverLetter(selectedLetter, null, house);
+      } else {
+        selectedLetter.classList.remove("selected");
+        selectedLetter = null;
+        postMessage.textContent = "再试一次！";
+        postMessage.className = "post-message try";
+      }
+    });
+    shuffleStrokeNumbersBtn.addEventListener("click", renderStrokeNumbers);
+    restartStrokeMatchBtn.addEventListener("click", () => renderStrokeMatchGame(true));
+    playStrokeMatchAgainBtn.addEventListener("click", () => renderStrokeMatchGame(true));
+    goCalendarGameBtn.addEventListener("click", showCalendarGame);
+    checkCalendarBtn.addEventListener("click", checkCalendarAnswers);
+    restartCalendarBtn.addEventListener("click", () => renderCalendarGame(true));
+    nextCalendarLevelBtn.addEventListener("click", () => {
+      const nextLevel = Math.min(calendarLevels.length, currentCalendarLevel + 1);
+      currentCalendarLevel = nextLevel;
+      renderCalendarGame(true);
+    });
+    playCalendarAgainBtn.addEventListener("click", () => renderCalendarGame(true));
+    spinWheelBtn.addEventListener("click", spinWheelRandom);
+    wheelDisc.addEventListener("pointerup", spinWheelRandom);
+    wheelSettingsBtn.addEventListener("click", () => wheelSettings.classList.toggle("show"));
+    resetWheelBtn.addEventListener("click", () => {
+      renderWheelGame(true);
+    });
+    teacherChooseDayBtn.addEventListener("click", () => {
+      spinWheelTo(Number(teacherDaySelect.value || 1));
+    });
+    [wheelSundayToggle, wheelAnimationToggle, wheelSpeedRange].forEach(control => {
+      control.addEventListener("change", () => renderWheelGame(true));
+    });
+    restartAudioGapBtn.addEventListener("click", () => renderAudioGapGame(true));
+    lessonSteps.forEach(step => {
+      step.addEventListener("click", () => openLessonPage(step.dataset.page));
+    });
+    bookPrevBtn.addEventListener("click", () => moveLessonPage(-1));
+    bookNextBtn.addEventListener("click", () => moveLessonPage(1));
+
+    renderCards();
+    updateBookProgress("months");
+  </script>
+</body>
+</html>

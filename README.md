@@ -39,3 +39,16 @@
 Игра: https://mandarinskii.github.io/games/dice-review/
 
 В исходном HTML указаны пять фоновых изображений, которые не были приложены: `china-village-wimmelbook.png`, `china-red-wimmelbook.png`, `china-school-courtyard-wimmelbook.png`, `china-school-wide-wimmelbook.png`, `china-skyscrapers-wimmelbook.png`. Их можно добавить в папку `dice-review/`. Пока изображения недоступны, клетки закрашиваются пастельными цветами; при наличии изображений картинка открывается автоматически.
+
+## 月份树 — Дерево месяцев
+
+Игра на сопоставление 12 китайских месяцев с листьями дерева. В HTML также есть страницы с прописями, днями недели, количеством черт, памятью, колесом дней недели и аудиозаданиями.
+
+Игра: https://mandarinskii.github.io/games/months-tree/
+
+Основная игра с деревом встроена в HTML. Для полного оформления дополнительных страниц и авторских аудиозаданий нужно добавить в `months-tree/` 19 внешних файлов, отсутствовавших во вложении:
+
+- Изображения: `copybook-xing.png`, `copybook-qi.png`, `copybook-tian.png`, `copybook-ri.png`, `postman-week.png`, `house-week.png`, `envelope-week.png`, `calendar-week.png`.
+- Аудио: `week-xingqi1.wav`, `week-xingqi2.wav`, `week-xingqi3.wav`, `week-xingqi4.wav`, `week-xingqi5.wav`, `week-xingqi6.wav`, `week-xingqitian.wav`, `audio-gap-1.wav`, `audio-gap-2.mp3`, `audio-gap-3.mp3`, `audio-gap-4.mp3`.
+
+Для произношения дней недели в исходном коде предусмотрен резервный синтез речи браузера. Аудиозадания с пропусками требуют исходных записей.
