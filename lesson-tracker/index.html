@@ -1,0 +1,2933 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mandarinskii | 魔法课堂学习单</title>
+  <style>
+    @font-face {
+      font-family: "VelaSans";
+      src: url("https://static.tildacdn.com/tild3338-6463-4332-b138-376361623463/VelaSans-Regular.woff") format("woff");
+      font-weight: 400;
+    }
+
+    @font-face {
+      font-family: "VelaSans";
+      src: url("https://static.tildacdn.com/tild6335-6238-4831-b464-643236623036/VelaSans-Bold.woff") format("woff");
+      font-weight: 700;
+    }
+
+    @font-face {
+      font-family: "Kosko";
+      src: url("https://static.tildacdn.com/tild3062-3231-4831-b030-386137623161/KoskoBold-Bold.woff") format("woff");
+      font-weight: 700;
+    }
+
+    :root {
+      --cream: #fff5e6;
+      --mandarin: #fa9a34;
+      --leaf: #abb654;
+      --lime: #e2e088;
+      --ink: #464c10;
+      --white: #ffffff;
+      --paper: rgba(255, 255, 255, 0.84);
+      --line: rgba(70, 76, 16, 0.15);
+      --shadow: 0 22px 60px rgba(70, 76, 16, 0.16);
+      --aura: #e2e088;
+      --accent: #fa9a34;
+      --sky-one: #fff5e6;
+      --sky-two: rgba(226, 224, 136, 0.52);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "VelaSans", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 16%, rgba(250, 154, 52, 0.2), transparent 25%),
+        radial-gradient(circle at 90% 10%, rgba(226, 224, 136, 0.66), transparent 26%),
+        linear-gradient(135deg, var(--cream), #fffaf0 48%, #f2efae);
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .sparkle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sparkle,
+    .mandarin-dot {
+      position: absolute;
+      border-radius: 999px;
+      animation: float 9s ease-in-out infinite;
+    }
+
+    .sparkle {
+      width: 9px;
+      height: 9px;
+      background: var(--white);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.9);
+    }
+
+    .mandarin-dot {
+      width: 34px;
+      height: 34px;
+      background: var(--mandarin);
+      box-shadow: inset -6px -8px 0 rgba(169, 85, 20, 0.12), 0 12px 24px rgba(250, 154, 52, 0.22);
+    }
+
+    .mandarin-dot::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 15px;
+      width: 18px;
+      height: 10px;
+      border-radius: 80% 20% 80% 20%;
+      background: var(--leaf);
+      transform: rotate(-24deg);
+    }
+
+    .sparkle:nth-child(1) { left: 8%; top: 20%; animation-delay: -1s; }
+    .sparkle:nth-child(2) { left: 84%; top: 24%; animation-delay: -4s; }
+    .sparkle:nth-child(3) { left: 75%; top: 74%; animation-delay: -2s; }
+    .sparkle:nth-child(4) { left: 18%; top: 82%; animation-delay: -6s; }
+    .mandarin-dot:nth-child(5) { left: 4%; top: 58%; animation-delay: -3s; }
+    .mandarin-dot:nth-child(6) { left: 91%; top: 50%; animation-delay: -7s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50% { transform: translate3d(0, -22px, 0) rotate(8deg); }
+    }
+
+    .page {
+      position: relative;
+      width: min(1200px, calc(100% - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 72px;
+      padding: 10px 26px;
+      border-radius: 40px;
+      background: var(--lime);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      border-radius: 999px;
+      background: transparent;
+      box-shadow: none;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ghost-button,
+    .primary-button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 20px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .ghost-button {
+      background: rgba(255, 255, 255, 0.64);
+    }
+
+    .primary-button {
+      color: var(--white);
+      background: var(--leaf);
+      box-shadow: 0 12px 22px rgba(171, 182, 84, 0.32);
+    }
+
+    .ghost-button:hover,
+    .primary-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .worksheet {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+      gap: 22px;
+      align-items: stretch;
+      margin-top: 24px;
+    }
+
+    .sheet,
+    .talisman-panel {
+      border-radius: 34px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .sheet {
+      position: relative;
+      overflow: hidden;
+      padding: 30px;
+    }
+
+    .sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(transparent 47px, rgba(70, 76, 16, 0.07) 48px),
+        linear-gradient(90deg, transparent 47px, rgba(70, 76, 16, 0.035) 48px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 92%, transparent);
+      pointer-events: none;
+    }
+
+    .sheet > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .headline {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: start;
+      padding-bottom: 20px;
+      border-bottom: 2px dashed var(--line);
+    }
+
+    .sheet-logo {
+      display: grid;
+      width: 116px;
+      min-height: 116px;
+      place-items: center;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .sheet-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-size: clamp(30px, 4.4vw, 52px);
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .subtitle {
+      margin: 14px 0 0;
+      font-size: 18px;
+      line-height: 1.45;
+      font-weight: 500;
+      color: rgba(70, 76, 16, 0.78);
+    }
+
+    .subtitle-ru {
+      margin: 6px 0 0;
+      font-size: 14px;
+      line-height: 1.4;
+      font-weight: 500;
+      color: rgba(70, 76, 16, 0.58);
+    }
+
+    .date-badge {
+      display: grid;
+      width: 116px;
+      min-height: 116px;
+      place-items: center;
+      border-radius: 34px;
+      background: var(--lime);
+      box-shadow: inset 0 -5px 0 rgba(70, 76, 16, 0.08);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .date-badge span {
+      display: block;
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-size: clamp(28px, 3.6vw, 45px);
+      line-height: 0.95;
+      overflow-wrap: anywhere;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.wide {
+      grid-column: span 2;
+    }
+
+    label,
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .hanzi {
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-size: 26px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .pinyin {
+      font-size: 12px;
+      color: rgba(70, 76, 16, 0.62);
+      text-transform: lowercase;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 2px solid transparent;
+      border-radius: 24px;
+      outline: 0;
+      padding: 15px 17px;
+      color: var(--ink);
+      background: var(--cream);
+      box-shadow: inset 0 -2px 0 rgba(70, 76, 16, 0.06);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--mandarin);
+      box-shadow: 0 0 0 5px rgba(250, 154, 52, 0.13);
+    }
+
+    .chooser-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .chooser {
+      padding: 18px;
+      border: 2px dashed var(--line);
+      border-radius: 28px;
+      background: rgba(255, 245, 230, 0.54);
+    }
+
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .sticker {
+      position: relative;
+      min-height: 104px;
+      border: 0;
+      border-radius: 24px;
+      padding: 10px 8px;
+      color: var(--ink);
+      background: var(--white);
+      box-shadow: inset 0 -4px 0 rgba(70, 76, 16, 0.07), 0 10px 20px rgba(70, 76, 16, 0.07);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .sticker:hover {
+      transform: translateY(-4px) rotate(-1deg);
+    }
+
+    .sticker.is-selected {
+      background: var(--lime);
+      box-shadow: inset 0 0 0 3px var(--mandarin), 0 16px 26px rgba(250, 154, 52, 0.2);
+      transform: translateY(-3px) rotate(1deg);
+    }
+
+    .sticker-icon {
+      display: block;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .sticker-avatar {
+      display: block;
+      width: 58px;
+      height: 58px;
+      margin: -2px auto 2px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 8px rgba(70, 76, 16, 0.12));
+    }
+
+    .sticker-title {
+      display: block;
+      margin-top: 8px;
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .sticker-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: rgba(70, 76, 16, 0.66);
+    }
+
+    .energy-wrap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .weekday-wrap {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .season-wrap {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .energy,
+    .weekday,
+    .season {
+      min-height: 74px;
+      border: 0;
+      border-radius: 22px;
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .energy span,
+    .weekday span,
+    .season span {
+      display: block;
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-size: 20px;
+      margin-bottom: 2px;
+      white-space: nowrap;
+    }
+
+    .energy span {
+      color: #f2cf63;
+      text-shadow: 0 1px 0 rgba(70, 76, 16, 0.16);
+    }
+
+    .energy.is-selected,
+    .weekday.is-selected,
+    .season.is-selected {
+      background: var(--mandarin);
+      color: var(--white);
+      transform: translateY(-3px);
+    }
+
+    .season {
+      min-height: 94px;
+      color: var(--ink);
+      background: var(--season-color, var(--white));
+      box-shadow: inset 0 -4px 0 rgba(70, 76, 16, 0.08), 0 10px 20px rgba(70, 76, 16, 0.07);
+    }
+
+    .season.is-selected {
+      background: var(--season-color, var(--mandarin));
+      box-shadow: inset 0 0 0 3px var(--mandarin), 0 16px 26px rgba(70, 76, 16, 0.14);
+    }
+
+    .temperature-chooser {
+      margin-top: 18px;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .temperature-chooser.weather-sunny {
+      border-color: rgba(250, 154, 52, 0.42);
+      background: linear-gradient(135deg, rgba(255, 244, 182, 0.7), rgba(255, 245, 230, 0.54));
+      box-shadow: inset 0 0 36px rgba(255, 211, 79, 0.22);
+    }
+
+    .temperature-chooser.weather-cloudy {
+      border-color: rgba(142, 157, 126, 0.35);
+      background: linear-gradient(135deg, rgba(247, 246, 232, 0.78), rgba(221, 229, 214, 0.42));
+    }
+
+    .temperature-chooser.weather-rainy {
+      border-color: rgba(107, 155, 184, 0.46);
+      background: linear-gradient(135deg, rgba(221, 242, 247, 0.74), rgba(255, 245, 230, 0.48));
+      box-shadow: inset 0 0 36px rgba(107, 155, 184, 0.16);
+    }
+
+    .temperature-chooser.weather-snowy,
+    .temperature-chooser.is-freezing {
+      border-color: rgba(124, 191, 216, 0.56);
+      background: linear-gradient(135deg, rgba(245, 255, 255, 0.92), rgba(211, 239, 247, 0.62));
+      box-shadow: inset 0 0 42px rgba(124, 191, 216, 0.24);
+    }
+
+    .temperature-chooser.weather-windy {
+      border-color: rgba(171, 182, 84, 0.42);
+      background: linear-gradient(135deg, rgba(238, 247, 207, 0.7), rgba(255, 245, 230, 0.5));
+    }
+
+    .temperature-chooser.weather-rainbow {
+      border-color: rgba(244, 139, 179, 0.42);
+      background: linear-gradient(135deg, rgba(255, 232, 168, 0.58), rgba(244, 161, 161, 0.26), rgba(172, 213, 232, 0.28));
+    }
+
+    .temperature-board {
+      position: relative;
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 14px;
+      overflow: hidden;
+    }
+
+    .thermometer-card {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      padding: 12px 10px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: inset 0 -4px 0 rgba(70, 76, 16, 0.06), 0 10px 20px rgba(70, 76, 16, 0.07);
+      transition: background 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+      z-index: 2;
+    }
+
+    .temperature-word {
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .thermometer {
+      position: relative;
+      width: 48px;
+      height: 178px;
+    }
+
+    .thermometer::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      width: 25px;
+      height: 128px;
+      border: 4px solid rgba(70, 76, 16, 0.72);
+      border-radius: 999px;
+      background: linear-gradient(#ffffff, #fff5e6);
+      transform: translateX(-50%);
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.9);
+    }
+
+    .thermometer::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      width: 54px;
+      height: 54px;
+      border: 4px solid rgba(70, 76, 16, 0.72);
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #fff7c7, #fa9a34 58%, #e45d3a);
+      transform: translateX(-50%);
+      box-shadow: inset -7px -6px 0 rgba(70, 76, 16, 0.08), 0 10px 18px rgba(70, 76, 16, 0.12);
+    }
+
+    .thermometer-fill {
+      position: absolute;
+      left: 50%;
+      bottom: 51px;
+      width: 13px;
+      height: var(--temperature-fill, 50%);
+      max-height: 116px;
+      border-radius: 999px 999px 6px 6px;
+      background: linear-gradient(#ffd84f, #fa9a34, #e45d3a);
+      transform: translateX(-50%);
+      z-index: 1;
+      transition: height 0.2s ease;
+    }
+
+    .temperature-weather {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .temperature-weather span {
+      position: absolute;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .temperature-chooser.weather-rainy .temperature-rain span {
+      top: -28px;
+      width: var(--drop-width, 3px);
+      height: var(--drop-height, 44px);
+      border-radius: 999px;
+      background: rgba(77, 131, 169, 0.58);
+      transform: rotate(14deg);
+      animation: tempRain var(--drop-speed, 0.9s) linear infinite;
+      opacity: 1;
+    }
+
+    .temperature-rain span:nth-child(1) { --drop-speed: 0.86s; left: 12%; animation-delay: -0.1s; }
+    .temperature-rain span:nth-child(2) { --drop-speed: 1.08s; --drop-height: 34px; left: 23%; animation-delay: -0.72s; }
+    .temperature-rain span:nth-child(3) { --drop-speed: 0.78s; left: 34%; animation-delay: -0.34s; }
+    .temperature-rain span:nth-child(4) { --drop-speed: 1.16s; --drop-height: 38px; left: 45%; animation-delay: -0.9s; }
+    .temperature-rain span:nth-child(5) { --drop-speed: 0.92s; left: 56%; animation-delay: -0.18s; }
+    .temperature-rain span:nth-child(6) { --drop-speed: 1.22s; --drop-width: 2px; left: 66%; animation-delay: -0.54s; }
+    .temperature-rain span:nth-child(7) { --drop-speed: 0.82s; left: 74%; animation-delay: -0.38s; }
+    .temperature-rain span:nth-child(8) { --drop-speed: 1.02s; --drop-height: 36px; left: 84%; animation-delay: -0.78s; }
+    .temperature-rain span:nth-child(9) { --drop-speed: 0.72s; left: 92%; animation-delay: -0.22s; }
+    .temperature-rain span:nth-child(10) { --drop-speed: 1.28s; --drop-width: 2px; left: 5%; animation-delay: -1s; }
+
+    @keyframes tempRain {
+      to { transform: translateY(230px) rotate(14deg); }
+    }
+
+    .temperature-puddles span {
+      bottom: 10px;
+      width: var(--puddle-width, 112px);
+      height: var(--puddle-height, 24px);
+      border-radius: 50%;
+      background: rgba(117, 171, 190, 0.42);
+      box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.34), 0 8px 18px rgba(77, 131, 169, 0.08);
+      transform: scale(0.72);
+    }
+
+    .temperature-chooser.weather-rainy .temperature-puddles span {
+      opacity: var(--puddle-opacity, 0.78);
+      animation: puddlePulse 2.8s ease-in-out infinite;
+    }
+
+    .temperature-puddles span:nth-child(1) { --puddle-width: 134px; --puddle-height: 28px; left: 9%; animation-delay: -0.4s; }
+    .temperature-puddles span:nth-child(2) { --puddle-width: 92px; --puddle-height: 20px; --puddle-opacity: 0.55; left: 46%; bottom: 24px; animation-delay: -1.8s; }
+    .temperature-puddles span:nth-child(3) { --puddle-width: 116px; --puddle-height: 24px; --puddle-opacity: 0.62; right: 8%; animation-delay: -1s; }
+
+    @keyframes puddlePulse {
+      0%, 100% { transform: scale(0.72); }
+      50% { transform: scale(0.82); }
+    }
+
+    .temperature-chooser.weather-snowy .temperature-snow span,
+    .temperature-chooser.is-freezing .temperature-snow span {
+      top: -20px;
+      color: rgba(124, 191, 216, 0.9);
+      font-size: 20px;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+      animation: tempSnow 5s linear infinite;
+      opacity: 1;
+    }
+
+    .temperature-snow span:nth-child(1) { left: 18%; animation-delay: -0.4s; }
+    .temperature-snow span:nth-child(2) { left: 48%; animation-delay: -2s; }
+    .temperature-snow span:nth-child(3) { left: 75%; animation-delay: -1.1s; }
+
+    @keyframes tempSnow {
+      to { transform: translate3d(20px, 240px, 0) rotate(180deg); }
+    }
+
+    .temperature-chooser.weather-windy .temperature-wind span {
+      left: -130px;
+      width: 150px;
+      height: 8px;
+      border-top: 3px solid rgba(70, 76, 16, 0.24);
+      border-radius: 999px;
+      animation: tempWind 3.4s ease-in-out infinite;
+      opacity: 1;
+    }
+
+    .temperature-wind span:nth-child(1) { top: 55px; animation-delay: -0.2s; }
+    .temperature-wind span:nth-child(2) { top: 110px; width: 220px; animation-delay: -1.3s; }
+    .temperature-wind span:nth-child(3) { top: 168px; animation-delay: -2.2s; }
+
+    @keyframes tempWind {
+      0% { transform: translateX(0); opacity: 0; }
+      18%, 74% { opacity: 1; }
+      100% { transform: translateX(760px); opacity: 0; }
+    }
+
+    .temperature-chooser.weather-cloudy .temperature-clouds span {
+      left: -180px;
+      width: var(--cloud-width, 126px);
+      height: calc(var(--cloud-width, 126px) * 0.34);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow:
+        calc(var(--cloud-width, 126px) * 0.22) calc(var(--cloud-width, 126px) * -0.12) 0 rgba(255, 255, 255, 0.8),
+        calc(var(--cloud-width, 126px) * 0.48) 0 0 rgba(255, 255, 255, 0.66),
+        0 8px 18px rgba(128, 142, 114, 0.09);
+      animation: tempCloud var(--cloud-speed, 18s) linear infinite;
+      opacity: var(--cloud-opacity, 0.82);
+    }
+
+    .temperature-clouds span:nth-child(1) {
+      --cloud-width: 118px;
+      --cloud-speed: 22s;
+      --cloud-opacity: 0.66;
+      top: 44px;
+      animation-delay: -4s;
+    }
+
+    .temperature-clouds span:nth-child(2) {
+      --cloud-width: 172px;
+      --cloud-speed: 28s;
+      --cloud-opacity: 0.52;
+      top: 112px;
+      animation-delay: -16s;
+    }
+
+    .temperature-clouds span:nth-child(3) {
+      --cloud-width: 92px;
+      --cloud-speed: 17s;
+      --cloud-opacity: 0.74;
+      top: 178px;
+      animation-delay: -9s;
+    }
+
+    .temperature-clouds span:nth-child(4) {
+      --cloud-width: 142px;
+      --cloud-speed: 25s;
+      --cloud-opacity: 0.46;
+      top: 76px;
+      animation-delay: -21s;
+    }
+
+    @keyframes tempCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(980px); }
+    }
+
+    .temperature-chooser.weather-sunny .thermometer-card {
+      background: rgba(255, 246, 192, 0.82);
+      box-shadow: inset 0 -4px 0 rgba(70, 76, 16, 0.06), 0 0 34px rgba(255, 205, 69, 0.36);
+    }
+
+    .temperature-chooser.weather-cloudy .thermometer-card {
+      background: rgba(248, 248, 237, 0.88);
+      box-shadow: inset 0 -4px 0 rgba(70, 76, 16, 0.06), 0 12px 24px rgba(128, 142, 114, 0.14);
+    }
+
+    .temperature-chooser.weather-rainbow .temperature-board {
+      background: linear-gradient(90deg, rgba(255, 211, 79, 0.16), rgba(244, 139, 179, 0.16), rgba(124, 191, 216, 0.18));
+      border-radius: 24px;
+    }
+
+    .temperature-chooser.is-cold .temperature-value {
+      background: #6bb8d7;
+      box-shadow: 0 10px 18px rgba(107, 184, 215, 0.18);
+    }
+
+    .temperature-chooser.is-cold .temperature-range {
+      accent-color: #6bb8d7;
+    }
+
+    .temperature-chooser.is-freezing .thermometer-card {
+      background: linear-gradient(160deg, rgba(244, 253, 255, 0.94), rgba(204, 236, 246, 0.78));
+      box-shadow: inset 0 0 0 2px rgba(124, 191, 216, 0.28), 0 0 34px rgba(124, 191, 216, 0.38);
+      filter: saturate(0.92);
+    }
+
+    .temperature-chooser.is-cold .thermometer-fill {
+      background: linear-gradient(#d8f7ff, #72c5e5, #3687b7);
+    }
+
+    .temperature-chooser.is-cold .thermometer::after {
+      background: radial-gradient(circle at 35% 30%, #f6ffff, #72c5e5 58%, #3687b7);
+    }
+
+    .temperature-chooser.is-freezing .thermometer-card::after {
+      content: "❄ ❄";
+      position: absolute;
+      right: 12px;
+      top: 48px;
+      color: rgba(78, 145, 174, 0.76);
+      font-size: 22px;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+      transform: rotate(8deg);
+    }
+
+    .temperature-controls {
+      display: grid;
+      gap: 12px;
+    }
+
+    .temperature-value {
+      justify-self: start;
+      min-width: 98px;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: var(--mandarin);
+      color: var(--white);
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 10px 18px rgba(250, 154, 52, 0.18);
+    }
+
+    .temperature-range {
+      width: 100%;
+      accent-color: var(--mandarin);
+      box-shadow: none;
+      padding: 0;
+      background: transparent;
+    }
+
+    .temperature-range:focus {
+      box-shadow: none;
+    }
+
+    .temperature-scale {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(70, 76, 16, 0.62);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .note-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .talisman-panel {
+      position: sticky;
+      top: 18px;
+      align-self: start;
+      overflow: hidden;
+      padding: 26px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-size: 42px;
+      line-height: 0.95;
+      text-transform: uppercase;
+    }
+
+    .panel-note {
+      margin: 10px 0 0;
+      line-height: 1.45;
+      color: rgba(70, 76, 16, 0.72);
+    }
+
+    .panel-note-ru {
+      margin: 6px 0 0;
+      line-height: 1.4;
+      color: rgba(70, 76, 16, 0.56);
+      font-size: 14px;
+    }
+
+    .talisman-stage {
+      position: relative;
+      display: grid;
+      min-height: 380px;
+      margin: 22px 0;
+      place-items: center;
+      border-radius: 32px;
+      background:
+        radial-gradient(circle, color-mix(in srgb, var(--aura), white 20%) 0 22%, transparent 23%),
+        radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.9), transparent 42%),
+        linear-gradient(150deg, var(--sky-one), var(--sky-two));
+      box-shadow: inset 0 0 0 2px rgba(70, 76, 16, 0.08);
+    }
+
+    .talisman-stage.sky-sunny {
+      --sky-one: #fff1a5;
+      --sky-two: #f8b95f;
+    }
+
+    .talisman-stage.sky-cloudy {
+      --sky-one: #f7f4dd;
+      --sky-two: #cbd5b7;
+    }
+
+    .talisman-stage.sky-rainy {
+      --sky-one: #dff2f7;
+      --sky-two: #9fc7d8;
+    }
+
+    .talisman-stage.sky-snowy {
+      --sky-one: #f5ffff;
+      --sky-two: #cdebf0;
+    }
+
+    .talisman-stage.sky-windy {
+      --sky-one: #eef7cf;
+      --sky-two: #afc87f;
+    }
+
+    .talisman-stage.sky-rainbow {
+      --sky-one: #ffe8a8;
+      --sky-two: #f4a1a1;
+    }
+
+    .weather-effect {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.25s ease;
+      overflow: hidden;
+    }
+
+    .rain-effect {
+      z-index: 5;
+    }
+
+    .sky-sunny .sun-effect,
+    .sky-cloudy .cloud-effect,
+    .sky-rainy .rain-effect,
+    .sky-snowy .snow-effect,
+    .sky-windy .wind-effect,
+    .sky-rainbow .rainbow-effect {
+      opacity: 1;
+    }
+
+    .sun-effect::before {
+      content: "";
+      position: absolute;
+      right: 24px;
+      top: 24px;
+      width: 92px;
+      height: 92px;
+      border-radius: 999px;
+      background: #ffd34f;
+      box-shadow: 0 0 0 18px rgba(255, 211, 79, 0.22), 0 0 48px rgba(255, 195, 72, 0.72);
+    }
+
+    .cloud {
+      position: absolute;
+      width: 118px;
+      height: 42px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 28px -16px 0 rgba(255, 255, 255, 0.84), 56px 0 0 rgba(255, 255, 255, 0.76);
+    }
+
+    .cloud.one { left: 28px; top: 42px; }
+    .cloud.two { right: 72px; top: 84px; transform: scale(0.72); }
+
+    .rain-line {
+      position: absolute;
+      top: -40px;
+      width: 3px;
+      height: 54px;
+      border-radius: 999px;
+      background: rgba(77, 131, 169, 0.58);
+      transform: rotate(12deg);
+      animation: rain 0.82s linear infinite;
+    }
+
+    .rain-line:nth-child(1) { left: 12%; animation-delay: -0.1s; }
+    .rain-line:nth-child(2) { left: 27%; animation-delay: -0.38s; }
+    .rain-line:nth-child(3) { left: 43%; animation-delay: -0.18s; }
+    .rain-line:nth-child(4) { left: 61%; animation-delay: -0.52s; }
+    .rain-line:nth-child(5) { left: 78%; animation-delay: -0.3s; }
+    .rain-line:nth-child(6) { left: 91%; animation-delay: -0.68s; }
+
+    @keyframes rain {
+      to { transform: translateY(460px) rotate(12deg); }
+    }
+
+    .umbrella {
+      position: absolute;
+      left: 50%;
+      top: 70px;
+      width: 172px;
+      height: 86px;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .umbrella::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 24px;
+      border-radius: 96px 96px 10px 10px;
+      background:
+        radial-gradient(circle at 25% 100%, transparent 0 19px, #fa9a34 20px 100%),
+        linear-gradient(90deg, #fa9a34 0 33%, #e2e088 33% 66%, #abb654 66%);
+      box-shadow: 0 12px 20px rgba(70, 76, 16, 0.16);
+    }
+
+    .umbrella::after {
+      content: "";
+      position: absolute;
+      left: 83px;
+      top: 58px;
+      width: 6px;
+      height: 76px;
+      border-radius: 999px;
+      background: var(--ink);
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -28px;
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 25px;
+      text-shadow: 0 0 12px rgba(104, 154, 171, 0.45);
+      animation: snow 5.4s linear infinite;
+    }
+
+    .snowflake:nth-child(1) { left: 12%; animation-delay: -0.5s; }
+    .snowflake:nth-child(2) { left: 30%; animation-delay: -2.2s; }
+    .snowflake:nth-child(3) { left: 47%; animation-delay: -1.1s; }
+    .snowflake:nth-child(4) { left: 66%; animation-delay: -3.4s; }
+    .snowflake:nth-child(5) { left: 83%; animation-delay: -1.8s; }
+
+    @keyframes snow {
+      to { transform: translate3d(24px, 440px, 0) rotate(180deg); }
+    }
+
+    .wind-line {
+      position: absolute;
+      left: -120px;
+      width: 150px;
+      height: 9px;
+      border-radius: 999px;
+      border-top: 3px solid rgba(70, 76, 16, 0.28);
+      animation: wind 4s ease-in-out infinite;
+    }
+
+    .wind-line:nth-child(1) { top: 86px; animation-delay: -0.2s; }
+    .wind-line:nth-child(2) { top: 138px; width: 220px; animation-delay: -1.4s; }
+    .wind-line:nth-child(3) { top: 224px; animation-delay: -2.5s; }
+
+    @keyframes wind {
+      0% { transform: translateX(0); opacity: 0; }
+      20%, 75% { opacity: 1; }
+      100% { transform: translateX(520px); opacity: 0; }
+    }
+
+    .rainbow-effect::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 40px;
+      width: 270px;
+      height: 140px;
+      border-radius: 160px 160px 0 0;
+      border: 18px solid transparent;
+      border-top-color: rgba(250, 154, 52, 0.72);
+      box-shadow:
+        0 -18px 0 -7px rgba(226, 224, 136, 0.8),
+        0 -36px 0 -14px rgba(171, 182, 84, 0.7),
+        0 -54px 0 -21px rgba(172, 213, 232, 0.75);
+      transform: translateX(-50%);
+    }
+
+    .season-effect {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 6;
+    }
+
+    .season-spring .spring-effect,
+    .season-summer .summer-effect,
+    .season-autumn .autumn-effect {
+      opacity: 1;
+    }
+
+    .flower {
+      position: absolute;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      color: #f48ab3;
+      font-size: 30px;
+      filter: drop-shadow(0 4px 6px rgba(70, 76, 16, 0.12));
+    }
+
+    .flower::before {
+      content: "✿";
+    }
+
+    .flower.one { left: 42px; bottom: 70px; }
+    .flower.two { right: 48px; bottom: 82px; transform: scale(0.82) rotate(18deg); }
+    .flower.three { left: 92px; top: 58px; transform: scale(0.72) rotate(-12deg); }
+
+    .fruit-basket {
+      position: absolute;
+      right: 44px;
+      bottom: 50px;
+      width: 92px;
+      height: 62px;
+      border-radius: 12px 12px 24px 24px;
+      background: #b87535;
+      box-shadow: inset 0 -10px 0 rgba(70, 76, 16, 0.12), 0 10px 18px rgba(70, 76, 16, 0.13);
+    }
+
+    .fruit-basket::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: -22px;
+      width: 68px;
+      height: 42px;
+      border: 6px solid #8a5b2e;
+      border-bottom: 0;
+      border-radius: 80px 80px 0 0;
+    }
+
+    .fruit-basket::after {
+      content: "🍎🍐🍊";
+      position: absolute;
+      left: 4px;
+      top: -18px;
+      font-size: 24px;
+      letter-spacing: -5px;
+    }
+
+    .puddle {
+      position: absolute;
+      bottom: 34px;
+      width: 112px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(117, 171, 190, 0.48);
+      box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .puddle.one { left: 52px; }
+    .puddle.two { right: 54px; width: 82px; height: 22px; opacity: 0.72; }
+
+    .boot {
+      position: absolute;
+      bottom: 58px;
+      width: 38px;
+      height: 48px;
+      border-radius: 8px 8px 10px 10px;
+      background: #e4c23e;
+      box-shadow: inset -6px -5px 0 rgba(70, 76, 16, 0.12);
+    }
+
+    .boot::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      width: 54px;
+      height: 16px;
+      border-radius: 999px;
+      background: #e4c23e;
+      box-shadow: inset -8px -3px 0 rgba(70, 76, 16, 0.12);
+    }
+
+    .boot.left { left: 118px; }
+    .boot.left::after { left: -16px; }
+    .boot.right { right: 122px; transform: scaleX(-1); }
+    .boot.right::after { left: -16px; }
+
+    .winter-hat,
+    .winter-scarf {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 6;
+    }
+
+    .season-winter .winter-hat,
+    .season-winter .winter-scarf {
+      opacity: 1;
+    }
+
+    .winter-hat {
+      left: 50%;
+      top: 58px;
+      width: 112px;
+      height: 58px;
+      border-radius: 58px 58px 12px 12px;
+      background: #69b6d7;
+      transform: translateX(-50%) rotate(-2deg);
+      box-shadow: inset -10px -8px 0 rgba(70, 76, 16, 0.12);
+    }
+
+    .winter-hat::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -23px;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #ffffff;
+      transform: translateX(-50%);
+      box-shadow: 0 6px 12px rgba(70, 76, 16, 0.1);
+    }
+
+    .winter-hat::after {
+      content: "";
+      position: absolute;
+      left: -7px;
+      right: -7px;
+      bottom: -8px;
+      height: 20px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 5px 10px rgba(70, 76, 16, 0.1);
+    }
+
+    .winter-scarf {
+      left: 52px;
+      top: 178px;
+      width: 112px;
+      height: 25px;
+      border-radius: 999px;
+      background: #f48ab3;
+      transform: rotate(4deg);
+      box-shadow: inset -8px -3px 0 rgba(70, 76, 16, 0.12);
+    }
+
+    .winter-scarf::after {
+      content: "";
+      position: absolute;
+      right: 6px;
+      top: 18px;
+      width: 30px;
+      height: 58px;
+      border-radius: 9px;
+      background: #f48ab3;
+      transform: rotate(-12deg);
+      box-shadow: inset -5px -6px 0 rgba(70, 76, 16, 0.12);
+    }
+
+    .talisman-aura {
+      position: absolute;
+      width: 250px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--aura);
+      opacity: 0.34;
+      filter: blur(8px);
+      animation: pulse 3.6s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    .energy-soft {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(242, 207, 99, 0.32) 0 22%, transparent 23%),
+        radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.9), transparent 42%),
+        linear-gradient(150deg, var(--sky-one), var(--sky-two));
+    }
+
+    .energy-bright {
+      background:
+        radial-gradient(circle at 22% 24%, rgba(242, 207, 99, 0.44), transparent 22%),
+        radial-gradient(circle at 78% 20%, rgba(250, 154, 52, 0.28), transparent 24%),
+        radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.92), transparent 42%),
+        linear-gradient(150deg, var(--sky-one), var(--sky-two));
+    }
+
+    .energy-wild {
+      background:
+        radial-gradient(circle at 18% 28%, rgba(242, 207, 99, 0.62), transparent 20%),
+        radial-gradient(circle at 82% 18%, rgba(250, 154, 52, 0.38), transparent 22%),
+        radial-gradient(circle at 50% 44%, rgba(255, 235, 128, 0.48), transparent 26%),
+        radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.94), transparent 42%),
+        linear-gradient(150deg, var(--sky-one), var(--sky-two));
+      animation: energyBackground 1.7s ease-in-out infinite;
+    }
+
+    .energy-soft .talisman-aura,
+    .energy-bright .talisman-aura,
+    .energy-wild .talisman-aura {
+      opacity: 0.5;
+      filter: blur(4px);
+      box-shadow: 0 0 52px rgba(242, 207, 99, 0.5);
+    }
+
+    .energy-wild .talisman {
+      animation: bob 2.2s ease-in-out infinite, superPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes energyBackground {
+      0%, 100% { filter: saturate(1); }
+      50% { filter: saturate(1.22) brightness(1.04); }
+    }
+
+    @keyframes superPulse {
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(242, 207, 99, 0)); }
+      50% { filter: drop-shadow(0 0 22px rgba(242, 207, 99, 0.85)); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.28; }
+      50% { transform: scale(1.08); opacity: 0.42; }
+    }
+
+    .talisman {
+      position: relative;
+      width: 238px;
+      height: 260px;
+      animation: bob 4.6s ease-in-out infinite;
+      z-index: 4;
+    }
+
+    .talisman-avatar {
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      width: 238px;
+      height: 238px;
+      object-fit: contain;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 24px 26px rgba(70, 76, 16, 0.18));
+      z-index: 4;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+
+    .body-shape {
+      position: absolute;
+      left: 25px;
+      bottom: 0;
+      width: 160px;
+      height: 190px;
+      border-radius: 46% 46% 42% 42%;
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.76), transparent 16%),
+        var(--accent);
+      box-shadow: inset -16px -18px 0 rgba(70, 76, 16, 0.1), 0 24px 34px rgba(70, 76, 16, 0.18);
+    }
+
+    .leaf-left {
+      position: absolute;
+      top: 66px;
+      width: 56px;
+      height: 30px;
+      border-radius: 80% 20% 80% 20%;
+      background: var(--leaf);
+      box-shadow: inset -8px -5px 0 rgba(70, 76, 16, 0.12);
+      transform-origin: right bottom;
+      z-index: 2;
+    }
+
+    .leaf-left {
+      left: 64px;
+      transform: rotate(-38deg);
+    }
+
+    .weather-crown {
+      position: absolute;
+      left: 50%;
+      top: -18px;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      font-size: 30px;
+      box-shadow: 0 12px 20px rgba(70, 76, 16, 0.12);
+      z-index: 7;
+    }
+
+    .face {
+      position: absolute;
+      left: 50%;
+      top: 122px;
+      transform: translateX(-50%);
+      width: 105px;
+      height: 78px;
+      text-align: center;
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    .talisman-stage.mood-happy .face {
+      font-size: 0;
+    }
+
+    .talisman-stage.mood-happy .face::before {
+      content: "";
+      position: absolute;
+      left: 25px;
+      top: 14px;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--ink);
+      box-shadow: 43px 0 0 var(--ink);
+    }
+
+    .talisman-stage.mood-happy .face::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 40px;
+      width: 48px;
+      height: 24px;
+      border: 5px solid var(--ink);
+      border-top: 0;
+      border-radius: 0 0 48px 48px;
+      transform: translateX(-50%);
+    }
+
+    .talisman-stage.mood-calm .face {
+      font-size: 0;
+    }
+
+    .talisman-stage.mood-calm .face::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 12px;
+      width: 18px;
+      height: 12px;
+      border-bottom: 4px solid var(--ink);
+      border-radius: 0 0 20px 20px;
+      background: transparent;
+    }
+
+    .talisman-stage.mood-calm .face .calm-eye {
+      position: absolute;
+      left: 66px;
+      top: 12px;
+      width: 18px;
+      height: 12px;
+      border-bottom: 4px solid var(--ink);
+      border-radius: 0 0 20px 20px;
+    }
+
+    .talisman-stage.mood-calm .face::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 46px;
+      width: 22px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--ink);
+      transform: translateX(-50%);
+    }
+
+    .talisman-stage.mood-sleepy .face {
+      font-size: 0;
+    }
+
+    .talisman-stage.mood-sleepy .face::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 14px;
+      width: 18px;
+      height: 10px;
+      border-bottom: 4px solid var(--ink);
+      border-radius: 0 0 20px 20px;
+      box-shadow: 42px 0 0 -1px var(--ink);
+    }
+
+    .talisman-stage.mood-sleepy .face::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 45px;
+      width: 18px;
+      height: 18px;
+      border: 4px solid var(--ink);
+      border-radius: 999px;
+      transform: translateX(-50%);
+    }
+
+    .talisman-stage.mood-sleepy .talisman::after {
+      content: "Zzz";
+      position: absolute;
+      right: -10px;
+      top: 78px;
+      color: rgba(70, 76, 16, 0.58);
+      font-weight: 700;
+      font-size: 20px;
+      transform: rotate(-12deg);
+    }
+
+    .talisman-stage.mood-nervous .face {
+      font-size: 0;
+    }
+
+    .talisman-stage.mood-nervous .face::before {
+      content: "";
+      position: absolute;
+      left: 26px;
+      top: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--ink);
+      box-shadow: 44px 0 0 var(--ink);
+    }
+
+    .talisman-stage.mood-nervous .face::after {
+      content: "〜";
+      position: absolute;
+      left: 50%;
+      top: 38px;
+      color: var(--ink);
+      font-size: 34px;
+      font-weight: 700;
+      transform: translateX(-50%) rotate(4deg);
+    }
+
+    .talisman-stage.mood-nervous .talisman::after {
+      content: "";
+      position: absolute;
+      right: 46px;
+      top: 112px;
+      width: 12px;
+      height: 18px;
+      border-radius: 999px 999px 999px 2px;
+      background: #8fd3ec;
+      transform: rotate(18deg);
+      box-shadow: 0 3px 0 rgba(70, 76, 16, 0.12);
+    }
+
+    .talisman-stage.mood-sad .face {
+      font-size: 0;
+    }
+
+    .talisman-stage.mood-sad .face::before {
+      content: "";
+      position: absolute;
+      left: 25px;
+      top: 16px;
+      width: 18px;
+      height: 10px;
+      border-top: 4px solid var(--ink);
+      border-radius: 18px 18px 0 0;
+      transform: rotate(10deg);
+      box-shadow: 42px -7px 0 -1px var(--ink);
+    }
+
+    .talisman-stage.mood-sad .face::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 48px;
+      width: 34px;
+      height: 18px;
+      border: 5px solid var(--ink);
+      border-bottom: 0;
+      border-radius: 34px 34px 0 0;
+      transform: translateX(-50%);
+    }
+
+    .talisman-stage.mood-sad .talisman::after {
+      content: "";
+      position: absolute;
+      right: 55px;
+      top: 136px;
+      width: 12px;
+      height: 22px;
+      border-radius: 999px 999px 999px 2px;
+      background: #8fd3ec;
+      transform: rotate(16deg);
+      box-shadow: 0 3px 0 rgba(70, 76, 16, 0.12);
+    }
+
+    .talisman-stage.mood-angry .face {
+      font-size: 0;
+    }
+
+    .talisman-stage.mood-angry .face::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 10px;
+      width: 24px;
+      height: 16px;
+      border-top: 5px solid var(--ink);
+      transform: rotate(22deg);
+      box-shadow: 42px -17px 0 -1px var(--ink);
+    }
+
+    .talisman-stage.mood-angry .face::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 48px;
+      width: 34px;
+      height: 16px;
+      border-top: 5px solid var(--ink);
+      border-radius: 34px 34px 0 0;
+      transform: translateX(-50%);
+    }
+
+    .talisman-stage.mood-angry .body-shape::after {
+      content: "!";
+      position: absolute;
+      right: 26px;
+      top: 22px;
+      color: #f44336;
+      font-weight: 700;
+      font-size: 34px;
+      transform: rotate(12deg);
+    }
+
+    .energy-orbits {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .energy-star {
+      position: absolute;
+      color: #f2cf63;
+      font-size: 22px;
+      opacity: 0;
+      transform: scale(0.5);
+      text-shadow: 0 1px 0 rgba(70, 76, 16, 0.18), 0 0 12px rgba(242, 207, 99, 0.55);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .energy-star.is-on {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .energy-soft .energy-star.is-on {
+      animation: twinkle 1.7s ease-in-out infinite;
+    }
+
+    .energy-bright .energy-star.is-on {
+      animation: twinkle 1.05s ease-in-out infinite;
+      font-size: 25px;
+    }
+
+    .energy-wild .energy-star.is-on {
+      animation: twinkle 0.65s ease-in-out infinite;
+      color: #ffd84f;
+      font-size: 28px;
+    }
+
+    .energy-bolt {
+      position: absolute;
+      color: #ffd84f;
+      font-size: 32px;
+      opacity: 0;
+      text-shadow: 0 2px 0 rgba(70, 76, 16, 0.18), 0 0 18px rgba(255, 216, 79, 0.72);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .energy-bolt.one { left: 36px; top: 84px; transform: rotate(-14deg) scale(0.8); }
+    .energy-bolt.two { right: 34px; top: 172px; transform: rotate(12deg) scale(0.8); }
+
+    .energy-bright .energy-bolt.one,
+    .energy-wild .energy-bolt {
+      opacity: 1;
+    }
+
+    .energy-wild .energy-bolt {
+      animation: boltPop 0.85s ease-in-out infinite;
+    }
+
+    @keyframes boltPop {
+      0%, 100% { transform: rotate(-14deg) scale(0.9); }
+      50% { transform: rotate(-4deg) scale(1.18); }
+    }
+
+    .energy-wild .energy-bolt.two {
+      animation-delay: -0.35s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.35) rotate(12deg); }
+    }
+
+    .energy-star:nth-child(1) { left: 6px; top: 112px; }
+    .energy-star:nth-child(2) { right: 6px; top: 118px; }
+    .energy-star:nth-child(3) { left: 28px; bottom: 42px; }
+    .energy-star:nth-child(4) { right: 24px; bottom: 46px; }
+    .energy-star:nth-child(5) { left: 92px; top: 10px; }
+
+    .talisman-name {
+      display: grid;
+      gap: 8px;
+      padding: 18px;
+      border-radius: 26px;
+      background: rgba(255, 245, 230, 0.7);
+      box-shadow: inset 0 0 0 2px rgba(70, 76, 16, 0.08);
+    }
+
+    .talisman-name strong {
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-size: 32px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .talisman-name span {
+      line-height: 1.4;
+      color: rgba(70, 76, 16, 0.74);
+    }
+
+    .talisman-name .spell-ru {
+      color: rgba(70, 76, 16, 0.58);
+      font-size: 14px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: rgba(255, 255, 255, 0.74);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .sheet-page {
+      position: relative;
+      margin-top: 24px;
+      padding: 30px;
+      overflow: hidden;
+      border-radius: 34px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .sheet-page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(transparent 47px, rgba(70, 76, 16, 0.07) 48px),
+        linear-gradient(90deg, transparent 47px, rgba(70, 76, 16, 0.035) 48px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 92%, transparent);
+      pointer-events: none;
+    }
+
+    .sheet-page > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      padding-bottom: 18px;
+      border-bottom: 2px dashed var(--line);
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-size: clamp(30px, 4.2vw, 50px);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .score-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .score-card {
+      display: grid;
+      grid-template-columns: minmax(190px, 0.72fr) 1fr;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 26px;
+      background: rgba(255, 245, 230, 0.58);
+      border: 2px dashed var(--line);
+    }
+
+    .score-question {
+      display: grid;
+      align-content: start;
+      gap: 6px;
+    }
+
+    .score-question strong {
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .score-help {
+      display: none;
+      color: rgba(70, 76, 16, 0.66);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .show-help .score-help {
+      display: block;
+    }
+
+    .score-scale {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(36px, 1fr));
+      gap: 7px;
+      align-items: center;
+    }
+
+    .score-option {
+      min-height: 42px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: inset 0 -3px 0 rgba(70, 76, 16, 0.07);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .score-option.is-selected {
+      color: var(--white);
+      background: var(--mandarin);
+      transform: translateY(-2px);
+    }
+
+    .score-summary {
+      min-height: 46px;
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 22px;
+      background: var(--lime);
+      font-weight: 700;
+    }
+
+    .calendar-tools {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.42fr) minmax(760px, 1.58fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .sticker-bank,
+    .calendar-wrap {
+      padding: 16px;
+      border-radius: 28px;
+      border: 2px dashed var(--line);
+      background: rgba(255, 245, 230, 0.58);
+    }
+
+    .activity-stickers {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .activity-sticker {
+      display: grid;
+      align-items: center;
+      justify-content: center;
+      min-height: 76px;
+      border: 0;
+      border-radius: 16px;
+      padding: 0;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: grab;
+      box-shadow: none;
+    }
+
+    .activity-sticker img {
+      display: block;
+      width: 86px;
+      height: 70px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 7px 8px rgba(70, 76, 16, 0.15));
+    }
+
+    .activity-sticker.is-picked {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .activity-sticker.is-picked img {
+      filter: drop-shadow(0 0 0 var(--mandarin)) drop-shadow(0 0 12px rgba(250, 154, 52, 0.72));
+    }
+
+    .calendar-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(104px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      min-height: 690px;
+      touch-action: none;
+    }
+
+    .calendar-cell {
+      min-height: 126px;
+      padding: 10px;
+      border: 2px solid rgba(70, 76, 16, 0.08);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+    }
+
+    .calendar-day {
+      display: block;
+      margin-bottom: 6px;
+      font-family: KaiTi, "STKaiti", "Kaiti SC", "BiauKai", "Kosko", serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: rgba(70, 76, 16, 0.72);
+    }
+
+    .placed-sticker {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 78px;
+      height: 78px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: transparent;
+      cursor: move;
+      z-index: 3;
+      filter: drop-shadow(0 8px 9px rgba(70, 76, 16, 0.16));
+      touch-action: none;
+    }
+
+    .placed-sticker img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    @media print {
+      body {
+        background: var(--cream);
+      }
+
+      .topbar,
+      .sparkle-layer {
+        display: none;
+      }
+
+      .page {
+        width: 100%;
+        padding: 0;
+      }
+
+      .worksheet {
+        margin: 0;
+        grid-template-columns: 1fr 0.52fr;
+        gap: 12px;
+      }
+
+      .sheet,
+      .talisman-panel {
+        box-shadow: none;
+        border: 2px solid var(--line);
+      }
+
+      .sheet-page {
+        box-shadow: none;
+        border: 2px solid var(--line);
+        break-before: page;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .worksheet,
+      .chooser-row,
+      .note-row,
+      .calendar-tools,
+      .score-card {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-grid {
+        grid-template-columns: repeat(4, minmax(70px, 1fr));
+        min-height: 760px;
+      }
+
+      .talisman-panel {
+        position: relative;
+        top: auto;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .page {
+        width: min(100% - 20px, 1200px);
+        padding-top: 10px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        border-radius: 28px;
+      }
+
+      .topbar-actions {
+        width: 100%;
+      }
+
+      .topbar-actions button {
+        flex: 1;
+        padding: 0 12px;
+      }
+
+      .sheet,
+      .talisman-panel {
+        padding: 20px;
+        border-radius: 26px;
+      }
+
+      .headline,
+      .fields {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        white-space: normal;
+      }
+
+      .date-badge {
+        width: 100%;
+        min-height: 84px;
+      }
+
+      .field.wide {
+        grid-column: auto;
+      }
+
+      .sticker-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .energy-wrap {
+        grid-template-columns: repeat(5, minmax(45px, 1fr));
+      }
+
+      .weekday-wrap {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .season-wrap {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .score-scale {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .activity-stickers {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .calendar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        min-height: 1220px;
+      }
+
+      .talisman-stage {
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkle-layer" aria-hidden="true">
+    <span class="sparkle"></span>
+    <span class="sparkle"></span>
+    <span class="sparkle"></span>
+    <span class="sparkle"></span>
+    <span class="mandarin-dot"></span>
+    <span class="mandarin-dot"></span>
+  </div>
+
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><img src="./assets/image-557568298417.png" alt="Mandarinskii"></span>
+        <span>Mandarinskii</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost-button" type="button" id="resetBtn">重来</button>
+        <button class="primary-button" type="button" id="printBtn">保存</button>
+      </div>
+    </header>
+
+    <section class="worksheet">
+      <form class="sheet" id="trackerForm">
+        <div class="headline">
+          <div class="sheet-logo">
+            <img src="./assets/image-557568298417.png" alt="Mandarinskii">
+          </div>
+          <div>
+            <h1>魔法课堂学习单</h1>
+            <p class="subtitle">选一选、写一写，然后你的课堂护身符会自己出现。</p>
+            <p class="subtitle-ru">Выбирай, пиши, и твой учебный талисман появится сам.</p>
+          </div>
+          <div class="date-badge">
+            <div>
+              <span id="dateNumber">今天</span>
+              日期
+            </div>
+          </div>
+        </div>
+
+        <div class="fields">
+          <div class="field wide">
+            <label for="studentName"><span class="hanzi">中文名字</span><span class="pinyin">zhōngwén míngzi</span></label>
+            <input id="studentName" name="studentName" autocomplete="name">
+          </div>
+          <div class="field wide">
+            <label for="lessonDate"><span class="hanzi">今天是几月几号？</span><span class="pinyin">jīntiān shì jǐ yuè jǐ hào?</span></label>
+            <input id="lessonDate" name="lessonDate">
+          </div>
+        </div>
+
+        <section class="chooser" style="margin-top: 18px;">
+          <h2 class="section-title"><span class="hanzi">今天星期几？</span><span class="pinyin">jīntiān xīngqī jǐ?</span></h2>
+          <div class="weekday-wrap" data-choice="weekday">
+            <button class="weekday" type="button" data-value="星期一" data-ru="Понедельник">星期一</button>
+            <button class="weekday" type="button" data-value="星期二" data-ru="Вторник">星期二</button>
+            <button class="weekday" type="button" data-value="星期三" data-ru="Среда">星期三</button>
+            <button class="weekday" type="button" data-value="星期四" data-ru="Четверг">星期四</button>
+            <button class="weekday" type="button" data-value="星期五" data-ru="Пятница">星期五</button>
+            <button class="weekday" type="button" data-value="星期六" data-ru="Суббота">星期六</button>
+            <button class="weekday" type="button" data-value="星期日" data-ru="Воскресенье">星期日</button>
+          </div>
+        </section>
+
+        <section class="chooser" style="margin-top: 18px;">
+          <h2 class="section-title"><span class="hanzi">季节</span><span class="pinyin">jìjié</span></h2>
+          <div class="season-wrap" data-choice="season">
+            <button class="season" style="--season-color:#bfe7f6;" type="button" data-value="冬天" data-ru="Зима" data-season="season-winter">
+              <span>冬天</span>dōngtiān
+            </button>
+            <button class="season" style="--season-color:#f7bfd4;" type="button" data-value="春天" data-ru="Весна" data-season="season-spring">
+              <span>春天</span>chūntiān
+            </button>
+            <button class="season" style="--season-color:#b9d978;" type="button" data-value="夏天" data-ru="Лето" data-season="season-summer">
+              <span>夏天</span>xiàtiān
+            </button>
+            <button class="season" style="--season-color:#f2cf63;" type="button" data-value="秋天" data-ru="Осень" data-season="season-autumn">
+              <span>秋天</span>qiūtiān
+            </button>
+          </div>
+        </section>
+
+        <div class="chooser-row">
+          <section class="chooser">
+            <h2 class="section-title"><span class="hanzi">心情</span><span class="pinyin">xīnqíng</span></h2>
+            <div class="sticker-grid" data-choice="mood">
+              <button class="sticker" type="button" data-value="开心" data-ru="Радостное" data-icon="🌞" data-avatar="./assets/image-98c15b6a3cb9.png" data-face="＾▽＾" data-mood="mood-happy" data-accent="#fa9a34">
+                <img class="sticker-avatar" src="./assets/image-98c15b6a3cb9.png" alt="">
+                <span class="sticker-title">开心</span>
+                <span class="sticker-sub">kāixīn</span>
+              </button>
+              <button class="sticker" type="button" data-value="平静" data-ru="Спокойное" data-icon="🍵" data-avatar="./assets/image-da03c71fba43.png" data-face="－‿－" data-mood="mood-calm" data-accent="#abb654">
+                <img class="sticker-avatar" src="./assets/image-da03c71fba43.png" alt="">
+                <span class="sticker-title">平静</span>
+                <span class="sticker-sub">píngjìng</span>
+              </button>
+              <button class="sticker" type="button" data-value="困" data-ru="Сонное" data-icon="🌙" data-avatar="./assets/image-2b95b276fa50.png" data-face="－_－" data-mood="mood-sleepy" data-accent="#c9b8f2">
+                <img class="sticker-avatar" src="./assets/image-2b95b276fa50.png" alt="">
+                <span class="sticker-title">困</span>
+                <span class="sticker-sub">kùn</span>
+              </button>
+              <button class="sticker" type="button" data-value="勇敢" data-ru="Смелое" data-icon="🐉" data-avatar="./assets/image-511bd72383cb.png" data-face="｀▽´" data-accent="#e78954">
+                <img class="sticker-avatar" src="./assets/image-511bd72383cb.png" alt="">
+                <span class="sticker-title">勇敢</span>
+                <span class="sticker-sub">yǒnggǎn</span>
+              </button>
+              <button class="sticker" type="button" data-value="好奇" data-ru="Любопытное" data-icon="🔎" data-avatar="./assets/image-1aa62289ea9c.png" data-face="・◡・" data-accent="#9fc9a3">
+                <img class="sticker-avatar" src="./assets/image-1aa62289ea9c.png" alt="">
+                <span class="sticker-title">好奇</span>
+                <span class="sticker-sub">hàoqí</span>
+              </button>
+              <button class="sticker" type="button" data-value="紧张" data-ru="Волнуюсь" data-icon="😰" data-avatar="./assets/image-e836c79ef119.png" data-face="・_・" data-mood="mood-nervous" data-accent="#f1b454">
+                <img class="sticker-avatar" src="./assets/image-e836c79ef119.png" alt="">
+                <span class="sticker-title">紧张</span>
+                <span class="sticker-sub">jǐnzhāng</span>
+              </button>
+              <button class="sticker" type="button" data-value="不舒服" data-ru="Болею" data-icon="🤒" data-avatar="./assets/image-f565d799a63a.png" data-face="×_×" data-accent="#b9c77a">
+                <img class="sticker-avatar" src="./assets/image-f565d799a63a.png" alt="">
+                <span class="sticker-title">不舒服</span>
+                <span class="sticker-sub">bù shūfu</span>
+              </button>
+              <button class="sticker" type="button" data-value="难过" data-ru="Грустное" data-icon="😢" data-avatar="./assets/image-33b80edfb9cd.png" data-face="；_；" data-mood="mood-sad" data-accent="#9fbad1">
+                <img class="sticker-avatar" src="./assets/image-33b80edfb9cd.png" alt="">
+                <span class="sticker-title">难过</span>
+                <span class="sticker-sub">nánguò</span>
+              </button>
+              <button class="sticker" type="button" data-value="生气" data-ru="Злость" data-icon="😠" data-avatar="./assets/image-b3a9f1f41ffe.png" data-face="｀へ´" data-mood="mood-angry" data-accent="#f06f43">
+                <img class="sticker-avatar" src="./assets/image-b3a9f1f41ffe.png" alt="">
+                <span class="sticker-title">生气</span>
+                <span class="sticker-sub">shēngqì</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="chooser">
+            <h2 class="section-title"><span class="hanzi">天气</span><span class="pinyin">tiānqì</span></h2>
+            <div class="sticker-grid" data-choice="weather">
+              <button class="sticker" type="button" data-value="晴天" data-ru="Солнце" data-icon="☀️" data-aura="#ffe27a" data-sky="sky-sunny">
+                <span class="sticker-icon">☀️</span>
+                <span class="sticker-title">晴天</span>
+                <span class="sticker-sub">qíngtiān</span>
+              </button>
+              <button class="sticker" type="button" data-value="多云" data-ru="Облака" data-icon="☁️" data-aura="#d9dfc7" data-sky="sky-cloudy">
+                <span class="sticker-icon">☁️</span>
+                <span class="sticker-title">多云</span>
+                <span class="sticker-sub">duōyún</span>
+              </button>
+              <button class="sticker" type="button" data-value="下雨" data-ru="Дождь" data-icon="🌧️" data-aura="#acd5e8" data-sky="sky-rainy">
+                <span class="sticker-icon">🌧️</span>
+                <span class="sticker-title">下雨</span>
+                <span class="sticker-sub">xiàyǔ</span>
+              </button>
+              <button class="sticker" type="button" data-value="下雪" data-ru="Снег" data-icon="❄️" data-aura="#d8eff2" data-sky="sky-snowy">
+                <span class="sticker-icon">❄️</span>
+                <span class="sticker-title">下雪</span>
+                <span class="sticker-sub">xiàxuě</span>
+              </button>
+              <button class="sticker" type="button" data-value="有风" data-ru="Ветер" data-icon="🌬️" data-aura="#cfe2a5" data-sky="sky-windy">
+                <span class="sticker-icon">🌬️</span>
+                <span class="sticker-title">有风</span>
+                <span class="sticker-sub">yǒu fēng</span>
+              </button>
+              <button class="sticker" type="button" data-value="彩虹" data-ru="Радуга" data-icon="🌈" data-aura="#f6bf84" data-sky="sky-rainbow">
+                <span class="sticker-icon">🌈</span>
+                <span class="sticker-title">彩虹</span>
+                <span class="sticker-sub">cǎihóng</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <section class="chooser temperature-chooser">
+          <h2 class="section-title"><span class="hanzi">气温</span><span class="pinyin">qìwēn</span></h2>
+          <div class="temperature-board">
+            <div class="temperature-weather temperature-clouds" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="temperature-weather temperature-rain" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="temperature-weather temperature-puddles" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="temperature-weather temperature-snow" aria-hidden="true">
+              <span>✦</span>
+              <span>✦</span>
+              <span>✦</span>
+            </div>
+            <div class="temperature-weather temperature-wind" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="thermometer-card" aria-hidden="true">
+              <span class="temperature-word">零上</span>
+              <div class="thermometer">
+                <span class="thermometer-fill" id="thermometerFill"></span>
+              </div>
+              <span class="temperature-word">零下</span>
+            </div>
+            <div class="temperature-controls">
+              <output class="temperature-value" id="temperatureValue" for="temperatureRange">0℃</output>
+              <input class="temperature-range" id="temperatureRange" name="temperatureRange" type="range" min="-30" max="40" value="0" step="1" aria-label="气温">
+              <div class="temperature-scale" aria-hidden="true">
+                <span>-30℃</span>
+                <span>0℃</span>
+                <span>40℃</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="chooser" style="margin-top: 18px;">
+          <h2 class="section-title"><span class="hanzi">能量</span><span class="pinyin">néngliàng</span></h2>
+          <div class="energy-wrap" data-choice="energy">
+            <button class="energy" type="button" data-value="1" data-icon="✦"><span>✦</span></button>
+            <button class="energy" type="button" data-value="2" data-icon="✦✦"><span>✦✦</span></button>
+            <button class="energy" type="button" data-value="3" data-icon="✦✦✦"><span>✦✦✦</span></button>
+            <button class="energy" type="button" data-value="4" data-icon="✦✦✦✦"><span>✦✦✦✦</span></button>
+            <button class="energy" type="button" data-value="5" data-icon="✦✦✦✦✦"><span>✦✦✦✦✦</span></button>
+          </div>
+        </section>
+
+        <div class="note-row">
+          <div class="field">
+            <label for="wish"><span class="hanzi">今天我想</span><span class="pinyin">jīntiān wǒ xiǎng</span></label>
+            <textarea id="wish" name="wish"></textarea>
+          </div>
+          <div class="field">
+            <label for="newWord"><span class="hanzi">新词</span><span class="pinyin">xīn cí</span></label>
+            <textarea id="newWord" name="newWord"></textarea>
+          </div>
+        </div>
+      </form>
+
+      <aside class="talisman-panel">
+        <h2 class="panel-title">课堂护身符</h2>
+        <p class="panel-note">你的选择会改变护身符的表情、天气冠和能量星。</p>
+        <p class="panel-note-ru">Твой выбор меняет выражение лица, погоду и звездочки энергии талисмана.</p>
+
+        <div class="talisman-stage" id="talismanStage">
+          <div class="weather-effect sun-effect"></div>
+          <div class="weather-effect cloud-effect">
+            <span class="cloud one"></span>
+            <span class="cloud two"></span>
+          </div>
+          <div class="weather-effect rain-effect">
+            <span class="rain-line"></span>
+            <span class="rain-line"></span>
+            <span class="rain-line"></span>
+            <span class="rain-line"></span>
+            <span class="rain-line"></span>
+            <span class="rain-line"></span>
+            <span class="umbrella"></span>
+          </div>
+          <div class="weather-effect snow-effect">
+            <span class="snowflake">✦</span>
+            <span class="snowflake">✦</span>
+            <span class="snowflake">✦</span>
+            <span class="snowflake">✦</span>
+            <span class="snowflake">✦</span>
+          </div>
+          <div class="weather-effect wind-effect">
+            <span class="wind-line"></span>
+            <span class="wind-line"></span>
+            <span class="wind-line"></span>
+          </div>
+          <div class="weather-effect rainbow-effect"></div>
+          <div class="season-effect spring-effect">
+            <span class="flower one"></span>
+            <span class="flower two"></span>
+            <span class="flower three"></span>
+          </div>
+          <div class="season-effect summer-effect">
+            <span class="fruit-basket"></span>
+          </div>
+          <div class="season-effect autumn-effect">
+            <span class="puddle one"></span>
+            <span class="puddle two"></span>
+            <span class="boot left"></span>
+            <span class="boot right"></span>
+          </div>
+          <div class="talisman-aura"></div>
+          <span class="energy-bolt one">⚡</span>
+          <span class="energy-bolt two">⚡</span>
+          <div class="talisman" aria-hidden="true">
+            <div class="energy-orbits">
+              <span class="energy-star">✦</span>
+              <span class="energy-star">✦</span>
+              <span class="energy-star">✦</span>
+              <span class="energy-star">✦</span>
+              <span class="energy-star">✦</span>
+            </div>
+            <div class="weather-crown" id="weatherCrown">✨</div>
+            <div class="winter-hat"></div>
+            <div class="winter-scarf"></div>
+            <img class="talisman-avatar" id="talismanAvatar" src="./assets/image-98c15b6a3cb9.png" alt="课堂护身符">
+          </div>
+        </div>
+
+        <div class="talisman-name">
+          <strong id="talismanName">你好，小魔法师</strong>
+          <span id="talismanSpell">请选择心情、天气和能量。你的护身符正在醒来。</span>
+          <span class="spell-ru" id="talismanSpellRu">Выбери настроение, погоду и энергию. Талисман просыпается.</span>
+          <div class="pills" id="talismanPills"></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="sheet-page score-sheet" id="scoreSheet">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">今日积分表</h2>
+          <p class="subtitle">给今天打分，从一到十。</p>
+          <p class="subtitle-ru">Поставь баллы за сегодняшний день от 1 до 10.</p>
+        </div>
+        <button class="ghost-button" type="button" id="toggleScoreHelp">显示翻译</button>
+      </div>
+
+      <div class="score-list">
+        <article class="score-card" data-score-row>
+          <div class="score-question">
+            <strong>你今天睡得怎么样？</strong>
+            <span class="score-help">nǐ jīntiān shuì de zěnme yàng? · Как ты сегодня спал?</span>
+          </div>
+          <div class="score-scale" data-score="sleep"></div>
+        </article>
+
+        <article class="score-card" data-score-row>
+          <div class="score-question">
+            <strong>你的早餐好吃吗？</strong>
+            <span class="score-help">nǐ de zǎocān hǎochī ma? · Насколько вкусным был твой завтрак?</span>
+          </div>
+          <div class="score-scale" data-score="breakfast"></div>
+        </article>
+
+        <article class="score-card" data-score-row>
+          <div class="score-question">
+            <strong>你今天有精神吗？</strong>
+            <span class="score-help">nǐ jīntiān yǒu jīngshen ma? · Сколько у тебя сегодня сил?</span>
+          </div>
+          <div class="score-scale" data-score="focus"></div>
+        </article>
+
+        <article class="score-card" data-score-row>
+          <div class="score-question">
+            <strong>你今天想学习吗？</strong>
+            <span class="score-help">nǐ jīntiān xiǎng xuéxí ma? · Насколько тебе хочется учиться?</span>
+          </div>
+          <div class="score-scale" data-score="study"></div>
+        </article>
+
+        <article class="score-card" data-score-row>
+          <div class="score-question">
+            <strong>你今天开心吗？</strong>
+            <span class="score-help">nǐ jīntiān kāixīn ma? · Насколько тебе радостно?</span>
+          </div>
+          <div class="score-scale" data-score="happy"></div>
+        </article>
+      </div>
+
+      <div class="score-summary" id="scoreSummary">选择分数，积分会出现在这里。</div>
+    </section>
+
+    <section class="sheet-page calendar-sheet" id="calendarSheet">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">活动日历</h2>
+          <p class="subtitle">把小贴纸拖到日历里，记录你的活动。</p>
+          <p class="subtitle-ru">Перетаскивай стикеры в календарь и отмечай свои активности.</p>
+        </div>
+        <button class="ghost-button" type="button" id="clearCalendar">清空日历</button>
+      </div>
+
+      <div class="calendar-tools">
+        <aside class="sticker-bank">
+          <h3 class="section-title"><span class="hanzi">贴纸</span><span class="pinyin">tiēzhǐ</span></h3>
+          <div class="activity-stickers" id="activityStickers">
+            <button class="activity-sticker" type="button" draggable="true" data-label="自行车" data-src="./assets/image-0fa3e6eff629.png"><img src="./assets/image-0fa3e6eff629.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="蛋糕" data-src="./assets/image-c0ec80527615.png"><img src="./assets/image-c0ec80527615.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="行李箱" data-src="./assets/image-36dfcce0a667.png"><img src="./assets/image-36dfcce0a667.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="游泳" data-src="./assets/image-28a1d2ebf881.png"><img src="./assets/image-28a1d2ebf881.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="海边" data-src="./assets/image-25a8b3b1c206.png"><img src="./assets/image-25a8b3b1c206.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="公园" data-src="./assets/image-c81d46a1533e.png"><img src="./assets/image-c81d46a1533e.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="瑜伽" data-src="./assets/image-0972f12adb77.png"><img src="./assets/image-0972f12adb77.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="学习桌" data-src="./assets/image-2d23f09d2294.png"><img src="./assets/image-2d23f09d2294.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="跑步" data-src="./assets/image-0f81936a61d6.png"><img src="./assets/image-0f81936a61d6.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="西瓜" data-src="./assets/image-0d049fa95c4f.png"><img src="./assets/image-0d049fa95c4f.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="草莓" data-src="./assets/image-1d9bc8f3d111.png"><img src="./assets/image-1d9bc8f3d111.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="冰淇淋" data-src="./assets/image-163339daeee6.png"><img src="./assets/image-163339daeee6.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="冲浪" data-src="./assets/image-f296c90925c8.png"><img src="./assets/image-f296c90925c8.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="潜水" data-src="./assets/image-6d27df6db157.png"><img src="./assets/image-6d27df6db157.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="排球" data-src="./assets/image-5ff43fc3da39.png"><img src="./assets/image-5ff43fc3da39.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="露营" data-src="./assets/image-956fc9ae22c3.png"><img src="./assets/image-956fc9ae22c3.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="划船" data-src="./assets/image-46ac98428b8b.png"><img src="./assets/image-46ac98428b8b.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="沙滩" data-src="./assets/image-de0e9770e26d.png"><img src="./assets/image-de0e9770e26d.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="骑自行车" data-src="./assets/image-e553e0f9883e.png"><img src="./assets/image-e553e0f9883e.png" alt=""></button>
+            <button class="activity-sticker" type="button" draggable="true" data-label="沙堡" data-src="./assets/image-f8672fc874af.png"><img src="./assets/image-f8672fc874af.png" alt=""></button>
+          </div>
+        </aside>
+
+        <div class="calendar-wrap">
+          <h3 class="section-title"><span class="hanzi">我的日历</span><span class="pinyin">wǒ de rìlì</span></h3>
+          <div class="calendar-grid" id="activityCalendar" aria-label="活动日历"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      mood: null,
+      weather: null,
+      energy: null,
+      weekday: null,
+      season: null
+    };
+
+    const form = document.querySelector("#trackerForm");
+    const resetBtn = document.querySelector("#resetBtn");
+    const printBtn = document.querySelector("#printBtn");
+    const dateNumber = document.querySelector("#dateNumber");
+    const talismanStage = document.querySelector("#talismanStage");
+    const talismanAvatar = document.querySelector("#talismanAvatar");
+    const weatherCrown = document.querySelector("#weatherCrown");
+    const talismanName = document.querySelector("#talismanName");
+    const talismanSpell = document.querySelector("#talismanSpell");
+    const talismanSpellRu = document.querySelector("#talismanSpellRu");
+    const talismanPills = document.querySelector("#talismanPills");
+    const stars = [...document.querySelectorAll(".energy-star")];
+    const temperatureRange = document.querySelector("#temperatureRange");
+    const temperatureValue = document.querySelector("#temperatureValue");
+    const thermometerFill = document.querySelector("#thermometerFill");
+    const temperatureChooser = document.querySelector(".temperature-chooser");
+
+    const defaultSpell = "请选择心情、天气和能量。你的护身符正在醒来。";
+    const defaultSpellRu = "Выбери настроение, погоду и энергию. Талисман просыпается.";
+    const defaultAvatar = "./assets/image-98c15b6a3cb9.png";
+
+    function formatTemperature(value) {
+      const temperature = Number(value || 0);
+      if (temperature > 0) return `零上 ${temperature}℃`;
+      if (temperature < 0) return `零下 ${Math.abs(temperature)}℃`;
+      return "零度 0℃";
+    }
+
+    function updateTemperatureDisplay() {
+      const temperature = Number(temperatureRange?.value || 0);
+      const fill = ((temperature + 30) / 70) * 100;
+      if (temperatureValue) temperatureValue.textContent = `${temperature}℃`;
+      if (thermometerFill) thermometerFill.style.setProperty("--temperature-fill", `${Math.max(0, Math.min(fill, 100))}%`);
+      return temperature;
+    }
+
+    function updateTemperatureWeather(temperature) {
+      if (!temperatureChooser) return;
+      temperatureChooser.classList.remove(
+        "weather-sunny",
+        "weather-cloudy",
+        "weather-rainy",
+        "weather-snowy",
+        "weather-windy",
+        "weather-rainbow",
+        "is-cold",
+        "is-freezing"
+      );
+      const weatherClass = {
+        "sky-sunny": "weather-sunny",
+        "sky-cloudy": "weather-cloudy",
+        "sky-rainy": "weather-rainy",
+        "sky-snowy": "weather-snowy",
+        "sky-windy": "weather-windy",
+        "sky-rainbow": "weather-rainbow"
+      }[state.weather?.sky];
+      if (weatherClass) temperatureChooser.classList.add(weatherClass);
+      if (temperature < 0) temperatureChooser.classList.add("is-cold");
+      if (temperature < 0 && (state.weather?.sky === "sky-snowy" || state.season?.season === "season-winter")) {
+        temperatureChooser.classList.add("is-freezing");
+      }
+    }
+
+    function getValue(id) {
+      return document.querySelector(id).value.trim();
+    }
+
+    function choose(group, button) {
+      const holder = button.closest("[data-choice]");
+      holder.querySelectorAll("button").forEach(item => item.classList.remove("is-selected"));
+      button.classList.add("is-selected");
+      state[group] = { ...button.dataset };
+      updateTalisman();
+    }
+
+    function makeSpell() {
+      const mood = state.mood?.value;
+      const weather = state.weather?.value;
+      const energy = Number(state.energy?.value || 0);
+      const weekday = state.weekday?.value;
+      const season = state.season?.value;
+      const temperature = Number(temperatureRange?.value || 0);
+      const wish = getValue("#wish");
+
+      if (wish) return `今天的魔法任务：${wish}`;
+      if (!mood && !weather && !energy && !weekday && !season && temperature === 0) return defaultSpell;
+
+      const opening = mood ? `今天你带着“${mood}”进入课堂` : "今天你进入课堂";
+      const day = weekday ? `，今天是“${weekday}”` : "";
+      const yearTime = season ? `，季节是“${season}”` : "";
+      const sky = weather ? `，天气魔法是“${weather}”` : "";
+      const warmth = temperature !== 0 ? `，气温是“${formatTemperature(temperature)}”` : "";
+      const power = energy ? `，能量是 ${energy}/5` : "";
+      return `${opening}${day}${yearTime}${sky}${warmth}${power}。慢慢来，也会很厉害。`;
+    }
+
+    function makeRussianSpell() {
+      const mood = state.mood?.ru;
+      const weather = state.weather?.ru;
+      const energy = Number(state.energy?.value || 0);
+      const weekday = state.weekday?.ru;
+      const season = state.season?.ru;
+      const temperature = Number(temperatureRange?.value || 0);
+      const wish = getValue("#wish");
+
+      if (wish) return `Задача на сегодня: ${wish}`;
+      if (!mood && !weather && !energy && !weekday && !season && temperature === 0) return defaultSpellRu;
+
+      const parts = [];
+      if (weekday) parts.push(`день недели: ${weekday.toLowerCase()}`);
+      if (season) parts.push(`сезон: ${season.toLowerCase()}`);
+      if (mood) parts.push(`настроение: ${mood.toLowerCase()}`);
+      if (weather) parts.push(`погода: ${weather.toLowerCase()}`);
+      if (temperature !== 0) parts.push(`температура: ${temperature}℃`);
+      if (energy) parts.push(`энергия: ${energy}/5`);
+      return `Сегодня ${parts.join(", ")}. Можно начинать урок спокойно и смело.`;
+    }
+
+    function updateTalisman() {
+      const studentName = getValue("#studentName") || "小魔法师";
+      const lessonDate = getValue("#lessonDate");
+      const newWord = getValue("#newWord");
+      const energy = Number(state.energy?.value || 0);
+      const temperature = updateTemperatureDisplay();
+      updateTemperatureWeather(temperature);
+
+      dateNumber.textContent = lessonDate || "今天";
+      talismanName.textContent = `你好，${studentName}`;
+      talismanAvatar.src = state.mood?.avatar || defaultAvatar;
+      talismanAvatar.alt = state.mood ? `课堂护身符 ${state.mood.value}` : "课堂护身符";
+      weatherCrown.textContent = state.weather?.icon || "✨";
+      document.documentElement.style.setProperty("--aura", state.weather?.aura || "#e2e088");
+      document.documentElement.style.setProperty("--accent", state.mood?.accent || "#fa9a34");
+      talismanStage.classList.remove("sky-sunny", "sky-cloudy", "sky-rainy", "sky-snowy", "sky-windy", "sky-rainbow");
+      talismanStage.classList.remove("season-winter", "season-spring", "season-summer", "season-autumn");
+      talismanStage.classList.remove("mood-happy", "mood-calm", "mood-sleepy", "mood-nervous", "mood-sad", "mood-angry");
+      talismanStage.classList.remove("energy-soft", "energy-bright", "energy-wild");
+      if (state.weather?.sky) talismanStage.classList.add(state.weather.sky);
+      if (state.season?.season) talismanStage.classList.add(state.season.season);
+      if (state.mood?.mood) talismanStage.classList.add(state.mood.mood);
+      if (energy >= 2) talismanStage.classList.add("energy-soft");
+      if (energy >= 4) talismanStage.classList.add("energy-bright");
+      if (energy >= 5) talismanStage.classList.add("energy-wild");
+      stars.forEach((star, index) => star.classList.toggle("is-on", index < energy));
+      talismanSpell.textContent = makeSpell();
+      talismanSpellRu.textContent = makeRussianSpell();
+
+      talismanPills.innerHTML = [
+        lessonDate ? `<span class="pill">${lessonDate}</span>` : "",
+        state.weekday ? `<span class="pill">${state.weekday.value}</span>` : "",
+        state.season ? `<span class="pill">${state.season.value}</span>` : "",
+        state.mood ? `<span class="pill">${state.mood.icon} ${state.mood.value}</span>` : "",
+        state.weather ? `<span class="pill">${state.weather.icon} ${state.weather.value}</span>` : "",
+        temperature !== 0 ? `<span class="pill">🌡️ ${formatTemperature(temperature)}</span>` : "",
+        energy ? `<span class="pill">${state.energy.icon} ${energy}/5</span>` : "",
+        newWord ? `<span class="pill">新词 ${newWord}</span>` : ""
+      ].filter(Boolean).join("");
+    }
+
+    document.querySelectorAll(".sticker").forEach(button => {
+      button.addEventListener("click", () => choose(button.closest("[data-choice]").dataset.choice, button));
+    });
+
+    document.querySelectorAll(".energy").forEach(button => {
+      button.addEventListener("click", () => choose("energy", button));
+    });
+
+    document.querySelectorAll(".weekday").forEach(button => {
+      button.addEventListener("click", () => choose("weekday", button));
+    });
+
+    document.querySelectorAll(".season").forEach(button => {
+      button.addEventListener("click", () => choose("season", button));
+    });
+
+    document.querySelectorAll("input, textarea").forEach(field => {
+      field.addEventListener("input", updateTalisman);
+    });
+
+    const scoreValues = {};
+    const scoreLabels = {
+      sleep: "睡觉",
+      breakfast: "早餐",
+      focus: "精神",
+      study: "学习",
+      happy: "开心"
+    };
+    const scoreSummary = document.querySelector("#scoreSummary");
+    const toggleScoreHelp = document.querySelector("#toggleScoreHelp");
+
+    function updateScoreSummary() {
+      const values = Object.values(scoreValues);
+      if (!values.length) {
+        scoreSummary.textContent = "选择分数，积分会出现在这里。";
+        return;
+      }
+      const total = values.reduce((sum, value) => sum + value, 0);
+      const max = Object.keys(scoreLabels).length * 10;
+      scoreSummary.textContent = `今天的总积分：${total}/${max}`;
+    }
+
+    document.querySelectorAll(".score-scale").forEach(scale => {
+      for (let value = 1; value <= 10; value += 1) {
+        const button = document.createElement("button");
+        button.className = "score-option";
+        button.type = "button";
+        button.textContent = value;
+        button.addEventListener("click", () => {
+          scale.querySelectorAll(".score-option").forEach(item => item.classList.remove("is-selected"));
+          button.classList.add("is-selected");
+          scoreValues[scale.dataset.score] = value;
+          updateScoreSummary();
+        });
+        scale.append(button);
+      }
+    });
+
+    toggleScoreHelp.addEventListener("click", () => {
+      const isShown = document.querySelector("#scoreSheet").classList.toggle("show-help");
+      toggleScoreHelp.textContent = isShown ? "隐藏翻译" : "显示翻译";
+    });
+
+    const activityCalendar = document.querySelector("#activityCalendar");
+    const activityStickers = document.querySelector("#activityStickers");
+    const clearCalendar = document.querySelector("#clearCalendar");
+    let pickedActivity = null;
+    let activePlacedSticker = null;
+    let dragOffset = { x: 0, y: 0 };
+
+    function getCalendarPoint(event) {
+      const rect = activityCalendar.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    }
+
+    function clampSticker(sticker, point) {
+      const maxX = activityCalendar.clientWidth - sticker.offsetWidth;
+      const maxY = activityCalendar.clientHeight - sticker.offsetHeight;
+      sticker.style.left = `${Math.max(0, Math.min(point.x, maxX))}px`;
+      sticker.style.top = `${Math.max(0, Math.min(point.y, maxY))}px`;
+    }
+
+    function createPlacedSticker(data, point) {
+      const sticker = document.createElement("button");
+      sticker.className = "placed-sticker";
+      sticker.type = "button";
+      sticker.dataset.label = data.label;
+      sticker.dataset.src = data.src;
+      sticker.innerHTML = `<img src="${data.src}" alt="${data.label}">`;
+      sticker.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        const point = getCalendarPoint(event);
+        activePlacedSticker = sticker;
+        dragOffset = {
+          x: point.x - sticker.offsetLeft,
+          y: point.y - sticker.offsetTop
+        };
+        sticker.setPointerCapture(event.pointerId);
+        sticker.style.zIndex = 5;
+      });
+      sticker.addEventListener("dblclick", () => sticker.remove());
+      activityCalendar.append(sticker);
+      clampSticker(sticker, {
+        x: point.x - 39,
+        y: point.y - 39
+      });
+      return sticker;
+    }
+
+    function placeActivity(data, point) {
+      createPlacedSticker(data, point);
+    }
+
+    for (let day = 1; day <= 31; day += 1) {
+      const cell = document.createElement("div");
+      cell.className = "calendar-cell";
+      cell.dataset.day = day;
+      cell.innerHTML = `<span class="calendar-day">${day}</span>`;
+      activityCalendar.append(cell);
+    }
+
+    activityCalendar.addEventListener("dragover", event => {
+      event.preventDefault();
+    });
+
+    activityCalendar.addEventListener("drop", event => {
+      event.preventDefault();
+      const rawData = event.dataTransfer.getData("text/plain");
+      if (!rawData) return;
+      placeActivity(JSON.parse(rawData), getCalendarPoint(event));
+    });
+
+    activityCalendar.addEventListener("click", event => {
+      if (!pickedActivity || event.target.closest(".placed-sticker")) return;
+      placeActivity(pickedActivity, getCalendarPoint(event));
+    });
+
+    activityCalendar.addEventListener("pointermove", event => {
+      if (!activePlacedSticker) return;
+      const point = getCalendarPoint(event);
+      clampSticker(activePlacedSticker, {
+        x: point.x - dragOffset.x,
+        y: point.y - dragOffset.y
+      });
+    });
+
+    activityCalendar.addEventListener("pointerup", () => {
+      if (activePlacedSticker) activePlacedSticker.style.zIndex = 3;
+      activePlacedSticker = null;
+    });
+
+    activityCalendar.addEventListener("pointercancel", () => {
+      if (activePlacedSticker) activePlacedSticker.style.zIndex = 3;
+      activePlacedSticker = null;
+    });
+
+    activityStickers.querySelectorAll(".activity-sticker").forEach(sticker => {
+      const data = { label: sticker.dataset.label, src: sticker.dataset.src };
+      sticker.addEventListener("dragstart", event => {
+        event.dataTransfer.setData("text/plain", JSON.stringify(data));
+      });
+      sticker.addEventListener("click", () => {
+        pickedActivity = data;
+        activityStickers.querySelectorAll(".activity-sticker").forEach(item => item.classList.remove("is-picked"));
+        sticker.classList.add("is-picked");
+      });
+    });
+
+    clearCalendar.addEventListener("click", () => {
+      activityCalendar.querySelectorAll(".placed-sticker").forEach(sticker => sticker.remove());
+    });
+
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      Object.keys(scoreValues).forEach(key => delete scoreValues[key]);
+      document.querySelectorAll(".score-option").forEach(item => item.classList.remove("is-selected"));
+      updateScoreSummary();
+      activityCalendar.querySelectorAll(".placed-sticker").forEach(sticker => sticker.remove());
+      pickedActivity = null;
+      activityStickers.querySelectorAll(".activity-sticker").forEach(item => item.classList.remove("is-picked"));
+      state.mood = null;
+      state.weather = null;
+      state.energy = null;
+      state.weekday = null;
+      state.season = null;
+      document.querySelectorAll(".is-selected").forEach(item => item.classList.remove("is-selected"));
+      dateNumber.textContent = "今天";
+      updateTalisman();
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    dateNumber.textContent = "今天";
+    updateTalisman();
+  </script>
+</body>
+</html>
