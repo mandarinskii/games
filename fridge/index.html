@@ -1,0 +1,2388 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Продукты в холодильнике | Китайская лексика</title>
+  <style>
+    :root {
+      --ink: #2d2a4a;
+      --muted: #6f6a8b;
+      --blue: #7ed7f7;
+      --blue-dark: #38aee4;
+      --pink: #ff8eb8;
+      --yellow: #ffd86f;
+      --green: #83d68b;
+      --white: #fffdf7;
+      --shadow: 0 16px 34px rgba(75, 87, 140, .18);
+      --card-shadow: 0 9px 0 rgba(84, 112, 165, .12), 0 14px 26px rgba(91, 104, 158, .18);
+      --sticker-size: 106px;
+      --fridge-product-size: 72px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 20%, rgba(255, 216, 111, .36) 0 90px, transparent 92px),
+        radial-gradient(circle at 90% 12%, rgba(126, 215, 247, .34) 0 105px, transparent 108px),
+        linear-gradient(180deg, #fff8df 0%, #eaf8ff 100%);
+      overflow-x: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1220px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 18px 0 24px;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .menu-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .menu-inner {
+      width: min(980px, 100%);
+    }
+
+    .menu-heading {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-logo {
+      display: block;
+      width: min(150px, 32vw);
+      height: auto;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      filter: drop-shadow(0 8px 10px rgba(45, 42, 74, .14));
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .menu-heading h1 {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(34px, 6vw, 60px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .menu-heading .menu-pinyin {
+      margin: 8px 0 0;
+      color: #1f7eb7;
+      font-size: clamp(18px, 2.6vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .menu-heading p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: clamp(18px, 2.4vw, 24px);
+      font-weight: 800;
+    }
+
+    .menu-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .menu-card {
+      min-height: 230px;
+      padding: 22px;
+      border: 0;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .78);
+      color: var(--ink);
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      text-align: left;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-4px) rotate(-1deg);
+      box-shadow: 0 11px 0 rgba(84, 112, 165, .1), 0 20px 28px rgba(91, 104, 158, .2);
+    }
+
+    .menu-card.free-mode {
+      background: linear-gradient(135deg, #bff5d2 0%, #e9fff1 100%);
+      box-shadow: 0 8px 0 rgba(76, 183, 116, .18), 0 18px 26px rgba(55, 143, 98, .18);
+    }
+
+    .menu-card.free-mode .menu-title {
+      color: #248b58;
+    }
+
+    .menu-card.free-mode .menu-text {
+      color: #315f48;
+    }
+
+    .menu-number {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 24px;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 4px #fff;
+    }
+
+    .menu-title {
+      color: #e34872;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .menu-text {
+      color: var(--muted);
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .title-block .brand-logo {
+      width: 86px;
+      margin: 0 0 8px;
+    }
+
+    .title-block p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn,
+    .toggle-label {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 15px;
+      min-height: 44px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 5px 0 rgba(45, 42, 74, .12), 0 12px 20px rgba(45, 42, 74, .12);
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+      user-select: none;
+    }
+
+    .btn:hover,
+    .toggle-label:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(45, 42, 74, .11), 0 16px 24px rgba(45, 42, 74, .14);
+    }
+
+    .btn:active,
+    .toggle-label:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(45, 42, 74, .14), 0 8px 14px rgba(45, 42, 74, .12);
+    }
+
+    .btn.primary {
+      background: var(--yellow);
+    }
+
+
+    .btn.restart {
+      background: #d9f7ff;
+    }
+
+    .btn.menu-btn {
+      background: #ffe8f1;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffe8f1;
+    }
+
+    .toggle-text {
+      display: grid;
+      gap: 1px;
+      line-height: 1.05;
+    }
+
+    .toggle-title {
+      font-size: 15px;
+    }
+
+    .toggle-hint {
+      max-width: 170px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .toggle-label input {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--pink);
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(340px, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .fridge-panel,
+    .play-panel {
+      min-width: 0;
+    }
+
+    .task-card {
+      position: relative;
+      margin-bottom: 14px;
+      padding: 14px 18px 16px;
+      border: 4px solid #fff;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #fff 0%, #fff5b8 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .task-card:before {
+      content: "";
+      position: absolute;
+      width: 62px;
+      height: 24px;
+      left: 24px;
+      top: -17px;
+      border-radius: 5px;
+      background: rgba(255, 142, 184, .72);
+      transform: rotate(-4deg);
+    }
+
+    .round-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .task-words {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 2px;
+      margin-top: 8px;
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1.08;
+      font-weight: 900;
+      color: #1f7eb7;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .reveal-request-btn {
+      display: none;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: #ff6f9e;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 8px 0 rgba(205, 66, 116, .22);
+      cursor: pointer;
+    }
+
+    body.game-mode-hungry .reveal-request-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reveal-request-btn.is-hidden {
+      display: none;
+    }
+
+    .task-word {
+      position: relative;
+      display: inline-grid;
+      justify-items: center;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    body.game-mode-hungry .task-words {
+      width: 100%;
+      font-size: clamp(24px, 3.4vw, 38px);
+      line-height: 1.12;
+    }
+
+    body.game-mode-hungry .task-word {
+      width: 100%;
+      min-width: 0;
+      white-space: normal;
+    }
+
+    body.game-mode-hungry .task-hanzi,
+    body.game-mode-hungry .task-pinyin {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      text-align: center;
+    }
+
+    .task-hanzi {
+      display: block;
+    }
+
+    .task-pinyin {
+      display: none;
+      margin-top: 2px;
+      color: var(--blue-dark);
+      font-size: clamp(13px, 1.8vw, 18px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    body.show-pinyin .task-pinyin {
+      display: block;
+    }
+
+    .task-word:after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: auto;
+      top: calc(50% - 2px);
+      width: 0;
+      height: 5px;
+      border-radius: 999px;
+      background: #ff6f9e;
+      transform: rotate(-2deg);
+      transform-origin: left center;
+      opacity: .94;
+    }
+
+    .task-word.done {
+      color: #8b88a5;
+    }
+
+    .task-word.done:after {
+      animation: pencilStrike .42s ease-out forwards;
+    }
+
+    .task-separator {
+      display: inline-block;
+      padding-right: 4px;
+      color: #1f7eb7;
+    }
+
+    .status {
+      min-height: 34px;
+      margin: 10px 0 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .72);
+      color: var(--muted);
+      font-weight: 800;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .65);
+    }
+
+    .status.good {
+      color: #16804d;
+      background: #eaffed;
+    }
+
+    .status.tip {
+      color: #9b5b00;
+      background: #fff1cf;
+    }
+
+    .fridge-wrap {
+      position: relative;
+      min-height: 620px;
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(255, 255, 255, .45);
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .72), var(--shadow);
+    }
+
+    .fridge {
+      position: relative;
+      height: 590px;
+      max-width: 410px;
+      margin: 0 auto;
+      border-radius: 8px 8px 20px 20px;
+      overflow: hidden;
+      background: transparent;
+      box-shadow: 0 18px 30px rgba(63, 105, 146, .20);
+      outline: 4px dashed transparent;
+      transition: outline-color .18s ease, transform .18s ease;
+    }
+
+    .fridge.active-drop {
+      outline-color: rgba(255, 142, 184, .8);
+    }
+
+    body.game-mode-hungry .fridge {
+      cursor: pointer;
+    }
+
+    body.game-mode-hungry .fridge:hover {
+      outline-color: rgba(255, 216, 111, .9);
+    }
+
+    .hungry-listen-controls {
+      display: none;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 12px;
+      flex-wrap: wrap;
+    }
+
+    body.game-mode-hungry .hungry-listen-controls {
+      display: flex;
+    }
+
+    body.game-mode-hungry #nextBtn {
+      display: none;
+    }
+
+    .listen-request-btn,
+    .hungry-next-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      color: var(--ink);
+      box-shadow: 0 7px 0 rgba(45, 42, 74, .14), 0 14px 20px rgba(45, 42, 74, .14);
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .listen-request-btn {
+      background: var(--yellow);
+    }
+
+    .hungry-next-btn {
+      background: var(--green);
+    }
+
+    body.game-mode-hungry .listen-request-btn,
+    body.game-mode-hungry .hungry-next-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .listen-request-btn:hover,
+    .hungry-next-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .fridge.hungry-speaking {
+      animation: hungryBounce .42s ease;
+    }
+
+    .fridge-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .fridge-items {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .completion {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      z-index: 6;
+      width: min(310px, 78%);
+      padding: 18px;
+      border: 4px solid #fff;
+      border-radius: 8px;
+      background: #fff7b9;
+      box-shadow: var(--card-shadow);
+      text-align: center;
+      font-size: 34px;
+      font-weight: 900;
+      color: #ff6f9e;
+      transform: translate(-50%, -50%) scale(.8);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s ease, transform .22s ease;
+    }
+
+    .completion-text {
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .completion-next {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      min-height: 42px;
+      background: var(--green);
+      color: var(--ink);
+      box-shadow: 0 5px 0 rgba(45, 42, 74, .13), 0 12px 18px rgba(45, 42, 74, .16);
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .completion-next:hover {
+      transform: translateY(-1px);
+    }
+
+    .completion.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .shelf-note {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      z-index: 4;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: #31799c;
+      background: rgba(255, 255, 255, .82);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    body.game-mode-expiry .shelf-note {
+      display: none;
+    }
+
+    .stickers-title {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    body.game-mode-expiry .stickers-title {
+      display: none;
+    }
+
+    .stickers {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--sticker-size), 1fr));
+      gap: 12px;
+      align-items: start;
+      min-height: 430px;
+    }
+
+    .product-card {
+      position: relative;
+      width: var(--sticker-size);
+      height: var(--sticker-size);
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      transition: transform .18s ease, opacity .18s ease, filter .18s ease;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 10px 8px rgba(47, 55, 100, .18));
+    }
+
+    .product-placeholder {
+      width: var(--sticker-size);
+      height: var(--sticker-size);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px) rotate(-1deg);
+    }
+
+    .product-card.dragging {
+      position: fixed;
+      z-index: 1000;
+      width: var(--sticker-size);
+      height: var(--sticker-size);
+      pointer-events: none;
+      cursor: grabbing;
+      transform: rotate(3deg) scale(1.04);
+      filter: drop-shadow(0 18px 14px rgba(45, 42, 74, .28));
+    }
+
+    .product-card.placed {
+      position: absolute;
+      width: var(--fridge-product-size);
+      height: var(--fridge-product-size);
+      padding: 0;
+      cursor: grab;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+    }
+
+    .product-card.placed.dragging {
+      position: fixed;
+      width: var(--fridge-product-size);
+      height: var(--fridge-product-size);
+      pointer-events: none;
+      transform: rotate(3deg);
+      animation: none;
+    }
+
+    .product-card.expired-target .pic img {
+      filter: drop-shadow(0 5px 4px rgba(47, 55, 100, .16)) saturate(.9);
+    }
+
+    .product-card.used {
+      opacity: .28;
+      pointer-events: none;
+      filter: grayscale(.12);
+    }
+
+    .product-card.wrong {
+      animation: shake .36s ease;
+    }
+
+    .product-card.correct-flash {
+      animation: correctFlash .45s ease;
+    }
+
+    .hungry-check {
+      position: absolute;
+      right: -3px;
+      top: -3px;
+      z-index: 4;
+      width: 28px;
+      height: 28px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--green);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 5px 10px rgba(45, 42, 74, .22);
+      animation: checkPop .32s ease both;
+      pointer-events: none;
+    }
+
+    .pic {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 70px;
+      line-height: 1;
+      overflow: hidden;
+    }
+
+    .product-card.placed .pic {
+      font-size: 48px;
+    }
+
+    .pic img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: auto;
+      height: auto;
+      max-width: var(--image-max, 92%);
+      max-height: var(--image-max, 92%);
+      object-fit: contain;
+      display: block;
+      transform: translate(-50%, -50%) scale(var(--image-scale, 1));
+      filter: drop-shadow(0 5px 4px rgba(47, 55, 100, .16));
+    }
+
+    .product-card.placed .pic img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .pinyin-badge {
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      min-width: 54px;
+      padding: 4px 8px;
+      border: 3px solid #fff;
+      border-radius: 8px;
+      background: var(--pink);
+      color: #fff;
+      box-shadow: 0 7px 12px rgba(45, 42, 74, .13);
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1;
+      text-align: center;
+      transform: translateX(-50%);
+      display: none;
+      white-space: nowrap;
+    }
+
+    body.show-pinyin .pinyin-badge {
+      display: block;
+    }
+
+    .date-badge {
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      min-width: 68px;
+      padding: 4px 7px;
+      border: 3px solid #fff;
+      border-radius: 8px;
+      background: #ffe8f1;
+      color: var(--ink);
+      box-shadow: 0 7px 12px rgba(45, 42, 74, .13);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+      text-align: center;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .date-badge.expired {
+      background: #ffe8f1;
+      color: var(--ink);
+    }
+
+    .trash-zone {
+      display: none;
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 12px;
+      width: min(205px, 56vw);
+      height: 295px;
+      padding: 0;
+      border: 3px dashed transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      box-shadow: none;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+    }
+
+    .trash-zone strong,
+    .trash-zone span {
+      display: block;
+    }
+
+    .trash-zone strong {
+      color: #e34872;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .trash-zone span {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .trash-icon {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      box-shadow: none;
+      overflow: hidden;
+    }
+
+    .trash-icon img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 240%;
+      height: auto;
+      max-width: none;
+      transform: translate(-50%, -50%);
+      display: block;
+    }
+
+    .trash-label {
+      display: none;
+    }
+
+    .trash-caught {
+      position: absolute;
+      left: 22%;
+      right: 22%;
+      bottom: 16%;
+      height: 33%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .trash-caught img,
+    .trash-caught span {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      filter: drop-shadow(0 4px 4px rgba(45, 42, 74, .22));
+    }
+
+    .trash-zone.active-drop {
+      transform: translateY(-2px) scale(1.02);
+      background: rgba(255, 216, 111, .18);
+      border-color: #e34872;
+    }
+
+    body.game-mode-expiry .trash-zone {
+      display: flex;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .expired-list {
+      display: none;
+      width: min(410px, 100%);
+      margin: 10px auto 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .76);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .72), 0 10px 22px rgba(91, 104, 158, .12);
+    }
+
+    body.game-mode-expiry .expired-list {
+      display: block;
+    }
+
+    .expired-list-title {
+      margin-bottom: 8px;
+      color: #e34872;
+      font-weight: 900;
+    }
+
+    .expired-list-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 30px;
+    }
+
+    .expired-list-empty {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .expired-list-entry {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #ffe8f1;
+      color: var(--ink);
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .expired-list-pinyin {
+      display: none;
+      margin-left: 4px;
+      color: var(--blue-dark);
+    }
+
+    body.show-pinyin .expired-list-pinyin {
+      display: inline;
+    }
+
+    .dictionary {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.62);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.72);
+    }
+
+    .dictionary summary {
+      cursor: pointer;
+      font-weight: 900;
+      color: #1f7eb7;
+    }
+
+    .dictionary-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .dictionary-group {
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .62);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .72);
+    }
+
+    .dictionary-title {
+      margin-bottom: 12px;
+      padding-bottom: 5px;
+      color: #e34872;
+      font-size: 16px;
+      font-weight: 900;
+      border-bottom: 2px dashed rgba(255, 142, 184, .42);
+    }
+
+    .dictionary-title-zh {
+      color: #e34872;
+    }
+
+    .dictionary-pinyin {
+      color: var(--blue-dark);
+      font-weight: 900;
+    }
+
+    .dictionary-item {
+      padding: 4px 0;
+      line-height: 1.2;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-9px) rotate(-2deg); }
+      50% { transform: translateX(9px) rotate(2deg); }
+      75% { transform: translateX(-5px) rotate(-1deg); }
+    }
+
+    @keyframes popIn {
+      0% { transform: translate(-50%, -50%) scale(.6) rotate(-6deg); opacity: 0; }
+      70% { transform: translate(-50%, -50%) scale(1.08) rotate(2deg); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
+    }
+
+    @keyframes correctFlash {
+      0%, 100% { filter: drop-shadow(0 10px 8px rgba(47, 55, 100, .18)); }
+      45% { filter: drop-shadow(0 0 10px rgba(91, 211, 112, .9)) drop-shadow(0 10px 8px rgba(47, 55, 100, .18)); }
+    }
+
+    @keyframes checkPop {
+      0% { opacity: 0; transform: scale(.45) rotate(-18deg); }
+      70% { opacity: 1; transform: scale(1.16) rotate(5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    @keyframes pencilStrike {
+      0% { width: 0; opacity: .25; }
+      28% { opacity: 1; }
+      100% { width: 100%; opacity: .94; }
+    }
+
+    @keyframes hungryBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-6px) scale(1.025); }
+    }
+
+    @media (max-width: 860px) {
+      .menu-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar,
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+
+      .fridge-wrap {
+        min-height: 530px;
+      }
+
+      .fridge {
+        height: 500px;
+      }
+
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100vw - 16px, 1220px);
+        padding-top: 10px;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .toggle-label {
+        grid-column: 1 / -1;
+      }
+
+      .fridge-wrap {
+        padding: 8px;
+        min-height: 460px;
+      }
+
+      .fridge {
+        height: 440px;
+      }
+
+      .stickers {
+        grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+        gap: 10px;
+      }
+
+      .product-card {
+        width: 98px;
+        height: 98px;
+      }
+
+      .product-placeholder {
+        width: 98px;
+        height: 98px;
+      }
+
+      .pic {
+        font-size: 58px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="menu-screen" id="menuScreen" aria-label="Меню выбора игры">
+    <div class="menu-inner">
+      <div class="menu-heading">
+        <img class="brand-logo" alt="Мандаринский" draggable="false">
+        <h1>冰箱里的食物</h1>
+        <div class="menu-pinyin">bīng xiāng lǐ de shí wù</div>
+        <p>Выбери игру для урока китайского языка.</p>
+      </div>
+      <div class="menu-cards">
+        <button class="menu-card" id="startVocabGame" type="button">
+          <span class="menu-number">1</span>
+          <span class="menu-title">Найди продукты для холодильника</span>
+          <span class="menu-text">Читай иероглифы и складывай нужные продукты в холодильник.</span>
+        </button>
+        <button class="menu-card" id="startExpiryGame" type="button">
+          <span class="menu-number">2</span>
+          <span class="menu-title">Срок годности</span>
+          <span class="menu-text">Найди просроченные продукты по датам и отправь их в мусорное ведро.</span>
+        </button>
+        <button class="menu-card free-mode" id="startFreeGame" type="button">
+          <span class="menu-title">Свободная</span>
+          <span class="menu-text">Выбирай любые продукты и расставляй их на полках холодильника.</span>
+        </button>
+        <button class="menu-card" id="startHungryGame" type="button">
+          <span class="menu-number">3</span>
+          <span class="menu-title">Голодный холодильник</span>
+          <span class="menu-text">Нажми кнопку «Слушать», послушай просьбу и выбери нужный продукт.</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="app game-shell is-hidden" id="gameShell">
+    <header class="topbar">
+      <div class="title-block">
+        <img class="brand-logo" alt="Мандаринский" draggable="false">
+        <h1>Продукты в холодильнике</h1>
+        <p>Прочитай китайские слова и положи нужные продукты на полки.</p>
+      </div>
+      <div class="controls" aria-label="Управление игрой">
+        <label class="toggle-label" id="pinyinControl">
+          <input id="pinyinToggle" type="checkbox">
+          Пиньинь
+        </label>
+        <label class="toggle-label" id="keepProductsControl">
+          <input id="keepProductsToggle" type="checkbox">
+          <span class="toggle-text">
+            <span class="toggle-title">Сохранить</span>
+            <span class="toggle-hint">продукты остаются в холодильнике</span>
+          </span>
+        </label>
+        <button class="btn primary" id="nextBtn" type="button">Следующее задание</button>
+        <button class="btn restart" id="restartBtn" type="button">Начать заново</button>
+        <button class="btn menu-btn" id="menuBtn" type="button">Меню</button>
+      </div>
+    </header>
+
+    <section class="game-grid">
+      <div class="fridge-panel">
+        <div class="task-card" aria-live="polite">
+          <div class="round-meta">
+            <span id="roundCounter">Раунд 1</span>
+            <span id="neededCounter">0 / 0</span>
+          </div>
+          <div class="task-words" id="taskWords"></div>
+          <button class="reveal-request-btn is-hidden" id="revealHungryPromptBtn" type="button">Показать фразу</button>
+        </div>
+
+        <div class="hungry-listen-controls">
+          <button class="listen-request-btn" id="listenHungryBtn" type="button">▶ Слушать</button>
+          <button class="hungry-next-btn" id="hungryNextBtn" type="button">Новая просьба</button>
+        </div>
+
+        <div class="fridge-wrap">
+          <div class="fridge" id="fridgeDropZone" aria-label="Холодильник: зона для перетаскивания">
+            <img class="fridge-image" src="./assets/image-0f4a199f5932.png" alt="Открытый холодильник" draggable="false">
+            <div class="fridge-items" id="fridgeItems"></div>
+            <div class="completion" id="completion">
+              <span class="completion-text">太棒了！<br>Отлично!</span>
+              <button class="completion-next" id="completionNextBtn" type="button">Следующий уровень</button>
+            </div>
+            <div class="shelf-note">Сюда складываем продукты</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="play-panel">
+        <div class="status" id="status">Выбери продукты, написанные в задании.</div>
+        <div class="trash-zone" id="trashZone" aria-label="Мусорное ведро">
+          <div class="trash-icon"><img id="trashImage" alt="Мусорное ведро" draggable="false"></div>
+          <div class="trash-caught" id="trashCaught" aria-hidden="true"></div>
+          <div class="trash-label">
+            <strong>Мусорное ведро</strong>
+            <span>Сюда кладём испорченные продукты</span>
+          </div>
+        </div>
+        <div class="expired-list" id="expiredList" aria-live="polite">
+          <div class="expired-list-title">Просроченные продукты</div>
+          <div class="expired-list-items" id="expiredListItems"></div>
+        </div>
+        <h2 class="stickers-title">Стикеры-продукты</h2>
+        <div class="stickers" id="stickers"></div>
+
+        <details class="dictionary">
+          <summary>Словарь для учителя и ученика</summary>
+          <div class="dictionary-list" id="dictionaryList"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const LOGO_IMAGE = "./assets/image-4fa2e2a91420.png";
+    /*
+      РЕДАКТИРУЕМЫЙ БЛОК ДЛЯ УЧИТЕЛЯ
+      1. В PRODUCTS можно добавлять новые слова.
+      2. WORDS_PER_ROUND управляет количеством слов в одном задании.
+      3. TOTAL_ROUNDS управляет количеством уровней в игре.
+      4. image можно оставить пустым, тогда карточка покажет emoji.
+    */
+    const PRODUCTS = [
+      { id: "milk", chinese: "牛奶", pinyin: "niú nǎi", russian: "молоко", image: "./assets/image-204e81a930f6.png", emoji: "🥛" },
+      { id: "eggs", chinese: "鸡蛋", pinyin: "jī dàn", russian: "яйца", image: "./assets/image-d9ce2fbf09fa.png", emoji: "🥚" },
+      { id: "cheese", chinese: "奶酪", pinyin: "nǎi lào", russian: "сыр", image: "./assets/image-668c357a0884.png", emoji: "🧀" },
+      { id: "apple", chinese: "苹果", pinyin: "píng guǒ", russian: "яблоко", image: "./assets/image-1e3442cc50c2.png", emoji: "🍎" },
+      { id: "banana", chinese: "香蕉", pinyin: "xiāng jiāo", russian: "банан", image: "./assets/image-f55ea346e8f8.png", emoji: "🍌" },
+      { id: "cucumber", chinese: "黄瓜", pinyin: "huáng guā", russian: "огурец", image: "./assets/image-dd1b98e3d71d.png", emoji: "🥒" },
+      { id: "tomato", chinese: "西红柿", pinyin: "xī hóng shì", russian: "помидор", image: "./assets/image-18948504fdca.png", emoji: "🍅" },
+      { id: "carrot", chinese: "胡萝卜", pinyin: "hú luó bo", russian: "морковь", image: "./assets/image-f6af6f6ad14a.png", emoji: "🥕" },
+      { id: "bread", chinese: "面包", pinyin: "miàn bāo", russian: "хлеб", image: "./assets/image-0b7144b36d6f.png", emoji: "🍞" },
+      { id: "meat", chinese: "肉", pinyin: "ròu", russian: "мясо", image: "./assets/image-ef44d8c40eab.png", emoji: "🥩" },
+      { id: "fish", chinese: "鱼", pinyin: "yú", russian: "рыба", image: "./assets/image-784e580fb62c.png", emoji: "🐟" },
+      { id: "juice", chinese: "果汁", pinyin: "guǒ zhī", russian: "сок", image: "./assets/image-8d0400a77cc3.png", emoji: "🧃" },
+      { id: "yogurt", chinese: "酸奶", pinyin: "suān nǎi", russian: "йогурт", image: "./assets/image-04ab7af09315.png", emoji: "🥣" },
+      { id: "water", chinese: "水", pinyin: "shuǐ", russian: "вода", image: "./assets/image-4a6ba2994a6f.png", emoji: "💧" },
+      { id: "butter", chinese: "黄油", pinyin: "huáng yóu", russian: "масло", image: "./assets/image-7ff92ae2962d.png", emoji: "🧈" },
+      { id: "kefir", chinese: "开菲尔", pinyin: "kāi fēi ěr", russian: "кефир", image: "./assets/image-61fae29d19c4.png", emoji: "🥛" },
+      { id: "sour_cream", chinese: "酸奶油", pinyin: "suān nǎi yóu", russian: "сметана", image: "./assets/image-d27d190d58ab.png", emoji: "🥣" },
+      { id: "cottage_cheese", chinese: "凝乳", pinyin: "níng rǔ", russian: "творог", image: "./assets/image-bca9118b0a2d.png", emoji: "🥣" },
+      { id: "jam", chinese: "果酱", pinyin: "guǒ jiàng", russian: "варенье", image: "./assets/image-acdfc5975625.png", emoji: "🍯" },
+      { id: "honey", chinese: "蜂蜜", pinyin: "fēng mì", russian: "мед", image: "./assets/image-a723fc184765.png", emoji: "🍯" },
+      { id: "ketchup", chinese: "番茄酱", pinyin: "fān qié jiàng", russian: "кетчуп", image: "./assets/image-358b62a01807.png", emoji: "🍅" },
+      { id: "mayonnaise", chinese: "蛋黄酱", pinyin: "dàn huáng jiàng", russian: "майонез", image: "./assets/image-063a39ac8a10.png", emoji: "🥚" },
+      { id: "mustard", chinese: "芥末", pinyin: "jiè mò", russian: "горчица", image: "./assets/image-9adb167662da.png", emoji: "🌭" },
+      { id: "soy_sauce", chinese: "酱油", pinyin: "jiàng yóu", russian: "соевый соус", image: "./assets/image-3798603eb900.png", emoji: "🧂" },
+      { id: "sausages", chinese: "小香肠", pinyin: "xiǎo xiāng cháng", russian: "сосиски", image: "./assets/image-97e083c11f3c.png", emoji: "🌭" },
+      { id: "sausage", chinese: "香肠", pinyin: "xiāng cháng", russian: "колбаса", image: "./assets/image-f6079a8e806c.png", emoji: "🌭" },
+      { id: "peppers", chinese: "甜椒", pinyin: "tián jiāo", russian: "перцы", image: "./assets/image-8691e975f445.png", emoji: "🫑" }
+    ];
+
+    const WORDS_PER_ROUND = 3;
+    const TOTAL_ROUNDS = 11;
+    const EXPIRY_ITEM_COUNT = 10;
+    const EXPIRY_EXPIRED_COUNT = 4;
+    const HUNGRY_FRIDGE_IMAGE = "./assets/image-b30afbf6d183.png";
+    const HUNGRY_REQUESTS = [
+      {
+            "id": "apple",
+            "hanzi": "我想吃苹果",
+            "pinyin": "wǒ xiǎng chī píng guǒ",
+            "targetIds": [
+                  "apple"
+            ],
+            "audio": "./assets/audio-abaa6ef214a3.mp3"
+      },
+      {
+            "id": "cucumber",
+            "hanzi": "我想吃黄瓜",
+            "pinyin": "wǒ xiǎng chī huáng guā",
+            "targetIds": [
+                  "cucumber"
+            ],
+            "audio": "./assets/audio-8442a6fe96c5.mp3"
+      },
+      {
+            "id": "cheese_tomato",
+            "hanzi": "我想吃奶酪和西红柿",
+            "pinyin": "wǒ xiǎng chī nǎi lào hé xī hóng shì",
+            "targetIds": [
+                  "cheese",
+                  "tomato"
+            ],
+            "audio": "./assets/audio-ff4a103e6e4e.mp3"
+      },
+      {
+            "id": "fish_not_meat",
+            "hanzi": "我想吃鱼，我不想吃肉",
+            "pinyin": "wǒ xiǎng chī yú, wǒ bù xiǎng chī ròu",
+            "targetIds": [
+                  "fish"
+            ],
+            "forbiddenIds": [
+                  "meat"
+            ],
+            "audio": "./assets/audio-37d0f631cae5.mp3"
+      },
+      {
+            "id": "kefir",
+            "hanzi": "我想喝开菲尔",
+            "pinyin": "wǒ xiǎng hē kāi fēi ěr",
+            "targetIds": [
+                  "kefir"
+            ],
+            "audio": "./assets/audio-fde10ffeefc6.mp3"
+      },
+      {
+            "id": "juice",
+            "hanzi": "我想喝果汁",
+            "pinyin": "wǒ xiǎng hē guǒ zhī",
+            "targetIds": [
+                  "juice"
+            ],
+            "audio": "./assets/audio-0b98ce792570.mp3"
+      },
+      {
+            "id": "bread_milk_today",
+            "hanzi": "今天我想吃面包，喝牛奶",
+            "pinyin": "jīn tiān wǒ xiǎng chī miàn bāo, hē niú nǎi",
+            "targetIds": [
+                  "bread",
+                  "milk"
+            ],
+            "audio": "./assets/audio-f0d4b7f03561.mp3"
+      },
+      {
+            "id": "water_not_milk",
+            "hanzi": "我不想喝牛奶，我想喝水",
+            "pinyin": "wǒ bù xiǎng hē niú nǎi, wǒ xiǎng hē shuǐ",
+            "targetIds": [
+                  "water"
+            ],
+            "forbiddenIds": [
+                  "milk"
+            ],
+            "audio": "./assets/audio-ac7129b96939.mp3"
+      }
+];
+    const TRASH_IMAGE = "./assets/image-343efd35f322.png";
+    const CATEGORY_ORDER = [
+      "Фрукты",
+      "Овощи",
+      "Молочные продукты",
+      "Напитки",
+      "Мясо и рыба",
+      "Соусы",
+      "Сладкое и добавки",
+      "Другое"
+    ];
+    const CATEGORY_LABELS = {
+      "Фрукты": { chinese: "水果", pinyin: "shuǐ guǒ" },
+      "Овощи": { chinese: "蔬菜", pinyin: "shū cài" },
+      "Молочные продукты": { chinese: "乳制品", pinyin: "rǔ zhì pǐn" },
+      "Напитки": { chinese: "饮料", pinyin: "yǐn liào" },
+      "Мясо и рыба": { chinese: "肉和鱼", pinyin: "ròu hé yú" },
+      "Соусы": { chinese: "酱料", pinyin: "jiàng liào" },
+      "Сладкое и добавки": { chinese: "甜食和配料", pinyin: "tián shí hé pèi liào" },
+      "Другое": { chinese: "其他", pinyin: "qí tā" }
+    };
+    const PRODUCT_CATEGORIES = {
+      apple: "Фрукты",
+      banana: "Фрукты",
+      cucumber: "Овощи",
+      tomato: "Овощи",
+      carrot: "Овощи",
+      peppers: "Овощи",
+      milk: "Молочные продукты",
+      eggs: "Молочные продукты",
+      cheese: "Молочные продукты",
+      yogurt: "Молочные продукты",
+      butter: "Молочные продукты",
+      kefir: "Молочные продукты",
+      sour_cream: "Молочные продукты",
+      cottage_cheese: "Молочные продукты",
+      juice: "Напитки",
+      water: "Напитки",
+      meat: "Мясо и рыба",
+      fish: "Мясо и рыба",
+      sausages: "Мясо и рыба",
+      sausage: "Мясо и рыба",
+      ketchup: "Соусы",
+      mayonnaise: "Соусы",
+      mustard: "Соусы",
+      soy_sauce: "Соусы",
+      jam: "Сладкое и добавки",
+      honey: "Сладкое и добавки",
+      bread: "Другое"
+    };
+    let ROUNDS = createRandomRounds();
+
+    const productById = new Map(PRODUCTS.map(product => [product.id, product]));
+    const menuScreen = document.getElementById("menuScreen");
+    const gameShell = document.getElementById("gameShell");
+    const startVocabGameBtn = document.getElementById("startVocabGame");
+    const startExpiryGameBtn = document.getElementById("startExpiryGame");
+    const startFreeGameBtn = document.getElementById("startFreeGame");
+    const startHungryGameBtn = document.getElementById("startHungryGame");
+    const appTitle = document.querySelector(".title-block h1");
+    const appSubtitle = document.querySelector(".title-block p");
+    const stickers = document.getElementById("stickers");
+    const fridge = document.getElementById("fridgeDropZone");
+    const fridgeImage = document.querySelector(".fridge-image");
+    const defaultFridgeImage = fridgeImage.src;
+    const fridgeItems = document.getElementById("fridgeItems");
+    const trashZone = document.getElementById("trashZone");
+    const trashCaught = document.getElementById("trashCaught");
+    const expiredList = document.getElementById("expiredList");
+    const expiredListItems = document.getElementById("expiredListItems");
+    const trashImage = document.getElementById("trashImage");
+    const taskCard = document.querySelector(".task-card");
+    const taskWords = document.getElementById("taskWords");
+    const revealHungryPromptBtn = document.getElementById("revealHungryPromptBtn");
+    const listenHungryBtn = document.getElementById("listenHungryBtn");
+    const hungryNextBtn = document.getElementById("hungryNextBtn");
+    const statusBox = document.getElementById("status");
+    const roundCounter = document.getElementById("roundCounter");
+    const neededCounter = document.getElementById("neededCounter");
+    const completion = document.getElementById("completion");
+    const completionNextBtn = document.getElementById("completionNextBtn");
+    const pinyinControl = document.getElementById("pinyinControl");
+    const pinyinToggle = document.getElementById("pinyinToggle");
+    const keepProductsControl = document.getElementById("keepProductsControl");
+    const keepProductsToggle = document.getElementById("keepProductsToggle");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const menuBtn = document.getElementById("menuBtn");
+    const dictionaryList = document.getElementById("dictionaryList");
+    trashImage.src = TRASH_IMAGE;
+    document.querySelectorAll(".brand-logo").forEach(logo => { logo.src = LOGO_IMAGE; });
+
+    let activeGame = "vocab";
+    let roundIndex = 0;
+    let placed = new Set();
+    let expiryItems = [];
+    let removedExpired = new Set();
+    let hungryTargetId = null;
+    let hungryRequest = null;
+    let hungryPromptVisible = false;
+    let activeDrag = null;
+
+    function showMenu() {
+      activeDrag = null;
+      menuScreen.classList.remove("is-hidden");
+      gameShell.classList.add("is-hidden");
+      document.body.classList.remove("game-mode-expiry", "game-mode-hungry", "show-pinyin");
+      fridgeImage.src = defaultFridgeImage;
+      pinyinToggle.checked = false;
+    }
+
+    function startVocabGame() {
+      activeGame = "vocab";
+      document.body.classList.remove("game-mode-expiry", "game-mode-hungry");
+      fridgeImage.src = defaultFridgeImage;
+      menuScreen.classList.add("is-hidden");
+      gameShell.classList.remove("is-hidden");
+      appTitle.textContent = "Продукты в холодильнике";
+      appSubtitle.textContent = "Прочитай китайские слова и положи нужные продукты на полки.";
+      statusBox.insertAdjacentElement("afterend", trashZone);
+      trashZone.insertAdjacentElement("afterend", expiredList);
+      pinyinControl.classList.remove("is-hidden");
+      keepProductsControl.classList.remove("is-hidden");
+      nextBtn.textContent = "Следующее задание";
+      completionNextBtn.textContent = "Следующий уровень";
+      restartGame();
+    }
+
+    function startExpiryGame() {
+      activeGame = "expiry";
+      document.body.classList.add("game-mode-expiry");
+      document.body.classList.remove("game-mode-hungry");
+      fridgeImage.src = defaultFridgeImage;
+      menuScreen.classList.add("is-hidden");
+      gameShell.classList.remove("is-hidden");
+      appTitle.textContent = "Срок годности";
+      appSubtitle.textContent = "Найди продукты с прошедшей датой и отправь их в мусорное ведро.";
+      statusBox.insertAdjacentElement("afterend", trashZone);
+      trashZone.insertAdjacentElement("afterend", expiredList);
+      pinyinControl.classList.remove("is-hidden");
+      keepProductsControl.classList.add("is-hidden");
+      nextBtn.textContent = "Новый набор";
+      completionNextBtn.textContent = "Следующий набор";
+      renderExpiryGame();
+    }
+
+    function startFreeGame() {
+      activeGame = "free";
+      document.body.classList.remove("game-mode-expiry", "game-mode-hungry");
+      fridgeImage.src = defaultFridgeImage;
+      menuScreen.classList.add("is-hidden");
+      gameShell.classList.remove("is-hidden");
+      appTitle.textContent = "Свободная расстановка";
+      appSubtitle.textContent = "Выбирай продукты и ставь их на любые полки холодильника.";
+      statusBox.insertAdjacentElement("afterend", trashZone);
+      trashZone.insertAdjacentElement("afterend", expiredList);
+      pinyinControl.classList.remove("is-hidden");
+      keepProductsControl.classList.add("is-hidden");
+      nextBtn.textContent = "Новый набор";
+      completionNextBtn.textContent = "Начать заново";
+      renderFreeGame();
+    }
+
+    function startHungryGame() {
+      activeGame = "hungry";
+      document.body.classList.remove("game-mode-expiry");
+      document.body.classList.add("game-mode-hungry");
+      fridgeImage.src = HUNGRY_FRIDGE_IMAGE;
+      menuScreen.classList.add("is-hidden");
+      gameShell.classList.remove("is-hidden");
+      appTitle.textContent = "Голодный холодильник";
+      appSubtitle.textContent = "Нажми кнопку «Слушать», послушай фразу и выбери продукт.";
+      statusBox.insertAdjacentElement("afterend", trashZone);
+      trashZone.insertAdjacentElement("afterend", expiredList);
+      pinyinControl.classList.remove("is-hidden");
+      keepProductsControl.classList.add("is-hidden");
+      nextBtn.textContent = "Новая просьба";
+      completionNextBtn.textContent = "Новая просьба";
+      renderHungryGame();
+    }
+
+    function renderGame(options = {}) {
+      const preserveFridge = Boolean(options.preserveFridge);
+      if (!preserveFridge) {
+        placed = new Set();
+        fridgeItems.innerHTML = "";
+      }
+      completion.classList.remove("show");
+      stickers.innerHTML = "";
+
+      const currentIds = ROUNDS[roundIndex];
+      renderTaskWords(currentIds);
+      roundCounter.textContent = `Раунд ${roundIndex + 1} из ${ROUNDS.length}`;
+      updateNeededCounter();
+      setStatus("Выбери продукты, написанные в задании.", "");
+
+      shuffle(PRODUCTS).forEach(product => {
+        const card = createCard(product, false);
+        if (placed.has(product.id)) {
+          card.classList.add("used");
+        }
+        stickers.appendChild(card);
+      });
+
+      if (preserveFridge && getCurrentPlacedCount() > 0) {
+        setStatus("Продолжаем: выбранные продукты остались в холодильнике.", "good");
+      }
+      if (getCurrentPlacedCount() === ROUNDS[roundIndex].length) {
+        showCompletion(false);
+      }
+    }
+
+
+    function createCard(product, isPlaced, position = null, meta = null) {
+      const card = document.createElement("article");
+      card.className = `product-card${isPlaced ? " placed" : ""}`;
+      card.dataset.id = product.id;
+      card.dataset.mode = isPlaced ? "placed" : "source";
+      if (meta?.expiryId) {
+        card.dataset.expiryId = meta.expiryId;
+      }
+      if (product.id === "carrot") {
+        card.style.setProperty("--image-max", "100%");
+        card.style.setProperty("--image-scale", "1.38");
+      }
+      card.setAttribute("aria-label", `${product.chinese} - ${product.russian}`);
+      if (position) {
+        card.style.left = `${position.x}%`;
+        card.style.top = `${position.y}%`;
+      }
+
+      const pic = document.createElement("div");
+      pic.className = "pic";
+      if (product.image) {
+        const img = document.createElement("img");
+        img.src = product.image;
+        img.alt = product.russian;
+        img.draggable = false;
+        img.onerror = () => {
+          pic.textContent = product.emoji;
+          img.remove();
+        };
+        pic.appendChild(img);
+      } else {
+        pic.textContent = product.emoji;
+      }
+
+      const pinyin = document.createElement("div");
+      pinyin.className = "pinyin-badge";
+      pinyin.textContent = product.pinyin;
+
+      card.append(pic, pinyin);
+
+      if (meta?.expiryDate) {
+        const dateBadge = document.createElement("div");
+        dateBadge.className = `date-badge${meta.expired ? " expired" : ""}`;
+        dateBadge.textContent = formatDate(meta.expiryDate);
+        card.appendChild(dateBadge);
+        if (meta.expired) {
+          card.classList.add("expired-target");
+        }
+      }
+
+      card.addEventListener("pointerdown", startDrag);
+      card.addEventListener("click", handleCardClick);
+
+      return card;
+    }
+
+    function handleCardClick(event) {
+      const card = event.currentTarget;
+      if (activeGame !== "hungry" || card.dataset.mode !== "source" || card.classList.contains("used")) return;
+      setStatus("Перетащи нужный стикер в холодильник.", "tip");
+    }
+
+    function startDrag(event) {
+      const card = event.currentTarget;
+      if (card.classList.contains("used")) return;
+
+      const rect = card.getBoundingClientRect();
+      activeDrag = {
+        card,
+        id: card.dataset.id,
+        originParent: card.parentNode,
+        originNext: card.nextSibling,
+        originLeft: card.style.left,
+        originTop: card.style.top,
+        mode: card.dataset.mode,
+        expiryId: card.dataset.expiryId || null,
+        placeholder: null,
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top,
+        startRect: rect
+      };
+
+      if (activeDrag.mode === "source") {
+        activeDrag.placeholder = document.createElement("div");
+        activeDrag.placeholder.className = "product-placeholder";
+        activeDrag.originParent.insertBefore(activeDrag.placeholder, card);
+      }
+
+      card.style.left = `${rect.left}px`;
+      card.style.top = `${rect.top}px`;
+      card.classList.add("dragging");
+      document.body.appendChild(card);
+      card.setPointerCapture(event.pointerId);
+      card.addEventListener("pointermove", moveDrag);
+      card.addEventListener("pointerup", endDrag);
+      card.addEventListener("pointercancel", cancelDrag);
+      window.addEventListener("pointermove", moveDrag);
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", cancelDrag);
+      moveDrag(event);
+    }
+
+    function moveDrag(event) {
+      if (!activeDrag) return;
+      const { card, offsetX, offsetY } = activeDrag;
+      card.style.left = `${event.clientX - offsetX}px`;
+      card.style.top = `${event.clientY - offsetY}px`;
+      fridge.classList.toggle("active-drop", isPointInside(fridge, event.clientX, event.clientY));
+      if (activeGame === "expiry") {
+        trashZone.classList.toggle("active-drop", isPointInside(trashZone, event.clientX, event.clientY));
+      }
+    }
+
+    function endDrag(event) {
+      if (!activeDrag) return;
+      const id = activeDrag.id;
+      const droppedInFridge = isPointInside(fridge, event.clientX, event.clientY);
+      const droppedInTrash = activeGame === "expiry" && isPointInside(trashZone, event.clientX, event.clientY);
+      const finalCenter = getDraggedCenter();
+      cleanupPointer(event.pointerId);
+      fridge.classList.remove("active-drop");
+      trashZone.classList.remove("active-drop");
+
+      if (activeGame === "expiry" && activeDrag.mode === "placed" && droppedInTrash) {
+        handleTrashDrop();
+      } else if (activeDrag.mode === "placed") {
+        if (droppedInFridge) {
+          movePlacedProduct(finalCenter.x, finalCenter.y);
+        } else {
+          returnPlacedProduct();
+        }
+      } else if (droppedInFridge && activeGame === "free") {
+        handleFreeDrop(id, finalCenter.x, finalCenter.y);
+      } else if (droppedInFridge && activeGame === "hungry") {
+        handleHungryDrop(id, finalCenter.x, finalCenter.y);
+      } else if (droppedInFridge) {
+        handleDrop(id, finalCenter.x, finalCenter.y);
+      } else {
+        returnCard();
+      }
+    }
+
+    function cancelDrag(event) {
+      cleanupPointer(event.pointerId);
+      fridge.classList.remove("active-drop");
+      trashZone.classList.remove("active-drop");
+      if (activeDrag?.mode === "placed") {
+        returnPlacedProduct();
+      } else {
+        returnCard();
+      }
+    }
+
+    function cleanupPointer(pointerId) {
+      const card = activeDrag?.card;
+      if (!card) return;
+      try {
+        card.releasePointerCapture(pointerId);
+      } catch (error) {
+        // Some browsers release capture automatically.
+      }
+      card.removeEventListener("pointermove", moveDrag);
+      card.removeEventListener("pointerup", endDrag);
+      card.removeEventListener("pointercancel", cancelDrag);
+      window.removeEventListener("pointermove", moveDrag);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", cancelDrag);
+      card.classList.remove("dragging");
+      card.style.left = "";
+      card.style.top = "";
+    }
+
+    function handleDrop(id, dropX, dropY) {
+      const product = productById.get(id);
+      const requiredIds = ROUNDS[roundIndex];
+
+      if (requiredIds.includes(id) && !placed.has(id)) {
+        const position = getDropPosition(dropX, dropY);
+        placed.add(id);
+        activeDrag.card.classList.add("used", "correct-flash");
+        restoreSourceCardPosition();
+        fridgeItems.appendChild(createCard(product, true, position));
+        markTaskWordDone(id);
+        playPencilSound();
+        playSuccessSound();
+        setStatus(`Верно: ${product.chinese} — ${product.russian}.`, "good");
+        updateNeededCounter();
+        activeDrag = null;
+        checkCompletion();
+        return;
+      }
+
+      const hint = requiredIds
+        .filter(requiredId => !placed.has(requiredId))
+        .map(requiredId => productById.get(requiredId).chinese)
+        .join(", ");
+      setStatus(`Пока не этот продукт. Ищем: ${hint}.`, "tip");
+      const wrongCard = activeDrag.card;
+      wrongCard.classList.add("wrong");
+      wrongCard.addEventListener("animationend", () => wrongCard.classList.remove("wrong"), { once: true });
+      returnCard();
+    }
+
+    function handleFreeDrop(id, dropX, dropY) {
+      const product = productById.get(id);
+      if (!product || placed.has(id)) {
+        returnCard();
+        return;
+      }
+
+      const position = getDropPosition(dropX, dropY);
+      placed.add(id);
+      activeDrag.card.classList.add("used", "correct-flash");
+      restoreSourceCardPosition();
+      fridgeItems.appendChild(createCard(product, true, position));
+      playSuccessSound();
+      setStatus(`Добавили в холодильник: ${product.chinese}.`, "good");
+      updateFreeCounter();
+      activeDrag = null;
+
+      if (placed.size === PRODUCTS.length) {
+        showCompletion(true);
+      }
+    }
+
+    function handleHungryChoice(id, card) {
+      if (!hungryRequest) { setStatus("Сначала нажми на холодильник.", "tip"); return; }
+      if (getHungryRemainingTargets().includes(id)) {
+        const product = productById.get(id), position = getRandomFridgePosition();
+        placed.add(id); card.classList.add("used", "correct-flash"); fridgeItems.appendChild(addHungryCheck(createCard(product, true, position)));
+        playSuccessSound(); finishHungryItem(product); return;
+      }
+      card.classList.add("wrong"); card.addEventListener("animationend", () => card.classList.remove("wrong"), { once: true });
+      setStatus(getHungryWrongText(id), "tip");
+    }
+
+    function handleHungryDrop(id, dropX, dropY) {
+      if (!hungryRequest) { setStatus("Сначала нажми на холодильник.", "tip"); returnCard(); return; }
+      if (getHungryRemainingTargets().includes(id)) {
+        const product = productById.get(id), position = getDropPosition(dropX, dropY);
+        placed.add(id); activeDrag.card.classList.add("used", "correct-flash"); restoreSourceCardPosition();
+        fridgeItems.appendChild(addHungryCheck(createCard(product, true, position))); playSuccessSound(); finishHungryItem(product); activeDrag = null; return;
+      }
+      setStatus(getHungryWrongText(id), "tip");
+      const wrongCard = activeDrag.card; wrongCard.classList.add("wrong");
+      wrongCard.addEventListener("animationend", () => wrongCard.classList.remove("wrong"), { once: true }); returnCard();
+    }
+    function finishHungryItem(product) { const left = getHungryRemainingTargets(); hungryPromptVisible = false; updateHungryCounter(); if (left.length === 0) { setStatus(`Верно! ${product.chinese}.`, "good"); hungryRequest = null; hungryTargetId = null; } else { hungryTargetId = left[0]; setStatus(`Верно! Ещё: ${left.map(id => productById.get(id)?.chinese).filter(Boolean).join("、")}.`, "good"); } renderHungryPrompt(); }
+    function addHungryCheck(card) { const check = document.createElement("span"); check.className = "hungry-check"; check.textContent = "✓"; card.appendChild(check); return card; }
+    function getHungryWrongText(id) { const product = productById.get(id); const wanted = getHungryRemainingTargets().map(targetId => productById.get(targetId)?.chinese).filter(Boolean).join("、"); return hungryRequest?.forbiddenIds?.includes(id) ? `Не ${product?.chinese}. Нужно: ${wanted}.` : `Холодильник просил: ${wanted}.`; }
+
+                               function handleTrashDrop() {
+      if (!activeDrag) return;
+      const item = expiryItems.find(expiryItem => expiryItem.expiryId === activeDrag.expiryId);
+      if (!item) {
+        returnPlacedProduct();
+        return;
+      }
+
+      if (item.expired) {
+        removedExpired.add(item.expiryId);
+        activeDrag.card.remove();
+        addTrashCaughtItem(item);
+        playSuccessSound();
+        setStatus(`Верно: ${item.product.chinese} уже просрочен. Убрали из холодильника.`, "good");
+        activeDrag = null;
+        updateExpiryCounter();
+        renderExpiredList();
+        checkExpiryCompletion();
+        return;
+      }
+
+      setStatus(`${item.product.chinese} ещё свежий: срок до ${formatDate(item.expiryDate)}. Оставляем в холодильнике.`, "tip");
+      const freshCard = activeDrag.card;
+      freshCard.classList.add("wrong");
+      freshCard.addEventListener("animationend", () => freshCard.classList.remove("wrong"), { once: true });
+      returnPlacedProduct();
+    }
+
+    function returnCard() {
+      if (!activeDrag) return;
+      restoreSourceCardPosition();
+      activeDrag = null;
+    }
+
+    function restoreSourceCardPosition() {
+      if (!activeDrag) return;
+      const anchor = activeDrag.placeholder || activeDrag.originNext;
+      activeDrag.originParent.insertBefore(activeDrag.card, anchor);
+      activeDrag.placeholder?.remove();
+    }
+
+    function movePlacedProduct(dropX, dropY) {
+      if (!activeDrag) return;
+      const position = getDropPosition(dropX, dropY);
+      activeDrag.card.style.left = `${position.x}%`;
+      activeDrag.card.style.top = `${position.y}%`;
+      activeDrag.originParent.appendChild(activeDrag.card);
+      if (activeGame === "expiry") {
+        setStatus("Можно переставлять продукты, но испорченные нужно отправить в ведро.", "tip");
+      } else {
+        setStatus("Можно расставлять продукты на любых полках холодильника.", "good");
+      }
+      activeDrag = null;
+    }
+
+    function returnPlacedProduct() {
+      if (!activeDrag) return;
+      activeDrag.card.style.left = activeDrag.originLeft;
+      activeDrag.card.style.top = activeDrag.originTop;
+      activeDrag.originParent.appendChild(activeDrag.card);
+      activeDrag = null;
+    }
+
+    function checkCompletion() {
+      if (getCurrentPlacedCount() !== ROUNDS[roundIndex].length) return;
+      showCompletion(true);
+    }
+
+    function checkExpiryCompletion() {
+      const expiredTotal = expiryItems.filter(item => item.expired).length;
+      if (removedExpired.size !== expiredTotal) return;
+      showCompletion(true);
+    }
+
+    function showCompletion(withSound) {
+      completion.classList.add("show");
+      if (activeGame === "expiry") {
+        setStatus("太棒了！Отлично! Все испорченные продукты убраны.", "good");
+      } else {
+        setStatus("太棒了！Отлично! Можно открыть следующее задание.", "good");
+      }
+      if (withSound) {
+        playFinishSound();
+      }
+    }
+
+    function updateNeededCounter() {
+      neededCounter.textContent = `${getCurrentPlacedCount()} / ${ROUNDS[roundIndex].length}`;
+    }
+
+    function updateExpiryCounter() {
+      const expiredTotal = expiryItems.filter(item => item.expired).length;
+      neededCounter.textContent = `${removedExpired.size} / ${expiredTotal}`;
+    }
+
+    function getCurrentPlacedCount() {
+      return ROUNDS[roundIndex].filter(id => placed.has(id)).length;
+    }
+
+    function renderTaskWords(ids) {
+      taskWords.innerHTML = "";
+      ids.forEach((id, index) => {
+        const product = productById.get(id);
+        const word = document.createElement("span");
+        word.className = `task-word${placed.has(id) ? " done" : ""}`;
+        word.dataset.id = id;
+        const hanzi = document.createElement("span");
+        hanzi.className = "task-hanzi";
+        hanzi.textContent = product.chinese;
+        const pinyin = document.createElement("span");
+        pinyin.className = "task-pinyin";
+        pinyin.textContent = product.pinyin;
+        word.append(hanzi, pinyin);
+        taskWords.appendChild(word);
+
+        if (index < ids.length - 1) {
+          const separator = document.createElement("span");
+          separator.className = "task-separator";
+          separator.textContent = "、";
+          taskWords.appendChild(separator);
+        }
+      });
+    }
+
+    function markTaskWordDone(id) {
+      const word = taskWords.querySelector(`.task-word[data-id="${id}"]`);
+      if (word) {
+        word.classList.remove("done");
+        void word.offsetWidth;
+        word.classList.add("done");
+      }
+    }
+
+    function setStatus(text, mode) {
+      statusBox.textContent = text;
+      statusBox.className = `status ${mode}`;
+    }
+
+    function nextRound() {
+      if (activeGame === "expiry") {
+        renderExpiryGame();
+        return;
+      }
+      if (activeGame === "free") {
+        renderFreeGame();
+        return;
+      }
+      if (activeGame === "hungry") {
+        askHungryFridge();
+        return;
+      }
+      roundIndex = (roundIndex + 1) % ROUNDS.length;
+      renderGame({ preserveFridge: keepProductsToggle.checked });
+    }
+
+    function restartGame() {
+      if (activeGame === "expiry") {
+        renderExpiryGame();
+        return;
+      }
+      if (activeGame === "free") {
+        renderFreeGame();
+        return;
+      }
+      if (activeGame === "hungry") {
+        renderHungryGame();
+        return;
+      }
+      ROUNDS = createRandomRounds();
+      roundIndex = 0;
+      placed = new Set();
+      fridgeItems.innerHTML = "";
+      renderGame();
+    }
+
+    function createRandomRounds() {
+      const productIds = PRODUCTS.map(product => product.id);
+      const rounds = [];
+      let pool = [];
+
+      while (rounds.length < TOTAL_ROUNDS) {
+        if (pool.length < WORDS_PER_ROUND) {
+          pool = pool.concat(shuffle(productIds));
+        }
+        rounds.push(pool.splice(0, WORDS_PER_ROUND));
+      }
+
+      return rounds;
+    }
+
+    function renderFreeGame() {
+      placed = new Set();
+      fridgeItems.innerHTML = "";
+      stickers.innerHTML = "";
+      completion.classList.remove("show");
+      taskWords.innerHTML = "";
+      roundCounter.textContent = "Свободная игра";
+      updateFreeCounter();
+      setStatus("Выбирай любые продукты и расставляй их в холодильнике.", "tip");
+
+      const taskText = document.createElement("span");
+      taskText.className = "task-word";
+      taskText.textContent = "自由摆放";
+      taskWords.appendChild(taskText);
+
+      shuffle(PRODUCTS).forEach(product => {
+        stickers.appendChild(createCard(product, false));
+      });
+    }
+
+    function updateFreeCounter() {
+      neededCounter.textContent = `${placed.size} / ${PRODUCTS.length}`;
+    }
+
+    function renderHungryGame() {
+      placed = new Set(); hungryTargetId = null; hungryRequest = null; hungryPromptVisible = false; fridgeItems.innerHTML = ""; stickers.innerHTML = "";
+      completion.classList.remove("show"); roundCounter.textContent = "Игра 4"; updateHungryCounter(); renderHungryPrompt();
+      setStatus("Нажми кнопку «Слушать» над холодильником, чтобы услышать просьбу.", "tip"); shuffle(PRODUCTS).forEach(product => stickers.appendChild(createCard(product, false)));
+    }
+
+    function askHungryFridge() {
+      const a = getAvailableHungryRequests(); if (a.length === 0) { showCompletion(true); return; }
+      hungryRequest = shuffle(a)[0]; hungryTargetId = getHungryRemainingTargets()[0] || hungryRequest.targetIds[0];
+      hungryPromptVisible = false; renderHungryPrompt(); animateHungryFridge(); playHungryAudio(hungryRequest); setStatus("Холодильник сказал просьбу. Выбери продукт на слух.", "tip");
+    }
+
+    function renderHungryPrompt() {
+      taskWords.innerHTML = ""; const word = document.createElement("span"), hanzi = document.createElement("span"), pinyin = document.createElement("span");
+      word.className = "task-word"; hanzi.className = "task-hanzi"; pinyin.className = "task-pinyin";
+      hanzi.textContent = hungryRequest && hungryPromptVisible ? hungryRequest.hanzi : "听一听"; pinyin.textContent = hungryRequest && hungryPromptVisible ? hungryRequest.pinyin : "tīng yi tīng";
+      revealHungryPromptBtn.classList.toggle("is-hidden", !hungryRequest);
+      revealHungryPromptBtn.textContent = hungryPromptVisible ? "Скрыть фразу" : "Показать фразу";
+      word.append(hanzi, pinyin); taskWords.appendChild(word);
+    }
+
+    function playHungryAudio(request) { if (request?.audio) { new Audio(request.audio).play().catch(() => {}); return; } playTone([392, 523.25], .11, .035); }
+
+    function animateHungryFridge() {
+      fridge.classList.remove("hungry-speaking"); void fridge.offsetWidth; fridge.classList.add("hungry-speaking");
+      fridge.addEventListener("animationend", () => fridge.classList.remove("hungry-speaking"), { once: true });
+    }
+
+    function updateHungryCounter() { neededCounter.textContent = `${placed.size} / ${getHungryTargetIds().length}`; }
+    function getHungryRequests() { return HUNGRY_REQUESTS.length ? HUNGRY_REQUESTS : PRODUCTS.map(product => ({ id: product.id, hanzi: `我想吃${product.chinese}`, pinyin: `wǒ xiǎng chī ${product.pinyin}`, targetIds: [product.id], audio: "" })); }
+    function getHungryTargetIds() { return [...new Set(getHungryRequests().flatMap(request => request.targetIds))]; }
+    function getAvailableHungryRequests() { return getHungryRequests().filter(request => request.targetIds.some(targetId => !placed.has(targetId))); }
+    function getHungryRemainingTargets() { return hungryRequest ? hungryRequest.targetIds.filter(targetId => !placed.has(targetId)) : []; }
+
+                                                        function getRandomFridgePosition() {
+      return {
+        x: 22 + Math.random() * 56,
+        y: 22 + Math.random() * 56
+      };
+    }
+
+    function renderExpiryGame() {
+      placed = new Set();
+      removedExpired = new Set();
+      expiryItems = createExpiryItems();
+      fridgeItems.innerHTML = "";
+      stickers.innerHTML = "";
+      trashCaught.innerHTML = "";
+      completion.classList.remove("show");
+      taskWords.innerHTML = "";
+      roundCounter.textContent = "Игра 2";
+      updateExpiryCounter();
+      setStatus("Убери продукты, у которых срок годности уже прошёл.", "tip");
+
+      const taskText = document.createElement("span");
+      taskText.className = "task-word";
+      taskText.textContent = "找出过期的食物";
+      taskWords.appendChild(taskText);
+
+      expiryItems.forEach(item => {
+        fridgeItems.appendChild(createCard(item.product, true, item.position, item));
+      });
+      renderExpiredList();
+    }
+
+    function addTrashCaughtItem(item) {
+      const product = item.product;
+      let mini;
+      if (product.image) {
+        mini = document.createElement("img");
+        mini.src = product.image;
+        mini.alt = product.russian;
+        mini.draggable = false;
+      } else {
+        mini = document.createElement("span");
+        mini.textContent = product.emoji;
+      }
+      const index = trashCaught.children.length;
+      mini.style.left = `${8 + (index % 3) * 28}%`;
+      mini.style.bottom = `${4 + Math.floor(index / 3) * 22}%`;
+      mini.style.transform = `rotate(${index % 2 === 0 ? -8 : 7}deg)`;
+      trashCaught.appendChild(mini);
+    }
+
+    function renderExpiredList() {
+      expiredListItems.innerHTML = "";
+      const removedItems = expiryItems.filter(item => removedExpired.has(item.expiryId));
+
+      if (removedItems.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "expired-list-empty";
+        empty.textContent = "Пока список пуст.";
+        expiredListItems.appendChild(empty);
+        return;
+      }
+
+      removedItems.forEach(item => {
+        const entry = document.createElement("span");
+        entry.className = "expired-list-entry";
+
+        const hanzi = document.createElement("span");
+        hanzi.textContent = item.product.chinese;
+
+        const pinyin = document.createElement("span");
+        pinyin.className = "expired-list-pinyin";
+        pinyin.textContent = item.product.pinyin;
+
+        entry.append(hanzi, pinyin);
+        expiredListItems.appendChild(entry);
+      });
+    }
+
+    function createExpiryItems() {
+      const selectedProducts = shuffle(PRODUCTS).slice(0, EXPIRY_ITEM_COUNT);
+      const today = getToday();
+      const expiredOffsets = shuffle([-9, -7, -5, -3, -2, -1]).slice(0, EXPIRY_EXPIRED_COUNT);
+      const freshOffsets = shuffle([1, 2, 3, 5, 7, 10, 14, 21]).slice(0, EXPIRY_ITEM_COUNT - EXPIRY_EXPIRED_COUNT);
+      const offsets = shuffle(expiredOffsets.concat(freshOffsets));
+
+      return selectedProducts.map((product, index) => {
+        const expiryDate = addDays(today, offsets[index]);
+        return {
+          expiryId: `${product.id}-${index}`,
+          product,
+          expiryDate,
+          expired: expiryDate < today,
+          position: {
+            x: 20 + (index % 4) * 19,
+            y: 24 + Math.floor(index / 4) * 21
+          }
+        };
+      });
+    }
+
+    function getToday() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function addDays(date, days) {
+      const result = new Date(date);
+      result.setDate(result.getDate() + days);
+      return result;
+    }
+
+    function formatDate(date) {
+      return `${date.getMonth() + 1}月${date.getDate()}日`;
+    }
+
+    function isPointInside(element, x, y) {
+      const rect = element.getBoundingClientRect();
+      return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    }
+
+    function getDropPosition(x, y) {
+      const rect = fridgeItems.getBoundingClientRect();
+      const cardSize = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fridge-product-size")) || 72;
+      const cardWidth = cardSize;
+      const cardHeight = cardSize;
+      const halfWidthPercent = (cardWidth / rect.width) * 50;
+      const halfHeightPercent = (cardHeight / rect.height) * 50;
+      const rawX = ((x - rect.left) / rect.width) * 100;
+      const rawY = ((y - rect.top) / rect.height) * 100;
+
+      return {
+        x: clamp(rawX, halfWidthPercent, 100 - halfWidthPercent),
+        y: clamp(rawY, halfHeightPercent, 100 - halfHeightPercent)
+      };
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function getDraggedCenter() {
+      const rect = activeDrag.card.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2
+      };
+    }
+
+    function shuffle(items) {
+      const result = [...items];
+      for (let index = result.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
+      }
+      return result;
+    }
+
+    function playSuccessSound() {
+      playTone([523.25, 659.25], .12, .045);
+    }
+
+    function playFinishSound() {
+      playTone([523.25, 659.25, 783.99], .16, .06);
+    }
+
+    function playPencilSound() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const context = new AudioContext();
+      const duration = .22;
+      const sampleRate = context.sampleRate;
+      const buffer = context.createBuffer(1, sampleRate * duration, sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let index = 0; index < data.length; index++) {
+        const fade = 1 - index / data.length;
+        data[index] = (Math.random() * 2 - 1) * .09 * fade;
+      }
+
+      const noise = context.createBufferSource();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      noise.buffer = buffer;
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1800, context.currentTime);
+      filter.Q.value = 2.6;
+      gain.gain.setValueAtTime(.001, context.currentTime);
+      gain.gain.linearRampToValueAtTime(.045, context.currentTime + .03);
+      gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + duration);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(context.destination);
+      noise.start();
+      noise.stop(context.currentTime + duration);
+    }
+
+    function playTone(notes, duration, volume) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const context = new AudioContext();
+      const start = context.currentTime;
+
+      notes.forEach((frequency, index) => {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0, start + index * duration);
+        gain.gain.linearRampToValueAtTime(volume, start + index * duration + .025);
+        gain.gain.exponentialRampToValueAtTime(.001, start + (index + 1) * duration);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start + index * duration);
+        oscillator.stop(start + (index + 1) * duration + .03);
+      });
+    }
+
+    function renderDictionary() {
+      dictionaryList.innerHTML = "";
+      const groups = new Map(CATEGORY_ORDER.map(category => [category, []]));
+
+      PRODUCTS.forEach(product => {
+        const category = PRODUCT_CATEGORIES[product.id] || "Другое";
+        if (!groups.has(category)) {
+          groups.set(category, []);
+        }
+        groups.get(category).push(product);
+      });
+
+      groups.forEach((products, category) => {
+        if (products.length === 0) return;
+
+        const group = document.createElement("section");
+        group.className = "dictionary-group";
+
+        const title = document.createElement("div");
+        title.className = "dictionary-title";
+        const categoryLabel = CATEGORY_LABELS[category];
+        if (categoryLabel) {
+          const titleRu = document.createElement("span");
+          titleRu.textContent = category;
+
+          const titleZh = document.createElement("span");
+          titleZh.className = "dictionary-title-zh";
+          titleZh.textContent = ` / ${categoryLabel.chinese} `;
+
+          const titlePinyin = document.createElement("span");
+          titlePinyin.className = "dictionary-pinyin";
+          titlePinyin.textContent = `(${categoryLabel.pinyin})`;
+
+          title.append(titleRu, titleZh, titlePinyin);
+        } else {
+          title.textContent = category;
+        }
+        group.appendChild(title);
+
+        products.forEach(product => {
+          const item = document.createElement("div");
+          item.className = "dictionary-item";
+          const hanzi = document.createElement("span");
+          hanzi.textContent = product.chinese;
+
+          const pinyin = document.createElement("span");
+          pinyin.className = "dictionary-pinyin";
+          pinyin.textContent = ` (${product.pinyin})`;
+
+          const translation = document.createElement("span");
+          translation.textContent = ` - ${product.russian}`;
+
+          item.append(hanzi, pinyin, translation);
+          group.appendChild(item);
+        });
+
+        dictionaryList.appendChild(group);
+      });
+    }
+
+    pinyinToggle.addEventListener("change", () => {
+      document.body.classList.toggle("show-pinyin", pinyinToggle.checked);
+    });
+    fridge.addEventListener("click", () => {
+      if (activeGame === "hungry") {
+        askHungryFridge();
+      }
+    });
+    listenHungryBtn.addEventListener("click", () => {
+      if (activeGame === "hungry") {
+        askHungryFridge();
+      }
+    });
+    hungryNextBtn.addEventListener("click", () => {
+      if (activeGame === "hungry") {
+        askHungryFridge();
+      }
+    });
+    revealHungryPromptBtn.addEventListener("click", () => {
+      hungryPromptVisible = !hungryPromptVisible;
+      renderHungryPrompt();
+    });
+    startVocabGameBtn.addEventListener("click", startVocabGame);
+    startExpiryGameBtn.addEventListener("click", startExpiryGame);
+    startFreeGameBtn.addEventListener("click", startFreeGame);
+    startHungryGameBtn.addEventListener("click", startHungryGame);
+    menuBtn.addEventListener("click", showMenu);
+    nextBtn.addEventListener("click", nextRound);
+    completionNextBtn.addEventListener("click", nextRound);
+    restartBtn.addEventListener("click", restartGame);
+
+    renderDictionary();
+    showMenu();
+  </script>
+</body>
+</html>
