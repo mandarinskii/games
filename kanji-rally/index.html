@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081c2f">
+  <meta name="description" content="Учебная игра на скорость чтения иероглифов для двух учеников.">
+  <title>Иероглиф-ралли</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23081c2f'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23f6ff4a'/%3E%3Cpath d='M23 32h18M32 23v18' stroke='%23081c2f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root{
+      color-scheme:dark;
+      --ink:#f7fbff;--muted:#8ca5b9;--line:rgba(177,224,255,.16);--panel:rgba(9,30,49,.82);
+      --green:#b9f331;--green-deep:#76bd1f;--cyan:#2ce0ff;--orange:#ff7d45;--red:#ff5569;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#061522;color:var(--ink);overflow-x:hidden}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .shell{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 340px;position:relative;transition:grid-template-columns .3s ease}
+    .shell.settings-collapsed{grid-template-columns:minmax(0,1fr) 0}
+    .shell::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 24% 22%,rgba(44,224,255,.10),transparent 28%),radial-gradient(circle at 70% 85%,rgba(185,243,49,.08),transparent 30%)}
+    .game{padding:24px 28px 28px;display:flex;flex-direction:column;gap:20px;min-width:0;position:relative;z-index:1}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:-.03em;font-size:1.2rem}
+    .brand-mark{width:38px;height:38px;border-radius:12px;background:var(--green);display:grid;place-items:center;color:#061522;box-shadow:0 0 30px rgba(185,243,49,.2)}
+    .brand-mark span{font-weight:950;font-size:1.25rem}
+    .round-pill{padding:9px 14px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.88rem;background:rgba(7,22,35,.7)}
+    .arena-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:540px}
+    .players{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:16px}
+    .player{display:flex;align-items:center;gap:12px}
+    .player.right{justify-content:flex-end;text-align:right}
+    .avatar{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:1.15rem;color:#061522;background:var(--cyan)}
+    .right .avatar{background:var(--orange)}
+    .player-name{font-weight:800;font-size:1.05rem}
+    .player-status{font-size:.82rem;color:var(--muted);margin-top:2px}
+    .score{font-weight:900;font-size:2rem;line-height:1}
+    .scoreboard{display:flex;align-items:center;gap:12px;color:var(--muted)}
+    .scoreboard strong{color:var(--ink);font-size:1.5rem}
+    .arena{position:relative;height:clamp(320px,48vh,500px);border:1px solid rgba(150,225,255,.22);border-radius:36px;overflow:hidden;background:linear-gradient(90deg,rgba(44,224,255,.11),transparent 20%,transparent 80%,rgba(255,125,69,.10)),repeating-linear-gradient(0deg,transparent 0 46px,rgba(154,221,255,.055) 47px 48px),linear-gradient(180deg,#0d2c47,#071b2d);box-shadow:0 28px 80px rgba(0,0,0,.35),inset 0 0 60px rgba(26,125,184,.10)}
+    .arena::before{content:"";position:absolute;inset:0 50%;width:1px;background:rgba(255,255,255,.16)}
+    .arena::after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.13);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+    .goal{position:absolute;top:20%;bottom:20%;width:14px;border:2px solid;z-index:2}
+    .goal.left{left:0;border-color:var(--cyan);border-left:0;border-radius:0 16px 16px 0;box-shadow:0 0 24px rgba(44,224,255,.3)}
+    .goal.right{right:0;border-color:var(--orange);border-right:0;border-radius:16px 0 0 16px;box-shadow:0 0 24px rgba(255,125,69,.3)}
+    .target{position:absolute;inset:0;display:grid;place-items:center;z-index:1;pointer-events:none}
+    .kanji-card{text-align:center;transform:translateY(-4px)}
+    .kanji{font-family:"Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:clamp(5rem,12vw,9rem);line-height:1;font-weight:800;text-shadow:0 8px 34px rgba(0,0,0,.25)}
+    .prompt{margin-top:18px;color:#b6c8d5;font-weight:700;letter-spacing:.02em}
+    .puck{--x:50%;position:absolute;left:var(--x);top:72%;width:70px;height:70px;border-radius:50%;transform:translate(-50%,-50%);z-index:5;background:radial-gradient(circle at 34% 28%,#efffb7 0 7%,var(--green) 35%,#72b52a 82%);box-shadow:0 7px 0 #365d1b,0 14px 28px rgba(0,0,0,.38),0 0 30px rgba(185,243,49,.28);transition:left .04s linear,top .04s linear}
+    .puck::after{content:"";position:absolute;inset:0;display:grid;place-items:center;color:#0b2b2d;font-family:Arial,sans-serif;font-weight:950;font-size:3.35rem;line-height:1;transform:translateY(-5px)}
+    .puck.show-tone::after{content:attr(data-tone)}
+    .puck.pulse{animation:pulse .5s ease}
+    @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 7px 0 #365d1b,0 0 55px rgba(185,243,49,.8)}}
+    .message{position:absolute;left:50%;top:18px;transform:translateX(-50%);padding:9px 15px;border-radius:999px;background:rgba(6,21,34,.82);border:1px solid var(--line);font-weight:750;font-size:.9rem;z-index:6;white-space:nowrap}
+    .progress{height:7px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+    .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green),var(--orange));border-radius:inherit;transition:width .06s linear}
+    .teacher-controls{display:grid;grid-template-columns:1fr auto auto;gap:12px}
+    .main-button{min-height:68px;border:0;border-radius:20px;padding:0 28px;background:var(--green);color:#102400;font-weight:950;font-size:1.12rem;box-shadow:0 8px 0 var(--green-deep),0 16px 35px rgba(121,189,31,.22);transition:.15s ease}
+    .main-button:hover{filter:brightness(1.05);transform:translateY(-1px)}
+    .main-button:active{transform:translateY(5px);box-shadow:0 3px 0 var(--green-deep)}
+    .secondary{min-width:68px;border:1px solid var(--line);border-radius:20px;background:#0b2941;color:var(--ink);font-weight:800;padding:0 20px}
+    .secondary:hover{background:#103651}
+    .settings{position:relative;z-index:2;border-left:1px solid var(--line);background:rgba(5,19,31,.88);backdrop-filter:blur(18px);padding:26px 24px;display:flex;flex-direction:column;gap:23px;width:340px;overflow:hidden;transition:opacity .22s ease,transform .3s ease,padding .3s ease}
+    .settings-collapsed .settings{opacity:0;transform:translateX(100%);pointer-events:none;padding-left:0;padding-right:0}
+    .panel-toggle{position:fixed;z-index:12;right:354px;top:24px;min-height:40px;border:1px solid var(--line);border-radius:13px;background:#10324d;color:var(--ink);padding:0 13px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:right .3s ease,background .15s ease}
+    .panel-toggle:hover{background:#174361}
+    .settings-collapsed .panel-toggle{right:16px;background:var(--green);color:#153100;border-color:transparent}
+    .settings h2{font-size:1.05rem;margin:0}
+    .section{display:flex;flex-direction:column;gap:10px}
+    label{font-size:.82rem;color:var(--muted);font-weight:760}
+    input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;background:#0b2438;color:var(--ink);padding:12px 13px;outline:none}
+    input:focus,textarea:focus,select:focus{border-color:rgba(185,243,49,.7);box-shadow:0 0 0 3px rgba(185,243,49,.1)}
+    textarea{min-height:132px;resize:vertical;line-height:1.55}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .quick-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat{background:#0a2337;border:1px solid var(--line);border-radius:14px;padding:12px}
+    .stat b{display:block;font-size:1.25rem;margin-top:3px}
+    .stat span{font-size:.75rem;color:var(--muted)}
+    .tip{margin-top:auto;padding:14px;border:1px dashed rgba(185,243,49,.27);border-radius:15px;color:#b9cbd8;font-size:.8rem;line-height:1.5}
+    .kbd{display:inline-grid;place-items:center;min-width:25px;height:23px;padding:0 5px;border-radius:6px;background:#173750;border:1px solid rgba(255,255,255,.12);font-weight:800;color:#fff}
+    .danger{border:0;background:none;color:#8ca5b9;text-decoration:underline;text-underline-offset:3px;text-align:left;padding:0;font-size:.78rem}
+    .switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:#0b2438;color:var(--ink);font-size:.88rem;font-weight:750}
+    .switch-row input{position:absolute;opacity:0;pointer-events:none}
+    .switch{width:46px;height:26px;border-radius:99px;background:#25435a;padding:3px;transition:.2s;flex:0 0 auto}
+    .switch::after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+    .switch-row input:checked+.switch{background:var(--green)}
+    .switch-row input:checked+.switch::after{transform:translateX(20px);background:#153100}
+    .shake{animation:shake .35s ease}
+    @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+    @media(max-width:900px){.shell,.shell.settings-collapsed{grid-template-columns:1fr}.settings{border-left:0;border-top:1px solid var(--line);width:100%}.settings-collapsed .settings{display:none}.panel-toggle,.settings-collapsed .panel-toggle{right:16px;top:18px}.arena-wrap{min-height:auto}.arena{height:410px}.game{padding:18px}.teacher-controls{grid-template-columns:1fr auto}.teacher-controls .secondary:last-child{grid-column:1/-1;min-height:50px}.settings{padding:22px}.tip{margin-top:0}}
+    @media(max-width:560px){.game{padding:14px}.brand{font-size:1rem}.round-pill{display:none}.players{grid-template-columns:1fr auto 1fr;gap:7px}.avatar{display:none}.scoreboard{gap:6px}.scoreboard strong{font-size:1.15rem}.player-name{font-size:.9rem}.player-status{font-size:.72rem}.arena{height:360px;border-radius:25px}.kanji{font-size:5.2rem}.puck{width:58px;height:58px}.teacher-controls{grid-template-columns:1fr}.teacher-controls .secondary{min-height:52px}.teacher-controls .secondary:last-child{grid-column:auto}.two{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="game" aria-label="Игровое поле">
+      <header class="topbar">
+        <div class="brand"><div class="brand-mark" aria-hidden="true"><span>字</span></div>Иероглиф-ралли</div>
+        <div class="round-pill" id="roundLabel">Раунд ещё не начался</div>
+      </header>
+      <div class="arena-wrap">
+        <div class="players">
+          <div class="player">
+            <div class="avatar" id="leftAvatar">1</div>
+            <div><div class="player-name" id="leftDisplay">Ученик 1</div><div class="player-status" id="leftStatus">ждёт подачи</div></div>
+          </div>
+          <div class="scoreboard"><strong id="leftScore">0</strong><span>:</span><strong id="rightScore">0</strong></div>
+          <div class="player right">
+            <div><div class="player-name" id="rightDisplay">Ученик 2</div><div class="player-status" id="rightStatus">ждёт подачи</div></div>
+            <div class="avatar" id="rightAvatar">2</div>
+          </div>
+        </div>
+        <div class="arena" id="arena">
+          <div class="goal left"></div><div class="goal right"></div>
+          <div class="message" id="message">Введите иероглифы и начните игру</div>
+          <div class="target"><div class="kanji-card"><div class="kanji" id="kanji">字</div><div class="prompt" id="prompt">Готовы читать?</div></div></div>
+          <div class="puck" id="puck"></div>
+        </div>
+        <div class="progress" aria-label="Оставшееся время"><span id="progressBar"></span></div>
+        <div class="teacher-controls">
+          <button class="main-button" id="actionButton">Начать игру</button>
+          <button class="secondary" id="pauseButton" aria-label="Пауза">Пауза</button>
+          <button class="secondary" id="skipButton">Пропустить</button>
+        </div>
+      </div>
+    </section>
+    <button class="panel-toggle" id="settingsToggle" aria-controls="teacherSettings" aria-expanded="true">Скрыть панель</button>
+    <aside class="settings" id="teacherSettings" aria-label="Настройки учителя">
+      <h2>Панель учителя</h2>
+      <div class="section two">
+        <div><label for="leftName">Слева</label><input id="leftName" value="Ученик 1" maxlength="18"></div>
+        <div><label for="rightName">Справа</label><input id="rightName" value="Ученик 2" maxlength="18"></div>
+      </div>
+      <div class="section">
+        <label for="symbols">Иероглифы для чтения</label>
+        <textarea id="symbols" spellcheck="false">山1 水3 火3 木4 人2 日4 月4 大4 小3 中1</textarea>
+        <label>Укажите тон цифрой после знака: 妈1 麻2 马3 骂4. Без цифры тон на шайбе не показывается.</label>
+      </div>
+      <div class="section">
+        <label for="speed">Время на ответ</label>
+        <select id="speed"><option value="12">12 секунд · спокойно</option><option value="8" selected>8 секунд · обычно</option><option value="5">5 секунд · быстро</option><option value="3">3 секунды · чемпион</option></select>
+      </div>
+      <label class="switch-row" for="toneToggle"><span>Значок тона на шайбе</span><input type="checkbox" id="toneToggle"><span class="switch" aria-hidden="true"></span></label>
+      <div class="quick-stats">
+        <div class="stat"><span>Прочитано</span><b id="readCount">0</b></div>
+        <div class="stat"><span>Ошибки</span><b id="missCount">0</b></div>
+      </div>
+      <button class="danger" id="resetButton">Сбросить счёт и начать заново</button>
+      <div class="tip"><b>Подсказка:</b> когда ученик назвал иероглиф, нажмите зелёную кнопку или <span class="kbd">Space</span>. Шайба развернётся к другому ученику, а на экране появится следующий знак.</div>
+    </aside>
+  </main>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const els = Object.fromEntries(['arena','puck','kanji','prompt','message','progressBar','actionButton','pauseButton','skipButton','resetButton','settingsToggle','teacherSettings','symbols','speed','toneToggle','leftName','rightName','leftDisplay','rightDisplay','leftStatus','rightStatus','leftScore','rightScore','roundLabel','readCount','missCount'].map(id=>[id,$(id)]));
+      const state = {running:false,paused:false,direction:1,position:50,y:72,vy:-.022,startPosition:50,startTime:0,lastFrame:0,duration:8000,raf:0,index:0,round:0,scores:[0,0],read:0,miss:0,symbols:[],remaining:0};
+      let audio;
+      function tone(freq=520,duration=.08,type='sine'){try{audio ||= new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+      function parseSymbols(){const marks={'ˉ':1,'ˊ':2,'ˇ':3,'ˋ':4};return els.symbols.value.split(/[\s,，;；]+/).map(raw=>{raw=raw.trim();let symbol=raw,tone=0,m=raw.match(/^(.*?)[(（]([1-4])[)）]$/);if(m){symbol=m[1];tone=Number(m[2])}else if((m=raw.match(/^(.*?)[:：]?([1-4])$/))){symbol=m[1];tone=Number(m[2])}else if((m=raw.match(/^(.*?)([ˉˊˇˋ])$/))){symbol=m[1];tone=marks[m[2]]}return {symbol:symbol.trim(),tone}}).filter(item=>item.symbol)}
+      function save(){localStorage.setItem('kanji-rally-settings',JSON.stringify({symbols:els.symbols.value,speed:els.speed.value,tone:els.toneToggle.checked,left:els.leftName.value,right:els.rightName.value,panelCollapsed:document.querySelector('.shell').classList.contains('settings-collapsed')}))}
+      function setPanel(collapsed){const shell=document.querySelector('.shell');shell.classList.toggle('settings-collapsed',collapsed);els.settingsToggle.textContent=collapsed?'Показать панель':'Скрыть панель';els.settingsToggle.setAttribute('aria-expanded',String(!collapsed));els.teacherSettings.setAttribute('aria-hidden',String(collapsed))}
+      function load(){try{const x=JSON.parse(localStorage.getItem('kanji-rally-settings'));if(!x)return;els.symbols.value=x.symbols||els.symbols.value;els.speed.value=x.speed||'8';els.toneToggle.checked=Boolean(x.tone);els.leftName.value=x.left||'Ученик 1';els.rightName.value=x.right||'Ученик 2';setPanel(Boolean(x.panelCollapsed))}catch(e){}}
+      function activeSide(){return state.direction>0?1:0}
+      function updateNames(){els.leftDisplay.textContent=els.leftName.value.trim()||'Ученик 1';els.rightDisplay.textContent=els.rightName.value.trim()||'Ученик 2';save()}
+      function setStatuses(text){els.leftStatus.textContent=activeSide()===0?text:'ждёт хода';els.rightStatus.textContent=activeSide()===1?text:'ждёт хода'}
+      function render(){const tones={1:'ˉ',2:'ˊ',3:'ˇ',4:'ˋ'},entry=state.symbols[state.index%state.symbols.length];els.puck.style.left=state.position+'%';els.puck.style.top=state.y+'%';els.puck.dataset.tone=entry?tones[entry.tone]||'':'';els.puck.classList.toggle('show-tone',els.toneToggle.checked&&Boolean(entry?.tone));els.leftScore.textContent=state.scores[0];els.rightScore.textContent=state.scores[1];els.readCount.textContent=state.read;els.missCount.textContent=state.miss;els.roundLabel.textContent=state.round?`Раунд ${state.round} · знак ${state.index+1} из ${state.symbols.length}`:'Раунд ещё не начался'}
+      function showCurrent(){const entry=state.symbols[state.index%state.symbols.length]||{symbol:'字',tone:0};els.kanji.textContent=entry.symbol;els.prompt.textContent=`Читает: ${activeSide()===0?els.leftDisplay.textContent:els.rightDisplay.textContent}`;setStatuses('читает сейчас')}
+      function animate(now){if(!state.running||state.paused)return;const elapsed=now-state.startTime;const dt=Math.min(45,Math.max(0,now-state.lastFrame));state.lastFrame=now;state.y+=state.vy*dt;if(state.y<13){state.y=26-state.y;state.vy=Math.abs(state.vy);tone(250,.025)}if(state.y>87){state.y=174-state.y;state.vy=-Math.abs(state.vy);tone(250,.025)}const from=state.startPosition;const target=state.direction>0?96:4;const fraction=Math.min(1,elapsed/state.duration);state.position=from+(target-from)*fraction;els.progressBar.style.width=(fraction*100)+'%';render();if(fraction>=1){miss()}else state.raf=requestAnimationFrame(animate)}
+      function launch(){state.running=true;state.paused=false;state.duration=Number(els.speed.value)*1000*Math.abs((state.direction>0?96:4)-state.position)/92;state.startPosition=state.position;state.startTime=performance.now();state.lastFrame=state.startTime;const magnitude=.014+Math.random()*.018;state.vy=(Math.random()>.5?1:-1)*magnitude;els.actionButton.textContent='Прочитано! Передать ход';els.pauseButton.textContent='Пауза';els.message.textContent=`Шайба летит к ${activeSide()===0?els.leftDisplay.textContent:els.rightDisplay.textContent}`;showCurrent();cancelAnimationFrame(state.raf);state.raf=requestAnimationFrame(animate)}
+      function begin(){state.symbols=parseSymbols();if(!state.symbols.length){els.symbols.focus();els.symbols.classList.add('shake');setTimeout(()=>els.symbols.classList.remove('shake'),400);return}save();state.round++;state.index=0;state.direction=Math.random()>.5?1:-1;state.position=50;state.y=35+Math.random()*30;showCurrent();launch();tone(420,.1)}
+      function success(){if(!state.running){begin();return}state.scores[activeSide()]++;state.read++;state.index=(state.index+1)%state.symbols.length;state.direction*=-1;els.puck.classList.remove('pulse');void els.puck.offsetWidth;els.puck.classList.add('pulse');tone(740,.08);setTimeout(()=>tone(920,.1),70);showCurrent();launch()}
+      function miss(){cancelAnimationFrame(state.raf);state.running=false;state.miss++;const missed=activeSide();state.scores[missed===0?1:0]++;els.message.textContent=`Время вышло — ${missed===0?els.leftDisplay.textContent:els.rightDisplay.textContent} не успел${missed===0?'(а)':''}`;els.prompt.textContent='Нажмите зелёную кнопку для новой подачи';setStatuses('раунд окончен');els.actionButton.textContent='Новая подача';els.progressBar.style.width='100%';els.arena.classList.add('shake');setTimeout(()=>els.arena.classList.remove('shake'),420);tone(170,.22,'sawtooth');render()}
+      function newServe(){state.index=(state.index+1)%state.symbols.length;state.direction*=-1;state.position=50;launch()}
+      function action(){if(!state.round){begin();return}if(!state.running){newServe();return}success()}
+      function pause(){if(!state.running)return;if(!state.paused){state.paused=true;state.remaining=performance.now()-state.startTime;cancelAnimationFrame(state.raf);els.pauseButton.textContent='Продолжить';els.message.textContent='Пауза';setStatuses('пауза')}else{state.paused=false;state.startTime=performance.now()-state.remaining;els.pauseButton.textContent='Пауза';showCurrent();state.raf=requestAnimationFrame(animate)}}
+      function skip(){if(!state.round){begin();return}state.index=(state.index+1)%state.symbols.length;showCurrent();if(!state.running)newServe();tone(300,.06)}
+      function reset(){cancelAnimationFrame(state.raf);Object.assign(state,{running:false,paused:false,direction:1,position:50,y:60,vy:-.022,startPosition:50,startTime:0,lastFrame:0,index:0,round:0,scores:[0,0],read:0,miss:0,symbols:parseSymbols()});els.kanji.textContent='字';els.prompt.textContent='Готовы читать?';els.message.textContent='Счёт сброшен. Можно начинать';els.actionButton.textContent='Начать игру';els.progressBar.style.width='0';els.leftStatus.textContent=els.rightStatus.textContent='ждёт подачи';render()}
+      els.actionButton.addEventListener('click',action);els.pauseButton.addEventListener('click',pause);els.skipButton.addEventListener('click',skip);els.resetButton.addEventListener('click',reset);els.settingsToggle.addEventListener('click',()=>{setPanel(!document.querySelector('.shell').classList.contains('settings-collapsed'));save()});
+      [els.symbols,els.speed,els.toneToggle,els.leftName,els.rightName].forEach(el=>el.addEventListener('change',()=>{updateNames();save();render()}));els.leftName.addEventListener('input',updateNames);els.rightName.addEventListener('input',updateNames);
+      addEventListener('keydown',(e)=>{if(e.code==='Space'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();action()}if(e.code==='KeyP'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))pause()});
+      function registerWebMCP(){const mc=document.modelContext;if(!mc?.registerTool)return;const controller=new AbortController();const common={type:'object',additionalProperties:false};Promise.resolve(mc.registerTool({name:'configure_kanji_game',title:'Настроить игру',description:'Заменяет список иероглифов с тонами в формате 妈1, имена учеников и время на ответ в видимой игре.',inputSchema:{type:'object',properties:{symbols:{type:'array',items:{type:'string'},minItems:1},leftName:{type:'string'},rightName:{type:'string'},seconds:{type:'integer',enum:[3,5,8,12]}},required:['symbols'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute(input){if(!Array.isArray(input.symbols)||!input.symbols.length||input.symbols.some(x=>typeof x!=='string'||!x.trim()))throw new Error('Нужен непустой список иероглифов');els.symbols.value=input.symbols.map(x=>x.trim()).join(' ');if(input.leftName)els.leftName.value=input.leftName.slice(0,18);if(input.rightName)els.rightName.value=input.rightName.slice(0,18);if(input.seconds&&[3,5,8,12].includes(input.seconds))els.speed.value=String(input.seconds);updateNames();save();reset();return {configured:true,symbolCount:input.symbols.length,seconds:Number(els.speed.value)}}},{signal:controller.signal})).catch(()=>{});Promise.resolve(mc.registerTool({name:'start_kanji_game',title:'Начать игру',description:'Запускает новую игру с текущими настройками.',inputSchema:common,annotations:{readOnlyHint:false,untrustedContentHint:false},execute(){reset();begin();return {started:true,firstSymbol:state.symbols[0]?.symbol,target:activeSide()===0?'left':'right'}}},{signal:controller.signal})).catch(()=>{})}
+      load();updateNames();render();registerWebMCP();
+    })();
+  </script>
+</body>
+</html>
