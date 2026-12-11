@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мандаринский PLAY — интерактивные игры</title>
+<meta name="description" content="Интерактивные игры и образовательные материалы для изучения китайского языка.">
+<style>
+:root{--orange:#df7b33;--deep:#75421f;--cream:#fffaf2;--green:#597454;--light:#fff1df;--line:#eadcc7;--shadow:0 12px 32px #7f522515}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:#44372e}
+a{color:inherit}header{background:#fffefa;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top{max-width:1120px;padding:15px 24px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{text-decoration:none;font-size:1.28rem;font-weight:850;color:var(--deep)}.brand span{color:var(--orange)}.top small{color:#867360}
+main{max-width:1120px;padding:26px 24px 80px;margin:auto}.hero{background:linear-gradient(125deg,#fff1d9,#ffe6c4 58%,#e6efde);border:1px solid #f1d8b8;border-radius:26px;padding:40px 42px;overflow:hidden;position:relative}
+.hero:after{content:'🍊';position:absolute;right:4%;bottom:-70px;font-size:200px;opacity:.18;pointer-events:none}
+.kicker{text-transform:uppercase;letter-spacing:.13em;color:#a3652d;font-weight:700;font-size:.73rem}h1{font-size:clamp(2rem,4.6vw,3.8rem);margin:8px 0;color:var(--deep);line-height:1.12;max-width:630px}
+.hero p{max-width:570px;font-size:1.08rem;margin-bottom:0}section{margin-top:37px}.heading{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h2{font-size:1.6rem;color:var(--deep);margin:0 0 15px}.muted{color:#786b60}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0 23px}.tools input,.tools select{min-height:44px;padding:0 15px;border:1px solid #d9c5ac;border-radius:12px;background:white;font:inherit;color:#473a2d}
+.tools input{flex:1 1 270px}.tools select{flex:0 1 185px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:20px}.card{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.art{height:170px;display:grid;place-items:center;font-size:74px;background:linear-gradient(135deg,#fff1dd,#e8f2d9)}.body{padding:21px;display:flex;flex-direction:column;flex:1}.tag{align-self:flex-start;border-radius:999px;background:#edf3e7;padding:3px 11px;color:#527248;font-size:.78rem;font-weight:700}
+.card h3{margin:12px 0 5px;color:var(--deep);font-size:1.25rem}.card p{margin:0 0 16px;color:#786b60;flex:1}.meta{font-size:.8rem;margin-bottom:14px;color:#7e7165}
+.play{display:inline-block;text-decoration:none;text-align:center;border-radius:12px;background:var(--green);color:white;padding:11px 15px;font-weight:700}
+.play:hover,.play:focus-visible{background:#3e593a}.empty{padding:30px;text-align:center;background:white;border-radius:18px;border:1px dashed #d9c5ac}
+.note{background:var(--light);border-radius:18px;padding:20px 24px;margin-top:32px;color:#785b3f}
+footer{padding:22px;text-align:center;border-top:1px solid var(--line);color:#907b66;font-size:.85rem}
+@media(max-width:620px){.top{padding:12px 16px}.top small{display:none}main{padding:15px 15px 55px}.hero{padding:30px 22px}.hero:after{font-size:130px;bottom:-38px}.tools>*{width:100%;flex:1 1 100%!important}}
+</style>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="./">🍊 Мандаринский <span>PLAY</span></a><small>Китайский проще, чем кажется</small></div></header>
+<main>
+<div class="hero"><div class="kicker">你好！ Добро пожаловать</div><h1>Играй, изучай китайский, открывай новое!</h1><p>Игры и интерактивные задания для учеников и преподавателей. Выбирай тему — и начинай заниматься!</p></div>
+<section aria-labelledby="games-title">
+<div class="heading"><h2 id="games-title">Библиотека игр</h2><span class="muted" id="counter"></span></div>
+<div class="tools">
+<input id="search" type="search" placeholder="Поиск по названию или теме…" aria-label="Поиск игр">
+<select id="level" aria-label="Фильтр по уровню"><option value="">Все уровни</option><option>Начальный</option><option>HSK 1</option><option>HSK 2</option><option>HSK 3</option><option>YCT</option></select>
+<select id="topic" aria-label="Фильтр по теме"><option value="">Все темы</option><option>Лексика</option><option>Фонетика</option><option>Чтение</option></select>
+</div>
+<div id="games" class="grid"></div><p id="empty" class="empty" hidden>По вашему запросу игр пока нет. Попробуйте другой фильтр.</p>
+</section>
+<div class="note"><strong>🍊 Библиотека пополняется!</strong> Следите за новыми играми и упражнениями «Мандаринского».</div>
+</main><footer>© Мандаринский PLAY · 学中文</footer>
+<script>
+"use strict";
+// Добавляйте игры в этот массив. Ссылка — относительно главной страницы каталога.
+// В режиме предварительного просмотра первая карточка ведёт на существующую игру в корне сайта.
+const games=[
+  {name:"你去海边带什么？",description:"Что возьмёшь с собой на море? Интерактивная игра для тренировки китайского языка.",level:"Начальный",topic:"Лексика",emoji:"🏖️",url:"../"}
+];
+const grid=document.getElementById("games"),empty=document.getElementById("empty"),counter=document.getElementById("counter");
+const search=document.getElementById("search"),level=document.getElementById("level"),topic=document.getElementById("topic");
+function render(){
+ const q=search.value.trim().toLocaleLowerCase("ru");
+ const matches=games.filter(g=>(!q||(g.name+" "+g.description+" "+g.topic).toLocaleLowerCase("ru").includes(q))&&(!level.value||g.level===level.value)&&(!topic.value||g.topic===topic.value));
+ grid.replaceChildren();
+ for(const g of matches){
+  const card=document.createElement("article");card.className="card";
+  const art=document.createElement("div");art.className="art";art.textContent=g.emoji;
+  const body=document.createElement("div");body.className="body";
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=g.topic;
+  const name=document.createElement("h3");name.textContent=g.name;
+  const description=document.createElement("p");description.textContent=g.description;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent=g.level;
+  const link=document.createElement("a");link.className="play";link.textContent="Играть";link.href=g.url;link.target="_blank";link.rel="noopener noreferrer";
+  body.append(tag,name,description,meta,link);card.append(art,body);grid.append(card);
+ }
+ counter.textContent="Найдено: "+matches.length;empty.hidden=matches.length!==0;
+}
+[search,level,topic].forEach(el=>el.addEventListener("input",render));render();
+</script>
+</body></html>
