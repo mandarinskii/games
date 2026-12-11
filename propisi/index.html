@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru" data-hanzi-source="assets/hanzi-writer-data/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Мандаринский — прописи китайских иероглифов с порядком черт и печатными листами">
+  <title>Прописи — Мандаринский</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="overrides.css">
+  <link rel="stylesheet" href="brand.css">
+  <link rel="stylesheet" href="features.css">
+  <link rel="stylesheet" href="print-layout.css">
+  <link rel="icon" type="image/png" href="assets/mandarinskii-mascot.png">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Мандаринский — генератор прописей">
+      <img class="brand-mascot" src="assets/mandarinskii-mascot.png" alt="" width="267" height="334">
+      <span class="brand-lockup"><img class="brand-wordmark" src="assets/mandarinskii-wordmark.png" alt="Мандаринский" width="8176" height="1600"><small>Прописи китайских иероглифов</small></span>
+    </a>
+    <button class="print-button" id="printBtn" type="button">Распечатать лист</button>
+  </header>
+
+  <main>
+    <h1 class="visually-hidden">Генератор прописей китайских иероглифов</h1>
+    <section class="workspace" aria-label="Настройка прописей">
+      <aside class="panel controls-panel">
+        <div class="section-heading"><span>01</span><div><h2>Иероглифы</h2><p>Без ограничений по количеству</p></div></div>
+        <label class="field-label" for="charsInput">Введите текст</label>
+        <div class="input-wrap">
+          <textarea id="charsInput" rows="3" spellcheck="false" aria-describedby="charsHelp">你好 学习 中文</textarea>
+          <span id="charCount">Уникальных: 6</span>
+        </div>
+        <p id="charsHelp" class="hint">Разделяйте слова пробелом или новой строкой. Повторяющиеся иероглифы в прописях пропускаются.</p>
+        <div class="chips" aria-label="Быстрые наборы">
+          <button type="button" data-preset="你好 谢谢 再见">Общение</button>
+          <button type="button" data-preset="一 二 三 四 五 六 七 八 九 十">Числа</button>
+          <button type="button" data-preset="日 月 山 水 火 木 人">База</button>
+          <button type="button" data-preset="㇐ ㇑ ㇒ ㇏ ㇔ ㇀ ㇕ ㇚">Черты</button>
+        </div>
+
+        <div class="vocabulary-panel">
+          <div class="vocabulary-heading"><h3>Перевод для листа</h3><button id="translateBtn" type="button">Автозаполнить</button></div>
+          <p class="hint">Любой перевод можно вписать или исправить вручную.</p>
+          <div id="translationFields"></div>
+          <p class="translation-source">Автозаполнение новых слов — через <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a>.</p>
+        </div>
+
+        <hr>
+        <div class="section-heading"><span>02</span><div><h2>Вид листа</h2><p>Настройте подсказки</p></div></div>
+        <fieldset class="worksheet-options"><legend class="field-label">Добавить в прописи</legend>
+          <label class="worksheet-option"><input id="orderToggle" type="checkbox" checked><span>Порядок черт</span></label>
+          <label class="worksheet-option"><input id="samplesToggle" type="checkbox" checked><span>Образец + пустые клетки<small>Первая строка — образцы, вторая — пустая</small></span></label>
+        </fieldset>
+        <div class="two-cols">
+          <label><span class="field-label">Сетка</span><select id="gridSelect"><option value="tian">田 — четыре части</option><option value="mi">米 — диагонали</option><option value="square">Квадрат</option></select></label>
+          <label><span class="field-label">Пустых клеток</span><select id="blankSelect"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
+        </div>
+        <label class="toggle-row"><span><b>Контур для обводки</b><small>Светлые знаки в строке образца</small></span><input id="traceToggle" type="checkbox" checked><i></i></label>
+        <label class="toggle-row"><span><b>Номера черт</b><small>Подписи в блоке порядка написания</small></span><input id="numbersToggle" type="checkbox" checked><i></i></label>
+      </aside>
+
+      <section class="panel preview-panel" aria-labelledby="previewTitle">
+        <div class="preview-head">
+          <div><p class="eyebrow">Интерактивный разбор</p><h2 id="previewTitle">Порядок написания</h2></div>
+          <div class="char-tabs" id="charTabs" role="tablist" aria-label="Выберите слово"></div>
+        </div>
+        <div class="player-view-options" role="group" aria-label="Способ просмотра порядка черт">
+          <button type="button" data-player-view="animation" aria-pressed="true">Анимация</button>
+          <button type="button" data-player-view="numbered" aria-pressed="false">Номера черт</button>
+        </div>
+        <div class="stroke-player">
+          <div class="stage-wrap">
+            <div class="grid-stage tian" id="stage"><svg viewBox="0 0 1024 1024" aria-label="Схема иероглифа"></svg></div>
+            <div class="loading" id="loading">Загружаем черты…</div>
+          </div>
+          <div class="player-info">
+            <p class="selected-char" id="selectedChar">你</p>
+            <p class="selected-pinyin" id="selectedPinyin" lang="zh-Latn">nǐ</p>
+            <p class="selected-translation" id="selectedTranslation">привет</p>
+            <p class="stroke-meta"><b id="stepText">Черта 1 из 7</b><span id="statusText">Смотрите направление и положение</span></p>
+            <div class="progress"><i id="progressBar"></i></div>
+            <div class="player-actions">
+              <button id="prevBtn" class="icon-btn" type="button" aria-label="Предыдущая черта">−</button>
+              <button id="playBtn" class="play-btn" type="button">Проиграть</button>
+              <button id="nextBtn" class="icon-btn" type="button" aria-label="Следующая черта">+</button>
+            </div>
+            <button id="resetBtn" class="text-btn" type="button">Начать сначала</button>
+            <div class="playback-settings">
+              <label class="player-check animation-setting"><input id="loopToggle" type="checkbox" checked><span>Повторять без пауз</span></label>
+              <label class="speed-label animation-setting" for="speedSelect">Скорость<select id="speedSelect"><option value="1200">Медленно</option><option value="700" selected>Обычно</option><option value="400">Быстро</option></select></label>
+              <label class="player-check"><input id="strokeNamesToggle" type="checkbox" checked><span>Названия черт</span></label>
+            </div>
+            <div class="stroke-name-panel" id="strokeNamePanel"><div><strong id="strokeNameZh" lang="zh">撇</strong><span id="strokeNamePinyin" lang="zh-Latn">piě</span></div><p id="strokeNameRu">Откидная влево</p></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="sheet-section" aria-labelledby="sheetTitle">
+      <div class="sheet-heading"><div><p class="eyebrow">Готово к печати</p><h2 id="sheetTitle">Ваши прописи</h2></div><div class="sheet-actions"><p>Формат A4 · заполнение всей страницы</p><button id="previewPrintBtn" type="button">Предпросмотр печати</button></div></div>
+      <div class="paper" id="worksheet"><div class="paper-header"><div class="paper-brand"><img class="paper-mascot" src="assets/mandarinskii-mascot.png" alt="" width="267" height="334"><div><img class="paper-wordmark" src="assets/mandarinskii-wordmark.png" alt="Мандаринский" width="8176" height="1600"><span>Прописи китайских иероглифов</span></div></div><div class="student-lines">Имя <i></i> Дата <i></i></div></div><div id="worksheetRows"></div><p class="paper-note">Сначала соблюдайте порядок черт, затем пишите знак целиком.</p></div>
+      <p class="dictionary-source">Ключи и происхождение: <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a>. Тип указан по данным словаря; для некоторых знаков сведения неполные.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-brand"><img class="footer-mascot" src="assets/mandarinskii-mascot.png" alt="" width="267" height="334"><img class="footer-wordmark" src="assets/mandarinskii-wordmark.png" alt="Мандаринский" width="8176" height="1600"></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/pinyin-pro.js"></script>
+  <script src="stroke-names.js"></script>
+  <script src="word-player.js"></script>
+  <script src="character-info.js"></script>
+  <script src="app.js"></script>
+  <script src="print-layout.js"></script>
+</body>
+</html>

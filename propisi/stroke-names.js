@@ -1,0 +1,30 @@
+// Stroke type alphabet: cnchar (MIT), assets/stroke-order.json.
+// Alternative names remain explicit where cnchar combines two stroke types.
+const STROKE_TYPES = {
+  a:{zh:'横折折撇',pinyin:'héng zhé zhé piě',ru:'Горизонтальная с двумя поворотами и откидной влево'},
+  b:{zh:'竖弯',pinyin:'shù wān',ru:'Вертикальная с изгибом вправо'},
+  c:{zh:'横折',pinyin:'héng zhé',ru:'Горизонтальная с поворотом вниз'},
+  d:{zh:'点',pinyin:'diǎn',ru:'Точка (левый вариант)'},
+  e:{zh:'横撇 / 横钩',pinyin:'héng piě / héng gōu',ru:'Горизонтальная с откидной влево / с крюком'},
+  f:{zh:'竖',pinyin:'shù',ru:'Вертикальная'},
+  g:{zh:'竖钩',pinyin:'shù gōu',ru:'Вертикальная с крюком'},
+  h:{zh:'竖提',pinyin:'shù tí',ru:'Вертикальная с восходящей вправо'},
+  i:{zh:'提',pinyin:'tí',ru:'Восходящая вправо'},
+  j:{zh:'横',pinyin:'héng',ru:'Горизонтальная'},
+  k:{zh:'点',pinyin:'diǎn',ru:'Точка'},
+  l:{zh:'捺',pinyin:'nà',ru:'Откидная вправо'},
+  m:{zh:'撇点',pinyin:'piě diǎn',ru:'Откидная влево с поворотом в точку'},
+  n:{zh:'撇折',pinyin:'piě zhé',ru:'Откидная влево с поворотом вправо'},
+  o:{zh:'横斜钩',pinyin:'héng xié gōu',ru:'Горизонтальная с наклонным крюком'},
+  p:{zh:'横折提',pinyin:'héng zhé tí',ru:'Горизонтальная с поворотом и восходящей'},
+  q:{zh:'横折折折',pinyin:'héng zhé zhé zhé',ru:'Горизонтальная с тремя поворотами'},
+  r:{zh:'横折钩',pinyin:'héng zhé gōu',ru:'Горизонтальная с поворотом вниз и крюком'},
+  s:{zh:'撇',pinyin:'piě',ru:'Откидная влево'},
+  t:{zh:'弯钩',pinyin:'wān gōu',ru:'Изогнутая с крюком'},
+  u:{zh:'竖弯钩',pinyin:'shù wān gōu',ru:'Вертикальная с изгибом и крюком'},
+  v:{zh:'横折折 / 横折弯',pinyin:'héng zhé zhé / héng zhé wān',ru:'Горизонтальная с двумя поворотами / с поворотом и изгибом'},
+  w:{zh:'横折折折钩 / 横撇弯钩',pinyin:'héng zhé zhé zhé gōu / héng piě wān gōu',ru:'Горизонтальная с тремя поворотами и крюком / с откидной, изгибом и крюком'},
+  x:{zh:'竖折撇 / 竖折折',pinyin:'shù zhé piě / shù zhé zhé',ru:'Вертикальная с поворотом и откидной / с двумя поворотами'},
+  y:{zh:'斜钩 / 卧钩',pinyin:'xié gōu / wò gōu',ru:'Наклонный крюк / лежащий крюк'},
+  z:{zh:'竖折折钩',pinyin:'shù zhé zhé gōu',ru:'Вертикальная с двумя поворотами и крюком'}
+};

@@ -1,0 +1,152 @@
+.cells {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.worksheet-row {
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.row-content {
+  min-width: 0;
+}
+
+.has-order .row-content {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.row-label {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.stroke-order {
+  min-width: 0;
+  padding-right: 16px;
+  border-right: 1px solid #dce3df;
+}
+
+.stroke-sequence {
+  display: grid;
+  grid-template-columns: repeat(var(--stroke-columns), minmax(0, 1fr));
+  gap: 4px;
+  max-width: calc(var(--stroke-columns) * 54px);
+}
+
+.stroke-step {
+  min-width: 0;
+  text-align: center;
+}
+
+.stroke-step svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.step-number {
+  display: block;
+  color: #76817b;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.practice-block {
+  min-width: 0;
+}
+
+.practice-block .cell-wrap {
+  flex: 0 0 72px;
+  min-width: 0;
+}
+
+@media (max-width: 980px) {
+  .has-order .row-content {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .practice-block .cell-wrap {
+    flex-basis: 64px;
+  }
+}
+
+@media (max-width: 680px) {
+  .worksheet-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px;
+    padding: 18px 0;
+  }
+
+  .has-order .row-content {
+    display: contents;
+  }
+
+  .stroke-order {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .has-order .practice-block {
+    grid-column: 1 / -1;
+    padding-top: 12px;
+  }
+
+  .practice-block .cell-wrap {
+    flex-basis: 58px;
+  }
+}
+
+@media print {
+  .worksheet-row {
+    grid-template-columns: 13mm minmax(0, 1fr);
+    gap: 3mm;
+    padding: 3mm 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .has-order .row-content {
+    display: grid;
+    grid-template-columns: 52mm minmax(0, 1fr);
+    gap: 3mm;
+  }
+
+  .stroke-order {
+    padding-right: 2mm;
+    border-right: 1px solid #dce3df;
+  }
+
+  .has-order .practice-block {
+    grid-column: auto;
+    padding-top: 0;
+  }
+
+  .stroke-sequence {
+    gap: .6mm;
+    max-width: calc(var(--stroke-columns) * 11mm);
+  }
+
+  .row-label {
+    margin-bottom: 1.5mm;
+    font-size: 8pt;
+  }
+
+  .practice-block .cell-wrap {
+    flex-basis: 16mm;
+    min-width: 0;
+  }
+
+  .practice-block .cells {
+    gap: 1mm;
+  }
+
+  .step-number {
+    font-size: 7pt;
+  }
+}

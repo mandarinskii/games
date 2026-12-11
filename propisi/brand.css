@@ -1,0 +1,376 @@
+:root {
+  --ink: #3d291f;
+  --muted: #726d64;
+  --bg: #f5f7f0;
+  --paper: #fff;
+  --jade: #627b3b;
+  --jade-dark: #4a622b;
+  --red: #ef6c2c;
+  --stroke-accent: #ec6a2c;
+  --line: #d7ddcb;
+  --soft: #f5f7ef;
+  --sans: "Avenir Next", "Trebuchet MS", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.topbar {
+  height: 102px;
+  background: #fff;
+  border-bottom: 1px solid #e3e7d9;
+}
+
+.brand {
+  gap: 14px;
+}
+
+.brand-mascot {
+  width: 59px;
+  height: 74px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.brand-lockup {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-wordmark {
+  display: block;
+  width: 244px;
+  height: auto;
+}
+
+.brand small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: .025em;
+}
+
+.print-button,
+.play-btn {
+  background: #f57332;
+  color: #382417;
+  border-radius: 12px;
+  font-family: var(--sans);
+  box-shadow: 0 5px 16px #ee6b2b1c;
+}
+
+.print-button:hover,
+.play-btn:hover {
+  background: #ff8b4b;
+}
+
+.workspace {
+  padding-top: 32px;
+  padding-bottom: 36px;
+}
+
+.panel {
+  border-color: #dfe5d6;
+  border-radius: 20px;
+  box-shadow: 0 8px 26px #3e4f2710;
+}
+
+.section-heading > span {
+  background: #edf2e2;
+  color: var(--jade-dark);
+}
+
+.section-heading h2,
+.preview-head h2,
+.sheet-heading h2 {
+  font-family: var(--sans);
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
+.section-heading h2 {
+  font-size: 23px;
+}
+
+.preview-head h2 {
+  font-size: 29px;
+}
+
+.sheet-heading h2 {
+  font-size: 32px;
+}
+
+.field-label {
+  font-size: 14px;
+}
+
+.input-wrap textarea,
+select {
+  border-radius: 10px;
+  border-color: #cbd4bd;
+}
+
+.chips button {
+  background: #f4f7ed;
+  border-color: #d5dec7;
+  font-family: var(--sans);
+}
+
+.char-tabs button.active {
+  background: #f57332;
+  color: #382417;
+  border-color: #f57332;
+}
+
+.preview-head {
+  border-color: #e6eadf;
+}
+
+.grid-stage {
+  border-color: #9eae83;
+}
+
+.icon-btn {
+  color: var(--jade-dark);
+  border-color: #cbd4bd;
+  border-radius: 10px;
+}
+
+.selected-char,
+.row-char {
+  color: var(--jade);
+}
+
+.sheet-section {
+  background: #eaf0df;
+  border-top: 1px solid #dfe7d2;
+  padding-top: 32px;
+  padding-bottom: 54px;
+}
+
+.paper {
+  box-shadow: 0 12px 40px #4e63221a;
+}
+
+.paper-header {
+  align-items: center;
+  border-bottom: 2px solid #d8e0ca;
+}
+
+.paper-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.paper-mascot {
+  width: 40px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.paper-wordmark {
+  display: block;
+  width: 184px;
+  height: auto;
+  margin-bottom: 3px;
+}
+
+.paper-brand span {
+  display: block;
+}
+
+.has-order .practice-block {
+  padding-top: 24px;
+}
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px clamp(22px, 6vw, 88px);
+  background: #fff;
+  border-top: 3px solid #f6a66f;
+  color: var(--muted);
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-mascot {
+  width: 35px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.footer-wordmark {
+  display: block;
+  width: 183px;
+  height: auto;
+}
+
+.site-footer p {
+  font-size: 14px;
+  margin: 0;
+}
+
+@media (max-width: 680px) {
+  .topbar {
+    height: 88px;
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-mascot {
+    width: 40px;
+    height: 50px;
+  }
+
+  .brand-wordmark {
+    width: 155px;
+  }
+
+  .brand small {
+    max-width: 155px;
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  .print-button {
+    font-size: 12px;
+    line-height: 1.3;
+    padding: 11px 12px;
+    max-width: 108px;
+  }
+
+  .workspace {
+    padding-top: 18px;
+  }
+
+  .panel {
+    border-radius: 16px;
+  }
+
+  .preview-head h2 {
+    font-size: 27px;
+  }
+
+  .sheet-section {
+    padding: 30px 12px 36px;
+  }
+
+  .paper-brand {
+    gap: 9px;
+  }
+
+  .paper-mascot {
+    width: 34px;
+    height: 43px;
+  }
+
+  .paper-wordmark {
+    width: 164px;
+  }
+
+  .paper-brand span {
+    font-size: 10px;
+  }
+
+  .has-order .practice-block {
+    padding-top: 8px;
+  }
+
+  .site-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar {
+    padding-right: 12px;
+    padding-left: 12px;
+    gap: 10px;
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .brand-mascot {
+    width: 36px;
+    height: 45px;
+  }
+
+  .brand-wordmark {
+    width: 135px;
+  }
+
+  .brand small {
+    max-width: 135px;
+  }
+
+  .print-button {
+    max-width: 92px;
+    padding: 10px 8px;
+  }
+}
+
+@media print {
+  :root {
+    --ink: #241e19;
+    --stroke-accent: #c34e16;
+  }
+
+  .paper {
+    box-shadow: none;
+  }
+
+  .sheet-section {
+    padding: 0;
+    border: 0;
+    background: #fff;
+  }
+
+  .paper-header {
+    border-bottom-color: #9ea98a;
+  }
+
+  .paper-mascot {
+    width: 9mm;
+    height: 11mm;
+  }
+
+  .paper-wordmark {
+    width: 45mm;
+  }
+
+  .paper-brand span {
+    font-size: 8pt;
+  }
+
+  .has-order .practice-block {
+    padding-top: 5mm;
+  }
+}
