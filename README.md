@@ -52,3 +52,9 @@
 - Аудио: `week-xingqi1.wav`, `week-xingqi2.wav`, `week-xingqi3.wav`, `week-xingqi4.wav`, `week-xingqi5.wav`, `week-xingqi6.wav`, `week-xingqitian.wav`, `audio-gap-1.wav`, `audio-gap-2.mp3`, `audio-gap-3.mp3`, `audio-gap-4.mp3`.
 
 Для произношения дней недели в исходном коде предусмотрен резервный синтез речи браузера. Аудиозадания с пропусками требуют исходных записей.
+
+## Discover China — повторение Unit 7
+
+Три игры с общим результатом до 100 баллов: «Найди лишнее слово», восстановление диалога «Поход в кино» и выбор правильного пиньиня на воздушных шариках. Подсказки можно показывать на отдельных карточках.
+
+Игра: https://mandarinskii.github.io/games/discover-china-unit-7/

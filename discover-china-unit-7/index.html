@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Китайские игры</title>
+  <style>
+    :root {
+      --cream: #fff7df;
+      --peach: #ffd9c7;
+      --mint: #ccefdc;
+      --sky: #dff2ff;
+      --ink: #36425a;
+      --red: #ff7777;
+      --green: #65c884;
+      --yellow: #ffd86b;
+      --card: rgba(255, 255, 255, 0.88);
+      --shadow: 0 16px 35px rgba(92, 71, 84, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Arial", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.9) 0 8%, transparent 9%),
+        radial-gradient(circle at 86% 20%, rgba(255, 244, 191, 0.8) 0 10%, transparent 11%),
+        linear-gradient(135deg, var(--sky), var(--cream) 48%, #ffe8f2);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      background-image:
+        radial-gradient(ellipse at 20% 70%, rgba(255, 255, 255, 0.72) 0 35px, transparent 37px),
+        radial-gradient(ellipse at 27% 72%, rgba(255, 255, 255, 0.72) 0 45px, transparent 47px),
+        radial-gradient(ellipse at 75% 65%, rgba(255, 255, 255, 0.62) 0 45px, transparent 47px),
+        radial-gradient(ellipse at 83% 67%, rgba(255, 255, 255, 0.62) 0 34px, transparent 36px);
+      opacity: 0.9;
+    }
+
+    body::after {
+      background:
+        linear-gradient(90deg, transparent 0 8%, rgba(90, 178, 118, 0.2) 8.2% 8.8%, transparent 9%),
+        linear-gradient(90deg, transparent 0 91%, rgba(90, 178, 118, 0.18) 91.2% 91.8%, transparent 92%);
+    }
+
+    .game {
+      width: min(1080px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 26px 0 34px;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .panel {
+      position: relative;
+      width: 100%;
+      padding: clamp(18px, 4vw, 36px);
+      border: 4px solid rgba(255, 255, 255, 0.78);
+      border-radius: 28px;
+      background: rgba(255, 250, 235, 0.74);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+    }
+
+    .panel::before,
+    .panel::after {
+      content: "";
+      position: absolute;
+      top: 22px;
+      width: 54px;
+      height: 72px;
+      border-radius: 26px 26px 18px 18px;
+      background:
+        linear-gradient(#d94755 0 12px, transparent 12px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 7px, transparent 7px 14px),
+        #ff6b7a;
+      box-shadow: 0 9px 0 -5px #c73547;
+      opacity: 0.86;
+    }
+
+    .panel::before {
+      left: 24px;
+      transform: rotate(-8deg);
+    }
+
+    .panel::after {
+      right: 24px;
+      transform: rotate(8deg);
+    }
+
+    header {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 6vw, 4.5rem);
+      line-height: 1;
+      color: #e45168;
+      text-shadow: 3px 3px 0 #fff, 0 8px 18px rgba(228, 81, 104, 0.18);
+    }
+
+    .subtitle {
+      margin: 14px auto 0;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-weight: 700;
+      color: #57637d;
+    }
+
+    .zh {
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(92, 71, 84, 0.08);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 2.4vw, 22px);
+      margin-top: 8px;
+    }
+
+    .word-card {
+      min-height: 220px;
+      border: 0;
+      border-radius: 24px;
+      padding: 20px 14px;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 250, 239, 0.94)),
+        var(--card);
+      box-shadow: 0 12px 0 #f4cfc4, var(--shadow);
+      cursor: pointer;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      touch-action: manipulation;
+      text-align: center;
+    }
+
+    .word-card:hover:not(.disabled) {
+      transform: translateY(-5px);
+      box-shadow: 0 17px 0 #f4cfc4, 0 22px 40px rgba(92, 71, 84, 0.16);
+    }
+
+    .word-card:focus-visible {
+      outline: 4px solid var(--yellow);
+      outline-offset: 4px;
+    }
+
+    .word-card.disabled {
+      cursor: default;
+    }
+
+    .pinyin {
+      font-size: clamp(1.1rem, 2.8vw, 1.45rem);
+      font-weight: 900;
+      color: #5e7fb5;
+    }
+
+    .hanzi {
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+      font-size: clamp(2.9rem, 7vw, 5rem);
+      font-weight: 900;
+      line-height: 1.08;
+      color: #29344d;
+      word-break: keep-all;
+    }
+
+    .ru {
+      min-height: 28px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #edf8ff;
+      color: #65708a;
+      font-size: clamp(0.9rem, 2.1vw, 1rem);
+      font-weight: 800;
+    }
+
+    .hint-box {
+      min-height: 72px;
+      display: none;
+      place-items: center;
+      gap: 6px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+    }
+
+    .word-card.hint-visible .hint-box {
+      display: grid;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hint-toggle {
+      justify-self: center;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 13px;
+      background: #e8f7ff;
+      color: #52627f;
+      box-shadow: 0 5px 0 #b8ddea;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .hint-toggle:hover {
+      transform: translateY(-2px);
+    }
+
+    .word-card.correct {
+      background: linear-gradient(180deg, #eaffef, #c8f0d3);
+      box-shadow: 0 12px 0 #57aa72, 0 18px 35px rgba(83, 159, 106, 0.22);
+    }
+
+    .word-card.wrong {
+      background: linear-gradient(180deg, #fff1f1, #ffd1d1);
+      box-shadow: 0 12px 0 #e35d5d, 0 18px 35px rgba(227, 93, 93, 0.2);
+      animation: shake 0.36s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .feedback {
+      min-height: 86px;
+      margin-top: 22px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .message {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 1.8rem);
+      font-weight: 900;
+    }
+
+    .message.good {
+      color: #23884d;
+    }
+
+    .message.try {
+      color: #ce4051;
+    }
+
+    .explanation {
+      margin: 8px 0 0;
+      max-width: 720px;
+      font-size: clamp(0.98rem, 2.3vw, 1.15rem);
+      font-weight: 700;
+      color: #65708a;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 22px;
+      color: #3b3f55;
+      background: var(--yellow);
+      box-shadow: 0 7px 0 #e5ad34;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 0 #e5ad34;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 4px 0 #e5ad34;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .sheet-nav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .unit-note {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 12px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      color: #59647e;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 8px 18px rgba(92, 71, 84, 0.08);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .global-score {
+      width: min(760px, 100%);
+      margin: 0 auto 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 22px rgba(92, 71, 84, 0.1);
+      text-align: center;
+      font-weight: 900;
+      color: #48536f;
+    }
+
+    .global-score.flash {
+      animation: scoreFlash 0.48s ease;
+    }
+
+    .score-line {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .score-number {
+      color: #e45168;
+      font-size: 1.35rem;
+    }
+
+    .score-stars {
+      margin-top: 5px;
+      color: #f5b933;
+      font-size: 1.45rem;
+      letter-spacing: 2px;
+      text-shadow: 1px 2px 0 rgba(125, 91, 47, 0.12);
+    }
+
+    .score-feedback {
+      margin-top: 5px;
+      color: #65708a;
+      font-size: 0.98rem;
+      line-height: 1.35;
+    }
+
+    @keyframes scoreFlash {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.025); box-shadow: 0 12px 28px rgba(245, 185, 51, 0.28); }
+    }
+
+    .sheet-tab {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      color: #4f5671;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 6px 0 rgba(218, 183, 112, 0.5);
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .sheet-tab.active {
+      color: #fff;
+      background: #e45168;
+      box-shadow: 0 6px 0 #b83c51;
+    }
+
+    .finish {
+      text-align: center;
+      padding: 34px 12px 16px;
+    }
+
+    .finish h2 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      color: #e45168;
+    }
+
+    .finish p {
+      margin: 0 0 20px;
+      font-size: clamp(1.15rem, 3vw, 1.6rem);
+      font-weight: 900;
+    }
+
+    .movie-panel {
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255, 224, 129, 0.45) 0 52px, transparent 54px),
+        linear-gradient(180deg, rgba(50, 64, 122, 0.88), rgba(115, 104, 164, 0.78) 42%, rgba(255, 238, 202, 0.86));
+      color: #263149;
+    }
+
+    .movie-panel::before,
+    .movie-panel::after {
+      top: auto;
+      bottom: 18px;
+      width: 76px;
+      height: 112px;
+      border-radius: 10px 10px 0 0;
+      background:
+        repeating-linear-gradient(90deg, #ffd879 0 10px, #ffbd63 10px 20px),
+        #ffbd63;
+      box-shadow: inset 0 22px 0 rgba(255, 255, 255, 0.25);
+      opacity: 0.55;
+    }
+
+    .cinema-sign {
+      width: min(620px, 100%);
+      margin: 0 auto 16px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle, #fff8b8 0 4px, transparent 5px) 0 0 / 30px 30px,
+        linear-gradient(180deg, #ff6d7b, #d94c65);
+      color: #fff;
+      border: 4px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 12px 0 #82335e, 0 18px 34px rgba(31, 30, 68, 0.25);
+      text-align: center;
+    }
+
+    .cinema-sign h1 {
+      color: #fff;
+      text-shadow: 2px 3px 0 #7a3159;
+      font-size: clamp(2rem, 5vw, 3.8rem);
+    }
+
+    .cinema-sign .subtitle {
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+    }
+
+    .movie-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 18px;
+      align-items: start;
+      margin-top: 18px;
+    }
+
+    .dialogue-stage,
+    .ticket-board,
+    .word-bank {
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 12px 26px rgba(28, 31, 75, 0.15);
+    }
+
+    .dialogue-stage {
+      padding: 16px;
+    }
+
+    .movie-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sound-btn {
+      background: #bdebd1;
+      box-shadow: 0 6px 0 #79bd93;
+    }
+
+    .line {
+      display: grid;
+      grid-template-columns: 68px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .line.anna {
+      grid-template-columns: minmax(0, 1fr) 68px;
+    }
+
+    .avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+      color: #fff;
+      font-weight: 900;
+      box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.1), 0 8px 14px rgba(45, 42, 82, 0.16);
+    }
+
+    .yongmin .avatar {
+      background: linear-gradient(180deg, #69b7ff, #476bd1);
+    }
+
+    .anna .avatar {
+      background: linear-gradient(180deg, #ff9fc2, #e25182);
+      grid-column: 2;
+    }
+
+    .bubble {
+      position: relative;
+      padding: 13px 15px;
+      border-radius: 18px;
+      background: #fff8e9;
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+      font-size: clamp(1.02rem, 2.1vw, 1.25rem);
+      font-weight: 800;
+      line-height: 1.65;
+    }
+
+    .anna .bubble {
+      grid-column: 1;
+      grid-row: 1;
+      background: #f0f7ff;
+    }
+
+    .speaker {
+      color: #d94c65;
+      margin-right: 4px;
+    }
+
+    .blank {
+      min-width: 118px;
+      min-height: 42px;
+      margin: 0 4px;
+      padding: 5px 12px;
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+      border: 3px dashed #7385c7;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #28345a;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .blank.ready {
+      background: #fff7c7;
+      border-color: #efaf2f;
+    }
+
+    .blank.correct {
+      background: #d9f8e2;
+      border-color: #42b96b;
+    }
+
+    .blank.wrong {
+      background: #ffdada;
+      border-color: #df5252;
+      animation: shake 0.35s ease;
+    }
+
+    .star-pop {
+      position: absolute;
+      margin-left: 6px;
+      color: #ffc83d;
+      animation: starPop 0.7s ease forwards;
+    }
+
+    @keyframes starPop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.4) rotate(0deg); }
+      45% { opacity: 1; transform: translateY(-8px) scale(1.25) rotate(18deg); }
+      100% { opacity: 0; transform: translateY(-18px) scale(0.8) rotate(36deg); }
+    }
+
+    .word-bank {
+      margin-top: 16px;
+      padding: 14px;
+    }
+
+    .bank-title {
+      margin: 0 0 10px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 1px 1px 0 #59406f;
+    }
+
+    .movie-panel .bank-title {
+      color: #3f4868;
+      text-shadow: none;
+    }
+
+    .ticket-board .word-bank {
+      margin-top: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .bank-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ticket-board .bank-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .ticket-card {
+      position: relative;
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 15px;
+      min-width: 128px;
+      width: 100%;
+      background:
+        radial-gradient(circle at left center, rgba(255, 255, 255, 0.88) 0 8px, transparent 9px),
+        radial-gradient(circle at right center, rgba(255, 255, 255, 0.88) 0 8px, transparent 9px),
+        linear-gradient(180deg, #ffe587, #ffbd66);
+      box-shadow: 0 7px 0 #dc8d3e;
+      color: #3e3652;
+      cursor: grab;
+      font-weight: 900;
+      text-align: center;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ticket-card-hanzi {
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+      font-size: 1.45rem;
+      line-height: 1.08;
+    }
+
+    .ticket-pinyin {
+      display: none;
+      font-size: 0.82rem;
+      color: #75617a;
+      margin-top: 3px;
+    }
+
+    .ticket-card.pinyin-visible .ticket-pinyin {
+      display: block;
+    }
+
+    .pinyin-toggle {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 7px;
+      border: 0;
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: rgba(255, 255, 255, 0.82);
+      color: #65516f;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .ticket-card.selected {
+      outline: 4px solid #fff;
+      transform: translateY(-4px) rotate(-2deg);
+    }
+
+    .ticket-card.used {
+      opacity: 0.35;
+      cursor: default;
+      transform: scale(0.94);
+    }
+
+    .movie-message {
+      min-height: 28px;
+      margin: 12px 0 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .movie-message.good {
+      color: #21814d;
+    }
+
+    .movie-message.try {
+      color: #cf4151;
+    }
+
+    .ticket-board {
+      padding: 16px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .final-ticket {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #fff;
+      text-align: center;
+      font-weight: 900;
+      color: #e45168;
+      box-shadow: 0 9px 18px rgba(31, 30, 68, 0.12);
+    }
+
+    .pinyin-panel {
+      background:
+        radial-gradient(ellipse at 15% 24%, rgba(255, 255, 255, 0.88) 0 58px, transparent 60px),
+        radial-gradient(ellipse at 24% 27%, rgba(255, 255, 255, 0.82) 0 46px, transparent 48px),
+        radial-gradient(ellipse at 78% 18%, rgba(255, 255, 255, 0.78) 0 62px, transparent 64px),
+        linear-gradient(180deg, #8ed9ff 0%, #cdefff 58%, #eaf9ff 100%);
+      color: #27405f;
+    }
+
+    .pinyin-panel::before,
+    .pinyin-panel::after {
+      width: 120px;
+      height: 70px;
+      top: 80px;
+      border-radius: 60px;
+      background:
+        radial-gradient(ellipse at 28% 55%, #fff 0 26px, transparent 27px),
+        radial-gradient(ellipse at 58% 45%, #fff 0 38px, transparent 39px),
+        radial-gradient(ellipse at 82% 58%, #fff 0 24px, transparent 25px);
+      box-shadow: none;
+      opacity: 0.72;
+    }
+
+    .pinyin-panel::before {
+      left: 28px;
+      transform: none;
+    }
+
+    .pinyin-panel::after {
+      right: 34px;
+      transform: none;
+    }
+
+    .pinyin-panel h1 {
+      color: #2965b5;
+      text-shadow: 3px 3px 0 #fff;
+      font-size: clamp(2rem, 5vw, 3.9rem);
+    }
+
+    .pinyin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 26px 0 14px;
+    }
+
+    .pinyin-stage {
+      position: relative;
+      min-height: 430px;
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.44);
+      border: 3px solid rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+      box-shadow: inset 0 -26px 0 rgba(115, 199, 125, 0.18);
+    }
+
+    .pinyin-task {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .pinyin-instruction {
+      margin: 0;
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      font-weight: 900;
+      color: #5d6d8a;
+    }
+
+    .pinyin-hanzi {
+      margin: 8px auto 6px;
+      font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+      font-size: clamp(4.2rem, 12vw, 8.5rem);
+      line-height: 1;
+      color: #173a72;
+      text-shadow: 4px 5px 0 rgba(255, 255, 255, 0.78);
+    }
+
+    .balloon-zone {
+      position: relative;
+      z-index: 2;
+      min-height: 210px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(130px, 1fr));
+      align-items: center;
+      gap: clamp(16px, 5vw, 54px);
+      width: min(680px, 100%);
+      margin: 8px auto 0;
+    }
+
+    .balloon {
+      position: relative;
+      width: min(230px, 42vw);
+      height: min(270px, 50vw);
+      min-width: 135px;
+      min-height: 170px;
+      margin: 0 auto;
+      border: 0;
+      border-radius: 50% 50% 46% 46%;
+      background:
+        radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.68) 0 18px, transparent 20px),
+        linear-gradient(160deg, #ff87b5, #ef4f87);
+      color: #fff;
+      box-shadow: inset -16px -24px 0 rgba(123, 33, 78, 0.12), 0 14px 26px rgba(37, 65, 108, 0.2);
+      cursor: pointer;
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      font-weight: 900;
+      text-shadow: 1px 2px 0 rgba(83, 48, 92, 0.22);
+      animation: floatBalloon 3.8s ease-in-out infinite;
+    }
+
+    .balloon:nth-child(2) {
+      background:
+        radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.68) 0 18px, transparent 20px),
+        linear-gradient(160deg, #77c6ff, #3b78db);
+      animation-delay: -1.2s;
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -34px;
+      width: 2px;
+      height: 44px;
+      background: rgba(87, 94, 126, 0.5);
+    }
+
+    .balloon::before {
+      content: "";
+      position: absolute;
+      left: calc(50% - 10px);
+      bottom: -10px;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 18px solid rgba(219, 77, 126, 0.95);
+    }
+
+    .balloon:nth-child(2)::before {
+      border-top-color: rgba(57, 113, 210, 0.95);
+    }
+
+    .balloon.pop {
+      animation: popBalloon 0.42s ease forwards;
+    }
+
+    .balloon.bad {
+      animation: shake 0.35s ease;
+      filter: grayscale(0.45) brightness(0.72);
+    }
+
+    @keyframes floatBalloon {
+      0%, 100% { transform: translate(0, 0) rotate(-2deg); }
+      35% { transform: translate(10px, -16px) rotate(3deg); }
+      70% { transform: translate(-8px, 8px) rotate(-3deg); }
+    }
+
+    @keyframes popBalloon {
+      0% { transform: scale(1); opacity: 1; }
+      55% { transform: scale(1.18); opacity: 0.8; }
+      100% { transform: scale(0.05); opacity: 0; }
+    }
+
+    .pinyin-message {
+      position: relative;
+      z-index: 2;
+      min-height: 34px;
+      margin: 16px 0 0;
+      text-align: center;
+      font-size: clamp(1.25rem, 3vw, 1.8rem);
+      font-weight: 900;
+    }
+
+    .pinyin-message.good {
+      color: #18864d;
+    }
+
+    .pinyin-message.try {
+      color: #ce4051;
+    }
+
+    .rocket-track {
+      position: relative;
+      z-index: 2;
+      margin: 26px auto 0;
+      width: min(760px, 100%);
+      height: 58px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+      box-shadow: inset 0 0 0 6px rgba(126, 205, 255, 0.18);
+    }
+
+    .rocket-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: linear-gradient(90deg, #b8f4c9, #ffe77d);
+      transition: width 0.45s ease;
+    }
+
+    .panda {
+      position: absolute;
+      left: 0%;
+      top: 50%;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid #25324a;
+      transform: translate(-2px, -50%);
+      transition: left 0.45s ease;
+      box-shadow: 0 7px 14px rgba(37, 50, 74, 0.2);
+    }
+
+    .panda::before,
+    .panda::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #25324a;
+    }
+
+    .panda::before { left: 10px; }
+    .panda::after { right: 10px; }
+
+    .panda span {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      width: 8px;
+      height: 5px;
+      border-radius: 50%;
+      background: #25324a;
+      transform: translateX(-50%);
+    }
+
+    .pinyin-finish {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 28px 12px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 12px 26px rgba(37, 65, 108, 0.18);
+    }
+
+    .pinyin-finish h2 {
+      margin: 0 0 12px;
+      color: #2965b5;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+    }
+
+    .bamboo {
+      position: fixed;
+      bottom: -8px;
+      width: 120px;
+      height: 230px;
+      pointer-events: none;
+      opacity: 0.42;
+      z-index: -1;
+    }
+
+    .bamboo.left {
+      left: 10px;
+    }
+
+    .bamboo.right {
+      right: 10px;
+      transform: scaleX(-1);
+    }
+
+    .bamboo span {
+      position: absolute;
+      bottom: 0;
+      width: 14px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(180deg, #74bf75 0 32px, #4fa45f 32px 36px);
+    }
+
+    .bamboo span:nth-child(1) { left: 42px; height: 220px; }
+    .bamboo span:nth-child(2) { left: 68px; height: 180px; transform: rotate(7deg); }
+    .bamboo span:nth-child(3) { left: 20px; height: 150px; transform: rotate(-8deg); }
+
+    @media (max-width: 760px) {
+      .panel {
+        border-radius: 22px;
+      }
+
+      .panel::before,
+      .panel::after {
+        width: 38px;
+        height: 52px;
+        top: 16px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .word-card {
+        min-height: 168px;
+      }
+
+      .top-bar {
+        justify-content: center;
+      }
+
+      .movie-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .ticket-board {
+        position: static;
+      }
+
+      .line,
+      .line.anna {
+        grid-template-columns: 54px minmax(0, 1fr);
+      }
+
+      .anna .avatar {
+        grid-column: 1;
+      }
+
+      .anna .bubble {
+        grid-column: 2;
+      }
+
+      .avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 0.88rem;
+      }
+
+      .blank {
+        min-width: 96px;
+      }
+
+      .pinyin-stage {
+        min-height: 520px;
+        padding: 14px;
+      }
+
+      .balloon-zone {
+        grid-template-columns: 1fr;
+        min-height: 330px;
+        gap: 22px;
+      }
+
+      .balloon {
+        width: min(220px, 72vw);
+        height: min(235px, 76vw);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bamboo left" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="bamboo right" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <main class="game">
+    <div class="unit-note">Повторение к Unit 7 учебника Discover China</div>
+    <div class="global-score" id="globalScorePanel">
+      <div class="score-line">
+        <span>Общие баллы</span>
+        <strong class="score-number" id="globalScoreNumber">0/100</strong>
+      </div>
+      <div class="score-stars" id="globalScoreStars">☆☆☆☆☆</div>
+      <div class="score-feedback" id="globalScoreFeedback">
+        <span class="zh">加油！</span> jiāyóu! — Начинаем!
+      </div>
+    </div>
+
+    <nav class="sheet-nav" aria-label="Выбор игры">
+      <button class="sheet-tab active" type="button" data-sheet-target="oddSheet">Лист 1: Найди лишнее</button>
+      <button class="sheet-tab" type="button" data-sheet-target="movieSheet">Лист 2: Поход в кино</button>
+      <button class="sheet-tab" type="button" data-sheet-target="pinyinSheet">Лист 3: Пиньинь</button>
+    </nav>
+
+    <section class="panel game-sheet" id="oddSheet" aria-live="polite">
+      <header>
+        <h1>Найди лишнее слово</h1>
+        <p class="subtitle">Выбери слово, которое не подходит к остальным</p>
+      </header>
+
+      <div id="playArea">
+        <div class="top-bar">
+          <div class="pill" id="taskNumber">Задание 1 из 8</div>
+          <div class="pill" id="scoreCounter">Очки: 0</div>
+        </div>
+
+        <div class="cards" id="cards"></div>
+
+        <div class="feedback">
+          <p class="message" id="message">Выбери одну карточку</p>
+          <p class="explanation" id="explanation"></p>
+          <div class="actions">
+            <button class="btn hidden" id="nextBtn" type="button">Следующее задание</button>
+            <button class="btn" id="oddRestartBtn" type="button">Начать заново</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="finish hidden" id="finishArea">
+        <h2>Игра завершена!</h2>
+        <p id="finalResult"></p>
+        <button class="btn" id="restartBtn" type="button">Начать заново</button>
+      </div>
+    </section>
+
+    <section class="panel movie-panel game-sheet hidden" id="movieSheet" aria-live="polite">
+      <header class="cinema-sign">
+        <h1>Поход в кино</h1>
+        <p class="subtitle">去看电影</p>
+      </header>
+
+      <div class="movie-top">
+        <div class="pill" id="movieProgress">Прогресс: 0/6</div>
+        <button class="btn sound-btn" id="soundToggle" type="button">Звук: вкл.</button>
+      </div>
+
+      <div class="movie-layout">
+        <div>
+          <section class="dialogue-stage" id="dialogueStage">
+            <div class="line yongmin">
+              <div class="avatar">永民</div>
+              <div class="bubble"><span class="speaker">永民：</span>星期一去 <span class="blank" data-blank="blank1">1</span>，好吗？</div>
+            </div>
+            <div class="line anna">
+              <div class="avatar">安娜</div>
+              <div class="bubble"><span class="speaker">安娜：</span>星期一是几号？</div>
+            </div>
+            <div class="line yongmin">
+              <div class="avatar">永民</div>
+              <div class="bubble"><span class="speaker">永民：</span>星期一是二十号。</div>
+            </div>
+            <div class="line anna">
+              <div class="avatar">安娜</div>
+              <div class="bubble"><span class="speaker">安娜：</span>好，我 <span class="blank" data-blank="blank2">2</span>。我们看什么电影？</div>
+            </div>
+            <div class="line yongmin">
+              <div class="avatar">永民</div>
+              <div class="bubble"><span class="speaker">永民：</span>你喜欢美国电影吗？</div>
+            </div>
+            <div class="line anna">
+              <div class="avatar">安娜</div>
+              <div class="bubble"><span class="speaker">安娜：</span>我很喜欢。</div>
+            </div>
+            <div class="line yongmin">
+              <div class="avatar">永民</div>
+              <div class="bubble"><span class="speaker">永民：</span><span class="blank" data-blank="blank3">3</span>。我们看 New York 1982，怎么样？</div>
+            </div>
+            <div class="line anna">
+              <div class="avatar">安娜</div>
+              <div class="bubble"><span class="speaker">安娜：</span>好。<span class="blank" data-blank="blank4">4</span>？</div>
+            </div>
+            <div class="line yongmin">
+              <div class="avatar">永民</div>
+              <div class="bubble"><span class="speaker">永民：</span><span class="blank" data-blank="blank5">5</span> 九点半，可以吗？</div>
+            </div>
+            <div class="line anna">
+              <div class="avatar">安娜</div>
+              <div class="bubble"><span class="speaker">安娜：</span>没问题。星期一九点在电影院 <span class="blank" data-blank="blank6">6</span> 见。</div>
+            </div>
+          </section>
+
+        </div>
+
+        <aside class="ticket-board">
+          <section class="word-bank">
+            <p class="bank-title">Банк слов: перетащи билет или выбери карточку кликом</p>
+            <div class="bank-cards" id="movieWordBank"></div>
+            <p class="movie-message" id="movieMessage">Помоги героям восстановить разговор.</p>
+          </section>
+          <div class="final-ticket hidden" id="movieFinal">
+            <span class="zh">任务完成！</span>Результат сохранён.<br>
+            <span class="zh">看电影 · 有时间 · 喜欢</span><br>
+            <span class="zh">几点 · 晚上 · 门口</span><br>
+            <span class="zh">一起 / 自己 · 没有时间 · 不喜欢</span>
+          </div>
+          <div class="actions">
+            <button class="btn" id="movieRestartBtn" type="button">Начать заново</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel pinyin-panel game-sheet hidden" id="pinyinSheet" aria-live="polite">
+      <header>
+        <h1>Поймай правильный пиньинь</h1>
+        <p class="subtitle">Выбери правильный пиньинь на воздушном шарике</p>
+      </header>
+
+      <div class="pinyin-top">
+        <div class="pill" id="pinyinRound">Задание: 1/10</div>
+        <div class="pill" id="pinyinScore">Очки: 0</div>
+        <div class="pill" id="pinyinLives">Жизни: ♥♥♥</div>
+        <button class="btn sound-btn" id="pinyinSoundToggle" type="button">Звук: вкл.</button>
+      </div>
+
+      <div class="pinyin-stage">
+        <div id="pinyinPlayArea">
+          <div class="pinyin-task">
+            <p class="pinyin-instruction">Выбери правильный пиньинь</p>
+            <div class="pinyin-hanzi" id="pinyinHanzi">退出</div>
+          </div>
+
+          <div class="balloon-zone" id="balloonZone"></div>
+          <p class="pinyin-message" id="pinyinMessage">Поймай правильный шарик!</p>
+
+          <div class="rocket-track" aria-label="Прогресс">
+            <div class="rocket-fill" id="pinyinFill"></div>
+            <div class="panda" id="pinyinPanda" aria-hidden="true"><span></span></div>
+          </div>
+        </div>
+
+        <div class="pinyin-finish hidden" id="pinyinFinish">
+          <h2 id="pinyinFinishTitle"><span class="zh">拼音小专家！</span></h2>
+          <p id="pinyinFinalText"></p>
+          <button class="btn" id="pinyinRestartBtn" type="button">Играть снова</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /*
+      Учителю: чтобы изменить игру, замените слова, oddIndex и explanation.
+      oddIndex - номер лишней карточки, начиная с 0:
+      0 - первая карточка, 1 - вторая, 2 - третья.
+    */
+    const tasks = [
+      {
+        words: [
+          { hanzi: "跑步", pinyin: "pǎobù", ru: "бегать" },
+          { hanzi: "听音乐", pinyin: "tīng yīnyuè", ru: "слушать музыку" },
+          { hanzi: "打篮球", pinyin: "dǎ lánqiú", ru: "играть в баскетбол" }
+        ],
+        oddIndex: 1,
+        explanation: "跑步 и 打篮球 — это спорт, а 听音乐 — другое действие."
+      },
+      {
+        words: [
+          { hanzi: "记者", pinyin: "jìzhě", ru: "журналист" },
+          { hanzi: "爷爷", pinyin: "yéye", ru: "дедушка" },
+          { hanzi: "奶奶", pinyin: "nǎinai", ru: "бабушка" }
+        ],
+        oddIndex: 0,
+        explanation: "爷爷 и 奶奶 — это члены семьи, а 记者 — профессия."
+      },
+      {
+        words: [
+          { hanzi: "博客", pinyin: "bókè", ru: "блог" },
+          { hanzi: "电影", pinyin: "diànyǐng", ru: "фильм" },
+          { hanzi: "电子邮件", pinyin: "diànzǐ yóujiàn", ru: "электронная почта" }
+        ],
+        oddIndex: 1,
+        explanation: "博客 и 电子邮件 связаны с интернетом и сообщениями, а 电影 — фильм."
+      },
+      {
+        words: [
+          { hanzi: "上午", pinyin: "shàngwǔ", ru: "утро" },
+          { hanzi: "晚上", pinyin: "wǎnshang", ru: "вечер" },
+          { hanzi: "明天", pinyin: "míngtiān", ru: "завтра" }
+        ],
+        oddIndex: 2,
+        explanation: "上午 и 晚上 — части дня, а 明天 — следующий день."
+      },
+      {
+        words: [
+          { hanzi: "到", pinyin: "dào", ru: "прибывать" },
+          { hanzi: "一起", pinyin: "yìqǐ", ru: "вместе" },
+          { hanzi: "见", pinyin: "jiàn", ru: "видеть" }
+        ],
+        oddIndex: 1,
+        explanation: "到 и 见 — глаголы, а 一起 — слово со значением «вместе»."
+      },
+      {
+        words: [
+          { hanzi: "唱歌", pinyin: "chànggē", ru: "петь" },
+          { hanzi: "中文", pinyin: "Zhōngwén", ru: "китайский язык" },
+          { hanzi: "英语", pinyin: "Yīngyǔ", ru: "английский язык" }
+        ],
+        oddIndex: 0,
+        explanation: "中文 и 英语 — языки, а 唱歌 — действие."
+      },
+      {
+        words: [
+          { hanzi: "晚饭", pinyin: "wǎnfàn", ru: "ужин" },
+          { hanzi: "中餐", pinyin: "Zhōngcān", ru: "китайская еда" },
+          { hanzi: "日本菜", pinyin: "Rìběn cài", ru: "японская кухня" }
+        ],
+        oddIndex: 2,
+        explanation: "晚饭 и 中餐 связаны с едой на китайском, а 日本菜 — японская кухня."
+      },
+      {
+        words: [
+          { hanzi: "写", pinyin: "xiě", ru: "писать" },
+          { hanzi: "听", pinyin: "tīng", ru: "слушать" },
+          { hanzi: "酷", pinyin: "kù", ru: "крутой" }
+        ],
+        oddIndex: 2,
+        explanation: "写 и 听 — действия, а 酷 — прилагательное."
+      }
+    ];
+
+    const cardsEl = document.getElementById("cards");
+    const taskNumberEl = document.getElementById("taskNumber");
+    const scoreCounterEl = document.getElementById("scoreCounter");
+    const messageEl = document.getElementById("message");
+    const explanationEl = document.getElementById("explanation");
+    const nextBtn = document.getElementById("nextBtn");
+    const oddRestartBtn = document.getElementById("oddRestartBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const playArea = document.getElementById("playArea");
+    const finishArea = document.getElementById("finishArea");
+    const finalResultEl = document.getElementById("finalResult");
+    const globalScorePanel = document.getElementById("globalScorePanel");
+    const globalScoreNumber = document.getElementById("globalScoreNumber");
+    const globalScoreStars = document.getElementById("globalScoreStars");
+    const globalScoreFeedback = document.getElementById("globalScoreFeedback");
+
+    const scorePlan = {
+      odd: [4, 4, 4, 4, 4, 4, 4, 4],
+      movie: [5, 5, 5, 5, 5, 5],
+      pinyin: [4, 4, 4, 4, 4, 4, 4, 4, 3, 3]
+    };
+
+    let currentTaskIndex = 0;
+    let score = 0;
+    let oddPoints = 0;
+    let moviePoints = 0;
+    let pinyinPoints = 0;
+    let answeredCorrectly = false;
+
+    function getTotalScore() {
+      return Math.min(100, oddPoints + moviePoints + pinyinPoints);
+    }
+
+    function getScoreFeedback(total) {
+      if (total >= 90) {
+        return {
+          emoji: "🏆",
+          text: '<span class="zh">太棒了！</span> tài bàng le! — Великолепно!'
+        };
+      }
+
+      if (total >= 70) {
+        return {
+          emoji: "🌟",
+          text: '<span class="zh">很好，继续加油！</span> hěn hǎo, jìxù jiāyóu! — Очень хорошо, продолжай!'
+        };
+      }
+
+      return {
+        emoji: "💪",
+        text: '<span class="zh">加油，再试一次！</span> jiāyóu, zài shì yí cì! — Давай, попробуй ещё раз!'
+      };
+    }
+
+    function updateGlobalScore(animate = false) {
+      const total = getTotalScore();
+      const filledStars = Math.round(total / 20);
+      const feedback = getScoreFeedback(total);
+
+      globalScoreNumber.textContent = `${total}/100`;
+      globalScoreStars.textContent = `${"★".repeat(filledStars)}${"☆".repeat(5 - filledStars)}`;
+      globalScoreFeedback.innerHTML = `${feedback.emoji} ${feedback.text}`;
+
+      if (animate) {
+        globalScorePanel.classList.remove("flash");
+        void globalScorePanel.offsetWidth;
+        globalScorePanel.classList.add("flash");
+      }
+    }
+
+    function scoreSummaryHtml() {
+      const total = getTotalScore();
+      const feedback = getScoreFeedback(total);
+      return `Общие баллы: ${total}/100.<br>${feedback.emoji} ${feedback.text}`;
+    }
+
+    function renderTask() {
+      const task = tasks[currentTaskIndex];
+
+      answeredCorrectly = false;
+      cardsEl.innerHTML = "";
+      taskNumberEl.textContent = `Задание ${currentTaskIndex + 1} из ${tasks.length}`;
+      scoreCounterEl.textContent = `Баллы листа: ${oddPoints}/32`;
+      messageEl.textContent = "Выбери одну карточку";
+      messageEl.className = "message";
+      explanationEl.textContent = "";
+      nextBtn.classList.add("hidden");
+
+      task.words.forEach((word, index) => {
+        const card = document.createElement("div");
+        card.className = "word-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `Выбрать ${word.hanzi}`);
+        card.innerHTML = `
+          <div class="hanzi">${word.hanzi}</div>
+          <div class="hint-box" aria-hidden="true">
+            <div class="pinyin">${word.pinyin}</div>
+            <div class="ru">${word.ru}</div>
+          </div>
+          <button class="hint-toggle" type="button">Показать подсказку</button>
+        `;
+
+        card.addEventListener("click", () => checkAnswer(card, index));
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            checkAnswer(card, index);
+          }
+        });
+
+        const hintButton = card.querySelector(".hint-toggle");
+        hintButton.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const isVisible = card.classList.toggle("hint-visible");
+          card.querySelector(".hint-box").setAttribute("aria-hidden", String(!isVisible));
+          hintButton.textContent = isVisible ? "Скрыть подсказку" : "Показать подсказку";
+        });
+
+        cardsEl.appendChild(card);
+      });
+    }
+
+    function checkAnswer(card, selectedIndex) {
+      if (answeredCorrectly || card.classList.contains("disabled")) return;
+
+      const task = tasks[currentTaskIndex];
+
+      card.classList.remove("wrong");
+      void card.offsetWidth;
+
+      if (selectedIndex === task.oddIndex) {
+        answeredCorrectly = true;
+        score += 1;
+        oddPoints += scorePlan.odd[currentTaskIndex];
+        scoreCounterEl.textContent = `Баллы листа: ${oddPoints}/32`;
+        updateGlobalScore(true);
+        card.classList.add("correct");
+        card.classList.add("hint-visible");
+        card.querySelector(".hint-box").setAttribute("aria-hidden", "false");
+        card.querySelector(".hint-toggle").textContent = "Скрыть подсказку";
+        messageEl.textContent = "Верно!";
+        messageEl.className = "message good";
+        explanationEl.textContent = task.explanation;
+        nextBtn.classList.remove("hidden");
+        disableCards();
+      } else {
+        card.classList.add("wrong");
+        answeredCorrectly = true;
+        messageEl.textContent = "Неверно. Попробуй улучшить результат в новом прохождении.";
+        messageEl.className = "message try";
+        explanationEl.textContent = task.explanation;
+        nextBtn.classList.remove("hidden");
+        disableCards();
+      }
+    }
+
+    function disableCards() {
+      document.querySelectorAll(".word-card").forEach((card) => {
+        card.classList.add("disabled");
+        card.setAttribute("aria-disabled", "true");
+      });
+    }
+
+    function showNextTask() {
+      currentTaskIndex += 1;
+
+      if (currentTaskIndex >= tasks.length) {
+        showFinishScreen();
+      } else {
+        renderTask();
+      }
+    }
+
+    function showFinishScreen() {
+      playArea.classList.add("hidden");
+      finishArea.classList.remove("hidden");
+      finalResultEl.innerHTML = `Твой результат: ${score} правильных ответов из ${tasks.length}.<br>${scoreSummaryHtml()}`;
+    }
+
+    function restartGame() {
+      currentTaskIndex = 0;
+      score = 0;
+      oddPoints = 0;
+      updateGlobalScore();
+      playArea.classList.remove("hidden");
+      finishArea.classList.add("hidden");
+      renderTask();
+    }
+
+    nextBtn.addEventListener("click", showNextTask);
+    oddRestartBtn.addEventListener("click", restartGame);
+    restartBtn.addEventListener("click", restartGame);
+
+    document.querySelectorAll(".sheet-tab").forEach((tabButton) => {
+      tabButton.addEventListener("click", () => {
+        document.querySelectorAll(".sheet-tab").forEach((button) => button.classList.remove("active"));
+        document.querySelectorAll(".game-sheet").forEach((sheet) => sheet.classList.add("hidden"));
+        tabButton.classList.add("active");
+        document.getElementById(tabButton.dataset.sheetTarget).classList.remove("hidden");
+      });
+    });
+
+    /*
+      Игра 2. Учителю: здесь удобно менять пропуски и правильные ответы.
+      Ключ blank1, blank2 и т.д. должен совпадать с data-blank в HTML-диалоге.
+    */
+    const answers = {
+      "blank1": "看电影",
+      "blank2": "有时间",
+      "blank3": "太好了",
+      "blank4": "几点",
+      "blank5": "晚上",
+      "blank6": "门口"
+    };
+
+    const movieWords = [
+      { hanzi: "晚上", pinyin: "wǎnshang" },
+      { hanzi: "门口", pinyin: "ménkǒu" },
+      { hanzi: "太好了", pinyin: "tài hǎo le" },
+      { hanzi: "几点", pinyin: "jǐ diǎn" },
+      { hanzi: "有时间", pinyin: "yǒu shíjiān" },
+      { hanzi: "看电影", pinyin: "kàn diànyǐng" }
+    ];
+
+    const ticketParts = {
+      blank1: { part: "filmPlan", text: "看电影 / 去看电影" },
+      blank2: { part: "freeTime", text: "有时间 / 没有时间" },
+      blank3: { part: "filmName", text: "喜欢 / 不喜欢 / 太好了" },
+      blank4: { part: "timeQuestion", text: "几点？" },
+      blank5: { part: "time", text: "晚上" },
+      blank6: { part: "meetingPlace", text: "门口；一起 / 自己" }
+    };
+
+    const movieWordBankEl = document.getElementById("movieWordBank");
+    const movieProgressEl = document.getElementById("movieProgress");
+    const movieMessageEl = document.getElementById("movieMessage");
+    const movieFinalEl = document.getElementById("movieFinal");
+    const movieRestartBtn = document.getElementById("movieRestartBtn");
+    const soundToggleBtn = document.getElementById("soundToggle");
+    const blanks = Array.from(document.querySelectorAll(".blank"));
+
+    let selectedMovieWord = null;
+    let movieProgress = 0;
+    let movieAttempts = 0;
+    let movieAnsweredBlanks = new Set();
+    let soundEnabled = true;
+    let audioContext = null;
+
+    function shuffle(items) {
+      const result = [...items];
+      for (let index = result.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
+      }
+      return result;
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+
+      audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioContext.currentTime;
+
+      function tone(frequency, start, duration, gainValue) {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.02);
+      }
+
+      if (type === "correct") {
+        tone(660, now, 0.16, 0.12);
+        tone(880, now + 0.12, 0.18, 0.1);
+      } else if (type === "wrong") {
+        tone(180, now, 0.18, 0.1);
+      } else {
+        tone(523, now, 0.14, 0.1);
+        tone(659, now + 0.12, 0.14, 0.1);
+        tone(784, now + 0.24, 0.2, 0.12);
+      }
+    }
+
+    function markCurrentBlank() {
+      blanks.forEach((blank) => {
+        blank.classList.toggle("ready", !movieAnsweredBlanks.has(blank.dataset.blank));
+      });
+    }
+
+    function renderMovieWordBank() {
+      movieWordBankEl.innerHTML = "";
+
+      shuffle(movieWords).forEach((word) => {
+        const card = document.createElement("div");
+        card.className = "ticket-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `Выбрать ${word.hanzi}`);
+        card.draggable = true;
+        card.dataset.word = word.hanzi;
+        card.innerHTML = `
+          <div class="ticket-card-hanzi">${word.hanzi}</div>
+          <div class="ticket-pinyin" aria-hidden="true">${word.pinyin}</div>
+          <button class="pinyin-toggle" type="button">Пиньинь</button>
+        `;
+
+        card.addEventListener("click", () => selectMovieCard(card));
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectMovieCard(card);
+          }
+        });
+        card.addEventListener("dragstart", (event) => {
+          if (card.classList.contains("used")) {
+            event.preventDefault();
+            return;
+          }
+          event.dataTransfer.setData("text/plain", word.hanzi);
+        });
+
+        const pinyinButton = card.querySelector(".pinyin-toggle");
+        pinyinButton.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const isVisible = card.classList.toggle("pinyin-visible");
+          card.querySelector(".ticket-pinyin").setAttribute("aria-hidden", String(!isVisible));
+          pinyinButton.textContent = isVisible ? "Скрыть" : "Пиньинь";
+        });
+
+        movieWordBankEl.appendChild(card);
+      });
+    }
+
+    function selectMovieCard(card) {
+      if (card.classList.contains("used")) return;
+
+      document.querySelectorAll(".ticket-card").forEach((item) => item.classList.remove("selected"));
+      card.classList.add("selected");
+      selectedMovieWord = card.dataset.word;
+      movieMessageEl.textContent = `Выбрано: ${selectedMovieWord}. Теперь нажми на пропуск.`;
+      movieMessageEl.className = "movie-message";
+    }
+
+    function tryMovieAnswer(blank, word) {
+      const blankId = blank.dataset.blank;
+
+      if (movieAnsweredBlanks.has(blankId)) {
+        movieMessageEl.textContent = "Этот пропуск уже отвечен. Выбери другой пропуск.";
+        movieMessageEl.className = "movie-message try";
+        return;
+      }
+
+      blank.classList.remove("wrong");
+      void blank.offsetWidth;
+
+      if (answers[blankId] === word) {
+        blank.textContent = word;
+        blank.classList.remove("ready");
+        blank.classList.add("correct");
+        movieAnsweredBlanks.add(blankId);
+        movieAttempts += 1;
+        moviePoints += scorePlan.movie[Number(blankId.replace("blank", "")) - 1];
+        movieProgress += 1;
+        movieProgressEl.textContent = `Прогресс: ${movieAttempts}/6`;
+        movieMessageEl.textContent = "Верно!";
+        movieMessageEl.className = "movie-message good";
+        updateGlobalScore(true);
+        setUsedMovieCard(word);
+        revealTicketPart(blankId);
+        showStar(blank);
+        playSound("correct");
+        selectedMovieWord = null;
+
+        if (movieAttempts === Object.keys(answers).length) {
+          finishMovieGame();
+        } else {
+          markCurrentBlank();
+        }
+      } else {
+        movieAnsweredBlanks.add(blankId);
+        movieAttempts += 1;
+        blank.classList.remove("ready");
+        blank.classList.add("wrong");
+        blank.textContent = "✕";
+        movieProgressEl.textContent = `Прогресс: ${movieAttempts}/6`;
+        movieMessageEl.textContent = "Неверно. Этот пропуск уже нельзя изменить.";
+        movieMessageEl.className = "movie-message try";
+        selectedMovieWord = null;
+        document.querySelectorAll(".ticket-card").forEach((item) => item.classList.remove("selected"));
+        playSound("wrong");
+
+        if (movieAttempts === Object.keys(answers).length) {
+          finishMovieGame();
+        } else {
+          markCurrentBlank();
+        }
+      }
+    }
+
+    function setUsedMovieCard(word) {
+      const card = document.querySelector(`.ticket-card[data-word="${word}"]`);
+      if (!card) return;
+
+      card.classList.remove("selected");
+      card.classList.add("used");
+      card.setAttribute("aria-disabled", "true");
+      card.tabIndex = -1;
+      card.draggable = false;
+    }
+
+    function revealTicketPart(blankId) {
+      const part = ticketParts[blankId];
+      const row = document.querySelector(`[data-part="${part.part}"]`);
+      if (!row) return;
+      row.querySelector(".ticket-value").textContent = part.text;
+      row.classList.add("revealed");
+    }
+
+    function showStar(blank) {
+      const star = document.createElement("span");
+      star.className = "star-pop";
+      star.textContent = "★";
+      blank.insertAdjacentElement("afterend", star);
+      setTimeout(() => star.remove(), 750);
+    }
+
+    function finishMovieGame() {
+      movieFinalEl.classList.remove("hidden");
+      movieMessageEl.innerHTML = `<span class="zh">任务完成！</span>Попытки завершены.<br>${scoreSummaryHtml()}`;
+      movieMessageEl.className = "movie-message good";
+      playSound("finish");
+    }
+
+    function restartMovieGame() {
+      movieProgress = 0;
+      movieAttempts = 0;
+      movieAnsweredBlanks = new Set();
+      moviePoints = 0;
+      selectedMovieWord = null;
+      updateGlobalScore();
+      movieProgressEl.textContent = "Прогресс: 0/6";
+      movieMessageEl.textContent = "Помоги героям восстановить разговор.";
+      movieMessageEl.className = "movie-message";
+      movieFinalEl.classList.add("hidden");
+
+      blanks.forEach((blank, index) => {
+        blank.textContent = String(index + 1);
+        blank.className = "blank";
+      });
+
+      document.querySelectorAll(".ticket-row").forEach((row) => {
+        row.classList.remove("revealed");
+        row.querySelector(".ticket-value").textContent = "?";
+      });
+
+      renderMovieWordBank();
+      markCurrentBlank();
+    }
+
+    blanks.forEach((blank) => {
+      blank.addEventListener("dragover", (event) => event.preventDefault());
+      blank.addEventListener("drop", (event) => {
+        event.preventDefault();
+        const word = event.dataTransfer.getData("text/plain");
+        if (word) tryMovieAnswer(blank, word);
+      });
+      blank.addEventListener("click", () => {
+        if (!selectedMovieWord) {
+          movieMessageEl.textContent = "Сначала выбери карточку из банка слов.";
+          movieMessageEl.className = "movie-message try";
+          return;
+        }
+        tryMovieAnswer(blank, selectedMovieWord);
+      });
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? "Звук: вкл." : "Звук: выкл.";
+      pinyinSoundToggle.textContent = soundEnabled ? "Звук: вкл." : "Звук: выкл.";
+    });
+
+    movieRestartBtn.addEventListener("click", restartMovieGame);
+
+    /*
+      Игра 3. Учителю: чтобы заменить задания, меняйте hanzi, correct и wrong.
+      В каждом раунде правильный и неправильный шарик перемешиваются автоматически.
+    */
+    const pinyinTasks = [
+      { hanzi: "退出", correct: "tuìchū", wrong: "tuìqū" },
+      { hanzi: "看书", correct: "kàn shū", wrong: "kàn xū" },
+      { hanzi: "动物", correct: "dòngwù", wrong: "dòngyù" },
+      { hanzi: "护士", correct: "hùshi", wrong: "qùshi" },
+      { hanzi: "公寓", correct: "gōngyù", wrong: "gōngxù" },
+      { hanzi: "很酷", correct: "hěn kù", wrong: "hěn qù" },
+      { hanzi: "厨房", correct: "chúfáng", wrong: "qúfáng" },
+      { hanzi: "不好", correct: "bù hǎo", wrong: "xù hǎo" },
+      { hanzi: "马路", correct: "mǎlù", wrong: "mǎlǜ" },
+      { hanzi: "五天", correct: "wǔ tiān", wrong: "yǔ tiān" }
+    ];
+
+    const pinyinRoundEl = document.getElementById("pinyinRound");
+    const pinyinScoreEl = document.getElementById("pinyinScore");
+    const pinyinLivesEl = document.getElementById("pinyinLives");
+    const pinyinHanziEl = document.getElementById("pinyinHanzi");
+    const balloonZoneEl = document.getElementById("balloonZone");
+    const pinyinMessageEl = document.getElementById("pinyinMessage");
+    const pinyinFillEl = document.getElementById("pinyinFill");
+    const pinyinPandaEl = document.getElementById("pinyinPanda");
+    const pinyinPlayAreaEl = document.getElementById("pinyinPlayArea");
+    const pinyinFinishEl = document.getElementById("pinyinFinish");
+    const pinyinFinishTitleEl = document.getElementById("pinyinFinishTitle");
+    const pinyinFinalTextEl = document.getElementById("pinyinFinalText");
+    const pinyinRestartBtn = document.getElementById("pinyinRestartBtn");
+    const pinyinSoundToggle = document.getElementById("pinyinSoundToggle");
+
+    let pinyinIndex = 0;
+    let pinyinScore = 0;
+    let pinyinLives = 3;
+    let pinyinErrors = 0;
+    let pinyinWaiting = false;
+
+    function renderPinyinTask() {
+      const task = pinyinTasks[pinyinIndex];
+      pinyinWaiting = false;
+      pinyinHanziEl.textContent = task.hanzi;
+      pinyinRoundEl.textContent = `Задание: ${pinyinIndex + 1}/${pinyinTasks.length}`;
+      pinyinScoreEl.textContent = `Баллы листа: ${pinyinScore}/38`;
+      pinyinLivesEl.textContent = `Жизни: ${"♥".repeat(pinyinLives)}${"♡".repeat(3 - pinyinLives)}`;
+      pinyinMessageEl.textContent = "Поймай правильный шарик!";
+      pinyinMessageEl.className = "pinyin-message";
+      balloonZoneEl.innerHTML = "";
+
+      const variants = shuffle([
+        { text: task.correct, correct: true },
+        { text: task.wrong, correct: false }
+      ]);
+
+      variants.forEach((variant) => {
+        const balloon = document.createElement("button");
+        balloon.className = "balloon";
+        balloon.type = "button";
+        balloon.textContent = variant.text;
+        balloon.style.animationDuration = `${3.5 + Math.random() * 1.1}s`;
+        balloon.addEventListener("click", () => choosePinyinBalloon(balloon, variant.correct));
+        balloonZoneEl.appendChild(balloon);
+      });
+
+      updatePinyinProgress();
+    }
+
+    function choosePinyinBalloon(balloon, isCorrect) {
+      if (pinyinWaiting) return;
+
+      if (isCorrect) {
+        pinyinWaiting = true;
+        pinyinScore += scorePlan.pinyin[pinyinIndex];
+        pinyinPoints = pinyinScore;
+        pinyinScoreEl.textContent = `Баллы листа: ${pinyinScore}/38`;
+        updateGlobalScore(true);
+        balloon.classList.add("pop");
+        pinyinMessageEl.textContent = "Верно!";
+        pinyinMessageEl.className = "pinyin-message good";
+        showPinyinStars(balloon);
+        playSound("correct");
+
+        setTimeout(() => {
+          pinyinIndex += 1;
+          if (pinyinIndex >= pinyinTasks.length) {
+            finishPinyinGame(true);
+          } else {
+            renderPinyinTask();
+          }
+        }, 760);
+      } else {
+        pinyinWaiting = true;
+        pinyinLives -= 1;
+        pinyinErrors += 1;
+        pinyinLivesEl.textContent = `Жизни: ${"♥".repeat(Math.max(0, pinyinLives))}${"♡".repeat(3 - Math.max(0, pinyinLives))}`;
+        balloon.classList.remove("bad");
+        void balloon.offsetWidth;
+        balloon.classList.add("bad");
+        pinyinMessageEl.textContent = "Неверно. Следующее слово...";
+        pinyinMessageEl.className = "pinyin-message try";
+        playSound("wrong");
+
+        setTimeout(() => {
+          pinyinIndex += 1;
+          if (pinyinIndex >= pinyinTasks.length) {
+            finishPinyinGame(true);
+          } else {
+            renderPinyinTask();
+          }
+        }, 760);
+      }
+    }
+
+    function showPinyinStars(balloon) {
+      const star = document.createElement("span");
+      star.className = "star-pop";
+      star.textContent = "★";
+      balloon.insertAdjacentElement("afterend", star);
+      setTimeout(() => star.remove(), 760);
+    }
+
+    function updatePinyinProgress() {
+      const percent = (pinyinIndex / pinyinTasks.length) * 100;
+      pinyinFillEl.style.width = `${percent}%`;
+      pinyinPandaEl.style.left = `${Math.min(94, percent)}%`;
+    }
+
+    function finishPinyinGame(isWin) {
+      updatePinyinProgress();
+      pinyinFillEl.style.width = "100%";
+      pinyinPandaEl.style.left = "94%";
+      pinyinFinishTitleEl.innerHTML = '<span class="zh">拼音小专家！</span>Результат готов!';
+      pinyinFinalTextEl.innerHTML = `Баллы за лист: ${pinyinScore}/38. Ошибок: ${pinyinErrors}.<br>${scoreSummaryHtml()}`;
+      playSound("finish");
+
+      pinyinPlayAreaEl.classList.add("hidden");
+      pinyinFinishEl.classList.remove("hidden");
+    }
+
+    function restartPinyinGame() {
+      pinyinIndex = 0;
+      pinyinScore = 0;
+      pinyinPoints = 0;
+      pinyinLives = 3;
+      pinyinErrors = 0;
+      pinyinWaiting = false;
+      updateGlobalScore();
+      pinyinPlayAreaEl.classList.remove("hidden");
+      pinyinFinishEl.classList.add("hidden");
+      renderPinyinTask();
+    }
+
+    pinyinSoundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? "Звук: вкл." : "Звук: выкл.";
+      pinyinSoundToggle.textContent = soundEnabled ? "Звук: вкл." : "Звук: выкл.";
+    });
+
+    pinyinRestartBtn.addEventListener("click", restartPinyinGame);
+
+    renderTask();
+    restartMovieGame();
+    restartPinyinGame();
+  </script>
+</body>
+</html>
