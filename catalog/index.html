@@ -63,6 +63,41 @@ footer{background:var(--ink);color:#fffdec;padding:39px 0}footer .foot{display:f
 .header-inner{min-height:110px}
 @media(max-width:850px){.brand-wordmark-image{width:218px}}
 @media(max-width:590px){.header-inner{min-height:76px}.mandarin-mascot{width:43px;height:51px;background-size:164px 81px;background-position:-62px 0}.brand-wordmark-image{width:175px}.logo .brand-play-green{font-size:11px;padding:6px 7px}.logo{gap:3px}.header-cta{display:none}}
+
+/* Magical visual refresh — brand stickers, airy cards, subtle sparkles */
+.catalog{position:relative;overflow:hidden;padding-top:68px}
+.catalog>.shell{position:relative;z-index:1}
+.catalog-decor{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.magic-star,.magic-wand{position:absolute;object-fit:contain;opacity:.82}
+.magic-star-one{width:63px;height:63px;top:-35px;right:4%}
+.magic-star-two{width:57px;height:57px;top:118px;right:23%}
+.magic-wand{width:95px;height:110px;top:42px;right:-7%;transform:rotate(18deg)}
+.section-top h2.magic-heading,.callout h2.magic-heading{font-family:'Nunito',system-ui,sans-serif;font-weight:900;letter-spacing:-.055em;line-height:1.21;paint-order:stroke fill}
+.magic-heading .orange-word{color:#f3943c}
+.magic-heading .green-word{color:#91ae4d}
+.magic-heading .orange-word,.magic-heading .green-word{paint-order:stroke fill;-webkit-text-stroke:5px #fffdf5;text-shadow:0 2px 0 #fffdf5,2px 0 0 #fffdf5,-2px 0 0 #fffdf5}
+.magic-heading img{vertical-align:middle;width:57px;height:57px;object-fit:contain;margin-left:10px;transform:rotate(13deg)}
+.section-top h2{font-size:clamp(39px,5.1vw,69px)}
+.game-card{border:0;box-shadow:0 9px 22px #797f4017,0 1px 5px #747d3710;border-radius:22px}
+.game-card:hover{box-shadow:0 15px 32px #797f4028;transform:translateY(-4px)}
+.cover{height:185px}
+.cover:before{display:none}
+.cover-icon{display:flex;align-items:center;justify-content:center;width:108px;height:108px;font-size:56px;filter:none;transform:none;border-radius:50%;background:#fffcf0;box-shadow:0 5px 16px #303f2320}
+.cover-icon img{width:68px;height:68px;object-fit:contain}
+.cover-stamp{border:0;box-shadow:0 2px 7px #555b1920;padding:7px 12px}
+.corner{font-size:22px;right:20px;bottom:13px}
+.card-body{padding:22px 26px 26px}
+.card-body h3{font-size:clamp(22px,2.1vw,29px)}
+.count{border:0;box-shadow:0 3px 8px #747d3720}
+.filters input,.filters select{border:1.5px solid #cdd1a6}
+.callout{border:0;background:#f1f3cd;padding:35px 0}
+.callout-title{font-size:clamp(26px,3vw,39px)!important}
+.callout .btn{border:0;box-shadow:0 3px 12px #727d3820}
+footer{background:#f39841;color:#4f481c;padding:16px 0}
+footer small{opacity:1}footer .foot{font-size:13px}
+@media(min-width:1000px){.catalog-decor{z-index:-1}.magic-wand{right:1%}}
+@media(max-width:850px){.magic-wand{right:0;width:58px}.magic-star-two{right:5%;top:82px}.cover{height:170px}}
+@media(max-width:590px){.catalog{padding-top:45px}.magic-heading img{width:37px;height:37px;margin-left:3px}.magic-wand{display:none}.magic-star-one{width:43px;top:-25px;right:0}.magic-star-two{width:33px;top:85px;right:2%;opacity:.55}.magic-heading .orange-word,.magic-heading .green-word{-webkit-text-stroke:3px #fffdf5}.cover{height:150px}.cover-icon{width:82px;height:82px;font-size:45px}.cover-icon img{width:54px;height:54px}.card-body{padding:20px}.callout{padding:26px 0}footer{padding:13px 0}}
 </style>
 </head>
 <body>
@@ -75,13 +110,14 @@ footer{background:var(--ink);color:#fffdec;padding:39px 0}footer .foot{display:f
 <main>
 <div class="ribbon"><div class="ribbon-inner"><span>✦ Учиться с радостью</span><b>✳</b><span>Играть с пользой</span><b>✳</b><span>Влюбляться в китайский</span></div></div>
 <section class="catalog" id="catalog"><div class="shell">
-<div class="section-top"><div><div class="label">Мандаринский PLAY / 探索</div><h2>Выбирай и играй <span aria-hidden="true">✳</span></h2></div><span class="count" id="counter" aria-live="polite"></span></div>
+<div class="catalog-decor" aria-hidden="true"><img class="magic-star magic-star-one" src="./assets/star.webp" alt=""><img class="magic-star magic-star-two" src="./assets/sparkle.webp" alt=""><img class="magic-wand" src="./assets/wand.webp" alt=""></div>
+<div class="section-top"><div><div class="label">Мандаринский PLAY / 探索</div><h2 class="magic-heading"><span class="orange-word">Выбирай</span> <span class="green-word">и играй</span><img src="./assets/sparkle.webp" alt="" aria-hidden="true"></h2></div><span class="count" id="counter" aria-live="polite"></span></div>
 <div class="filters"><label class="input-wrap"><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Поиск</span><input id="search" type="search" placeholder="Найти игру или тему…" aria-label="Поиск по играм"></label>
 <select id="level" aria-label="Уровень"><option value="">Все уровни</option><option>Начальный</option><option>HSK 1</option><option>HSK 2</option><option>HSK 3</option><option>YCT</option></select>
 <select id="topic" aria-label="Тема"><option value="">Все темы</option><option>Лексика</option><option>Фонетика</option><option>Чтение</option></select></div>
 <div class="cards" id="games"></div><p class="empty" id="empty" hidden>По вашему запросу игр пока нет. Попробуйте другой фильтр.</p>
 </div></section>
-<section class="callout"><div class="shell callout-inner"><div><h2>Каждый урок может быть <em>волшебным!</em></h2><p>Больше материалов, презентаций и идей — на сайте «Мандаринский».</p></div><a class="btn" href="https://mandarinskii.ru/" target="_blank" rel="noopener noreferrer">ПЕРЕЙТИ НА САЙТ ↗</a></div></section>
+<section class="callout"><div class="shell callout-inner"><div><h2 class="magic-heading callout-title"><span class="orange-word">Каждый урок</span> может быть <span class="green-word">волшебным!</span></h2><p>Больше материалов, презентаций и идей — на сайте «Мандаринский».</p></div><a class="btn" href="https://mandarinskii.ru/" target="_blank" rel="noopener noreferrer">ПЕРЕЙТИ НА САЙТ ↗</a></div></section>
 </main>
 <footer><div class="shell foot"><a href="https://mandarinskii.ru/">mandarinskii ✳ PLAY</a><small>© 2026 Мандаринский · Сделано с любовью к китайскому языку</small></div></footer>
 <script>
@@ -100,7 +136,7 @@ function render(){
   const card=document.createElement("article");card.className="game-card";
   const cover=document.createElement("div");cover.className="cover "+g.cover;
   const stamp=document.createElement("span");stamp.className="cover-stamp";stamp.textContent=g.type;
-  const visual=document.createElement("span");visual.className="cover-icon";visual.textContent=g.emoji;
+  const visual=document.createElement("span");visual.className="cover-icon";if(g.cover==="hanzi"){const img=document.createElement("img");img.src="./assets/book.webp";img.alt="";img.loading="lazy";visual.append(img)}else{visual.textContent=g.emoji;}
   const corner=document.createElement("span");corner.className="corner";corner.textContent="✳";
   cover.append(stamp,visual,corner);
   const body=document.createElement("div");body.className="card-body";
