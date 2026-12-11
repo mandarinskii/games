@@ -1,0 +1,3679 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小象嘟嘟的一天 — книжная игра</title>
+  <style>
+    :root {
+      --yellow: #ffe45c;
+      --blue: #4fc3f7;
+      --green: #8ee66f;
+      --pink: #ff78ad;
+      --orange: #ffb347;
+      --ink: #253142;
+      --paper: #fffdf7;
+      --line: rgba(37, 49, 66, 0.16);
+      --shadow: 0 18px 42px rgba(44, 63, 83, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(255, 120, 173, 0.32) 0 9%, transparent 10%),
+        radial-gradient(circle at 88% 14%, rgba(79, 195, 247, 0.34) 0 12%, transparent 13%),
+        radial-gradient(circle at 18% 88%, rgba(142, 230, 111, 0.36) 0 11%, transparent 12%),
+        linear-gradient(135deg, #fff1a8, #fff8e9 42%, #eaf8ff 100%);
+      overflow-x: hidden;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1480px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 14px 0 24px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 3px solid #fff;
+      border-radius: 26px;
+      background: rgba(255, 253, 247, 0.9);
+      box-shadow: 0 12px 26px rgba(44, 63, 83, 0.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .progress-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 7px;
+      font-weight: 1000;
+      font-size: 15px;
+    }
+
+    .progress-track {
+      height: 16px;
+      overflow: hidden;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      background: #e6eff2;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--pink), var(--yellow), var(--green), var(--blue));
+      transition: width 0.3s ease;
+    }
+
+    .pill {
+      min-height: 44px;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 1000;
+      white-space: nowrap;
+      box-shadow: 0 8px 18px rgba(44, 63, 83, 0.12);
+    }
+
+    .star-bank {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .star-icon {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .flying-star {
+      position: fixed;
+      z-index: 100;
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      pointer-events: none;
+      animation: flyToBank 0.72s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes flyToBank {
+      to {
+        left: var(--to-x);
+        top: var(--to-y);
+        transform: scale(0.45) rotate(360deg);
+        opacity: 0.2;
+      }
+    }
+
+    .toggle-btn {
+      background: #fff;
+      border: 3px solid #fff;
+    }
+
+    .toggle-btn.active {
+      background: linear-gradient(135deg, var(--yellow), #ffffff);
+      color: #1f5a36;
+    }
+
+    .toggle-btn:not(.active) {
+      background: #eef3f5;
+      color: #7a8491;
+      box-shadow: inset 0 0 0 2px rgba(37, 49, 66, 0.08);
+    }
+
+    .is-hidden {
+      display: none;
+    }
+
+    .book-wrap {
+      position: relative;
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 34px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.6), transparent 8%, transparent 92%, rgba(0, 0, 0, 0.06)),
+        #fff8df;
+      box-shadow: var(--shadow);
+    }
+
+    .book {
+      position: relative;
+      overflow: hidden;
+      border: 8px solid #fff;
+      border-radius: 26px;
+      background: #fff;
+      min-height: 420px;
+      box-shadow: inset 0 0 0 1px rgba(37, 49, 66, 0.08);
+    }
+
+    .book::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, transparent 0 49.5%, rgba(0, 0, 0, 0.13) 50%, rgba(255, 255, 255, 0.5) 50.4%, transparent 51%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 22%, transparent 80%, rgba(0, 0, 0, 0.08));
+    }
+
+    .cover-mode .book {
+      max-width: min(820px, 100%);
+      margin: 0 auto;
+      background: #fff8cc;
+    }
+
+    .cover-mode .book::after,
+    .cover-mode .story-card,
+    .cover-mode .task-card,
+    .cover-mode #hotspots,
+    .cover-mode .teacher-panel {
+      display: none;
+    }
+
+    .cover-mode .page-img {
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #fff5bd;
+    }
+
+    .cover-start {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      z-index: 9;
+      transform: translateX(-50%);
+      min-width: min(310px, calc(100% - 44px));
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 15px 24px;
+      background: linear-gradient(135deg, var(--yellow), #fff7b0);
+      color: var(--ink);
+      font-size: clamp(20px, 2vw, 30px);
+      font-weight: 1000;
+      box-shadow: 0 16px 32px rgba(44, 63, 83, 0.24);
+    }
+
+    .cover-start:hover {
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    .cover-start:active {
+      transform: translateX(-50%) translateY(1px);
+    }
+
+    .page-img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #fff;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .turning .page-img {
+      opacity: 0.35;
+      transform: scale(0.985) rotateY(6deg);
+    }
+
+    .sticker {
+      position: absolute;
+      z-index: 4;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: rgba(255, 253, 247, 0.94);
+      box-shadow: 0 14px 30px rgba(44, 63, 83, 0.18);
+    }
+
+    .story-card {
+      top: 18px;
+      right: 18px;
+      width: min(390px, calc(100% - 36px));
+      padding: 10px 12px;
+      transform: rotate(1.2deg);
+    }
+
+    .story-card .zh-text,
+    .story-card .pinyin,
+    .story-card .translation {
+      display: none;
+    }
+
+    .reading-mode .story-card {
+      display: none;
+    }
+
+    .reading-mode .task-card {
+      top: 18px;
+      right: 18px;
+      left: auto;
+      bottom: auto;
+      width: min(560px, calc(100% - 36px));
+      transform: rotate(1deg);
+    }
+
+    .practice-mode .task-card {
+      position: relative;
+      left: auto;
+      right: auto;
+      bottom: auto;
+      top: auto;
+      width: auto;
+      margin: 10px;
+      transform: none;
+    }
+
+    .dinner-game-mode .page-img,
+    .dinner-game-mode .story-card,
+    .dinner-game-mode #hotspots,
+    .garden-game-mode .page-img,
+    .garden-game-mode .story-card,
+    .garden-game-mode #hotspots,
+    .final-check-mode .page-img,
+    .final-check-mode .story-card,
+    .final-check-mode #hotspots,
+    .park-shop-mode .page-img,
+    .park-shop-mode .story-card,
+    .park-shop-mode #hotspots {
+      display: none;
+    }
+
+    .dinner-game-mode .task-card,
+    .garden-game-mode .task-card,
+    .final-check-mode .task-card,
+    .park-shop-mode .task-card {
+      margin: 0;
+      border-radius: 28px;
+      box-shadow: none;
+    }
+
+    .chapter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--yellow);
+      font-weight: 1000;
+    }
+
+    .zh-text {
+      margin: 0 0 7px;
+      font-family: "KaiTi", "STKaiti", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: clamp(24px, 2.45vw, 40px);
+      line-height: 1.15;
+      font-weight: 1000;
+    }
+
+    .pinyin {
+      margin: 0 0 6px;
+      color: #087aad;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 1000;
+    }
+
+    .translation {
+      margin: 0;
+      color: #536174;
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .answer-pinyin,
+    .answer-translation {
+      display: block;
+      margin-top: 3px;
+      line-height: 1.18;
+    }
+
+    .answer-pinyin {
+      color: #087aad;
+      font-size: 13px;
+    }
+
+    .answer-translation {
+      color: #637083;
+      font-size: 13px;
+    }
+
+    .reading-card {
+      padding: 14px;
+      border: 3px solid rgba(255, 228, 92, 0.8);
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff9cc, #fff);
+    }
+
+    .reading-card .zh-text {
+      font-size: clamp(30px, 3vw, 46px);
+    }
+
+    .teacher-hint {
+      margin-top: 10px;
+      border: 2px dashed rgba(79, 195, 247, 0.6);
+      border-radius: 18px;
+      background: #f0fbff;
+      overflow: hidden;
+    }
+
+    .teacher-hint summary {
+      padding: 10px 12px;
+      font-weight: 1000;
+      cursor: pointer;
+    }
+
+    .teacher-script {
+      margin: 0;
+      padding: 0 12px 12px;
+      color: #253142;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 24px;
+      font-weight: 1000;
+      line-height: 1.35;
+    }
+
+    .teacher-panel {
+      margin: 12px 12px 0;
+      background: rgba(240, 251, 255, 0.96);
+      box-shadow: 0 10px 22px rgba(44, 63, 83, 0.12);
+    }
+
+    .teacher-panel .teacher-script {
+      font-size: clamp(18px, 1.8vw, 24px);
+    }
+
+    .vocab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 2px dashed rgba(37, 49, 66, 0.14);
+    }
+
+    .vocab-btn {
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 8px 11px;
+      background: linear-gradient(135deg, #fff, #fff5bf);
+      color: var(--ink);
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 18px;
+      font-weight: 1000;
+      box-shadow: 0 7px 14px rgba(44, 63, 83, 0.12);
+    }
+
+    .glyph-game {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .glyph-token {
+      display: grid;
+      place-items: center;
+      width: 114px;
+      height: 114px;
+      border: 5px solid #fff;
+      border-radius: 999px;
+      background: #fff8bd;
+      box-shadow: 0 12px 24px rgba(44, 63, 83, 0.18);
+      cursor: grab;
+      user-select: none;
+    }
+
+    .glyph-free-token {
+      position: absolute;
+      z-index: 8;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      place-items: center;
+      width: clamp(104px, 8vw, 138px);
+      height: clamp(104px, 8vw, 138px);
+      padding: 14px 10px 12px;
+      border: 8px solid rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+      background: rgba(255, 228, 92, 0.9);
+      box-shadow: 0 12px 28px rgba(44, 63, 83, 0.22);
+      cursor: grab;
+      overflow: hidden;
+      text-align: center;
+      transform: translate(-50%, -50%);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .glyph-free-token:active {
+      cursor: grabbing;
+    }
+
+    .glyph-token .big {
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .glyph-token .answer-pinyin {
+      font-size: 18px;
+    }
+
+    .glyph-free-token .big {
+      font-family: "KaiTi", "STKaiti", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: clamp(26px, 2.45vw, 40px);
+      line-height: 0.98;
+      letter-spacing: 0;
+      text-align: center;
+      max-width: 100%;
+      white-space: nowrap;
+      transform: scale(var(--glyph-scale, 1));
+      transform-origin: center;
+    }
+
+    .glyph-free-token .answer-pinyin {
+      margin-top: 3px;
+      font-size: clamp(10px, 0.9vw, 14px);
+      line-height: 1.05;
+      text-align: center;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .glyph-drop {
+      min-height: 112px;
+      display: grid;
+      place-items: center;
+      border: 3px dashed rgba(79, 195, 247, 0.72);
+      border-radius: 24px;
+      background: #f0fbff;
+      color: #536174;
+      font-weight: 1000;
+      text-align: center;
+    }
+
+    .glyph-page-drop {
+      position: absolute;
+      z-index: 7;
+      width: clamp(72px, 8vw, 122px);
+      height: clamp(72px, 8vw, 122px);
+      border: 5px dashed rgba(79, 195, 247, 0.95);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.5);
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      color: #087aad;
+      font-weight: 1000;
+      box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.5);
+    }
+
+    body:not(.show-pinyin) .answer-pinyin,
+    body:not(.show-pinyin) .reading-pinyin,
+    body:not(.show-pinyin) .bubble-pinyin {
+      display: none !important;
+    }
+
+    body:not(.show-translation) .answer-translation,
+    body:not(.show-translation) .reading-translation,
+    body:not(.show-translation) .bubble-translation {
+      display: none !important;
+    }
+
+    .dressup {
+      display: grid;
+      grid-template-columns: minmax(230px, 0.9fr) minmax(280px, 1.1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .elephant-stage {
+      position: relative;
+      min-height: 430px;
+      border: 3px dashed rgba(37, 49, 66, 0.16);
+      border-radius: 24px;
+      background: linear-gradient(180deg, #fff, #eefbff);
+      overflow: hidden;
+    }
+
+    .elephant-base {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      width: min(72%, 250px);
+      transform: translateX(-50%);
+    }
+
+    .dressed-item {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: var(--item-width, 42%);
+      max-height: 46%;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      filter: drop-shadow(0 7px 10px rgba(44, 63, 83, 0.18));
+    }
+
+    .dressed-item:active {
+      cursor: grabbing;
+    }
+
+    .wardrobe {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 9px;
+    }
+
+    .clothes-btn {
+      min-height: 112px;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      font-weight: 1000;
+      box-shadow: 0 8px 16px rgba(44, 63, 83, 0.1);
+    }
+
+    .clothes-btn img {
+      display: block;
+      width: 100%;
+      height: 74px;
+      object-fit: contain;
+      margin-bottom: 4px;
+    }
+
+    .garden-game {
+      display: grid;
+      gap: 14px;
+      padding: 14px;
+      border: 4px solid #fff;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(255, 120, 173, 0.18), transparent 24%),
+        radial-gradient(circle at 88% 8%, rgba(79, 195, 247, 0.22), transparent 22%),
+        linear-gradient(135deg, #fff8bd, #e6ffd9 54%, #e9f8ff);
+      box-shadow: 0 12px 24px rgba(44, 63, 83, 0.14);
+    }
+
+    .garden-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .garden-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px solid rgba(37, 49, 66, 0.1);
+      font-weight: 1000;
+      box-shadow: 0 7px 14px rgba(44, 63, 83, 0.1);
+    }
+
+    .garden-field {
+      position: relative;
+      min-height: clamp(320px, 28vw, 430px);
+      overflow: hidden;
+      border: 3px dashed rgba(37, 49, 66, 0.12);
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(142, 230, 111, 0.24), rgba(255, 248, 189, 0.46)),
+        repeating-linear-gradient(90deg, rgba(122, 88, 45, 0.08) 0 34px, transparent 34px 70px);
+    }
+
+    .garden-bed {
+      display: none;
+    }
+
+    .plant {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      display: grid;
+      place-items: end center;
+      width: min(330px, 34%);
+      height: min(300px, 78%);
+      transform: translateX(-50%);
+      transition: transform 0.28s ease;
+    }
+
+    .plant.grow {
+      animation: plantGrow 0.6s ease;
+    }
+
+    .plant-stage {
+      display: block;
+      width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 8px rgba(44, 63, 83, 0.16));
+    }
+
+    .plant-stage.stage-0 { width: 78%; }
+    .plant-stage.stage-1 { width: 84%; }
+    .plant-stage.stage-2 { width: 92%; }
+    .plant-stage.stage-3 { width: 98%; }
+    .plant-stage.stage-4,
+    .plant-stage.stage-5 { width: 108%; }
+
+    @keyframes plantGrow {
+      0% { transform: translateX(-50%) scale(0.82); }
+      70% { transform: translateX(-50%) scale(1.12); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+
+    .watering-hero {
+      position: absolute;
+      left: 14%;
+      bottom: 18px;
+      width: min(320px, 30%);
+      z-index: 3;
+      transform-origin: 72% 68%;
+      filter: drop-shadow(0 12px 16px rgba(44, 63, 83, 0.2));
+    }
+
+    .watering-hero img {
+      display: block;
+      width: 100%;
+      object-fit: contain;
+      transition: transform 0.22s ease, filter 0.22s ease;
+    }
+
+    .watering-hero.ready img {
+      filter: saturate(1.12) brightness(1.06) drop-shadow(0 0 14px rgba(79, 195, 247, 0.55));
+    }
+
+    .watering-hero.watering-now {
+      animation: elephantWater 0.72s ease-in-out;
+    }
+
+    @keyframes elephantWater {
+      0% { transform: rotate(0deg) translateY(0); }
+      30% { transform: rotate(-5deg) translateY(2px); }
+      62% { transform: rotate(-3deg) translateY(0); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+
+    .water-drops {
+      position: absolute;
+      left: 38%;
+      top: 35%;
+      display: none;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .water-drops.show {
+      display: flex;
+    }
+
+    .water-drops span {
+      animation: dropFall 0.72s ease forwards;
+      color: #1baee8;
+      font-size: 28px;
+    }
+
+    .water-drops span:nth-child(2) { animation-delay: 0.08s; }
+    .water-drops span:nth-child(3) { animation-delay: 0.16s; }
+
+    @keyframes dropFall {
+      from { transform: translateY(-20px); opacity: 0; }
+      20% { opacity: 1; }
+      to { transform: translateY(78px); opacity: 0; }
+    }
+
+    .garden-question {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    .garden-prompt {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 1000;
+    }
+
+    .garden-answers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 9px;
+    }
+
+    .garden-answer {
+      min-height: 58px;
+      padding: 9px;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 1000;
+      box-shadow: 0 8px 16px rgba(44, 63, 83, 0.1);
+    }
+
+    .garden-answer.active {
+      border-color: var(--blue);
+      background: #e7f8ff;
+    }
+
+    .garden-answer .emoji {
+      display: block;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .garden-sentence {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 54px;
+      padding: 8px;
+      border: 2px dashed rgba(37, 49, 66, 0.16);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .garden-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .garden-message {
+      flex: 1 1 220px;
+      margin: 0;
+      color: #536174;
+      font-weight: 1000;
+    }
+
+    .garden-flowers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      padding: 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.62);
+      font-size: 38px;
+    }
+
+    .garden-flowers .plant-stage {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+    }
+
+    .day-order-game {
+      display: grid;
+      gap: 16px;
+      padding: 16px;
+      border: 4px solid #fff;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 120, 173, 0.18), transparent 22%),
+        radial-gradient(circle at 88% 8%, rgba(79, 195, 247, 0.22), transparent 24%),
+        linear-gradient(135deg, #fff8bd, #e9f8ff 54%, #fff0f7);
+    }
+
+    .day-number-bank,
+    .day-stickers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .day-number {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      border: 4px solid #fff;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 1000;
+      box-shadow: 0 9px 18px rgba(44, 63, 83, 0.18);
+      cursor: grab;
+      user-select: none;
+    }
+
+    .day-number.used {
+      background: #cfd8df;
+      color: #637083;
+    }
+
+    .day-number.active {
+      background: var(--pink);
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    .day-stickers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    }
+
+    .day-sticker {
+      position: relative;
+      min-height: 126px;
+      padding: 18px 16px 16px 78px;
+      border: 4px solid #fff;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 12px 24px rgba(44, 63, 83, 0.13);
+      cursor: pointer;
+    }
+
+    .day-sticker:nth-child(4n + 1) { background: #fff6bf; }
+    .day-sticker:nth-child(4n + 2) { background: #e8fbff; }
+    .day-sticker:nth-child(4n + 3) { background: #ecffd8; }
+    .day-sticker:nth-child(4n + 4) { background: #ffe7f0; }
+
+    .day-sticker.correct {
+      border-color: #35b85a;
+      box-shadow: 0 0 0 5px rgba(53, 184, 90, 0.16), 0 12px 24px rgba(44, 63, 83, 0.13);
+    }
+
+    .day-sticker.wrong {
+      border-color: #ff5f82;
+      box-shadow: 0 0 0 5px rgba(255, 95, 130, 0.16), 0 12px 24px rgba(44, 63, 83, 0.13);
+    }
+
+    .day-sticker::after {
+      position: absolute;
+      right: 14px;
+      top: 12px;
+      display: none;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 4px solid #fff;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 24px;
+      font-weight: 1000;
+      box-shadow: 0 8px 14px rgba(44, 63, 83, 0.14);
+    }
+
+    .day-sticker.correct::after {
+      content: "✓";
+      display: grid;
+      background: #35b85a;
+    }
+
+    .day-sticker.wrong::after {
+      content: "×";
+      display: grid;
+      background: #ff5f82;
+    }
+
+    .day-slot {
+      position: absolute;
+      left: 14px;
+      top: 16px;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border: 3px dashed rgba(37, 49, 66, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #087aad;
+      font-size: 24px;
+      font-weight: 1000;
+    }
+
+    .day-emoji {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .day-phrase {
+      font-family: "KaiTi", "STKaiti", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: clamp(24px, 2.2vw, 34px);
+      line-height: 1.14;
+      font-weight: 1000;
+    }
+
+    .day-sticker .answer-pinyin,
+    .day-sticker .answer-translation {
+      margin-top: 7px;
+      font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+      text-align: left;
+    }
+
+    .day-sticker .answer-pinyin {
+      font-size: clamp(14px, 1.1vw, 18px);
+    }
+
+    .day-sticker .answer-translation {
+      font-size: clamp(13px, 1vw, 16px);
+    }
+
+    .day-hint {
+      margin: 0;
+      color: #536174;
+      font-weight: 1000;
+    }
+
+    .park-shop-game {
+      display: grid;
+      gap: 14px;
+      padding: 14px;
+      border: 4px solid #fff;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #e8ffd7, #d8f7e0 46%, #eaf8ff);
+      box-shadow: 0 12px 24px rgba(44, 63, 83, 0.12);
+    }
+
+    .park-shop-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .park-shop-pill {
+      padding: 9px 13px;
+      border: 3px solid #fff;
+      border-radius: 999px;
+      background: #fff;
+      font-weight: 1000;
+      box-shadow: 0 7px 14px rgba(44, 63, 83, 0.1);
+    }
+
+    .park-shop-layout {
+      display: grid;
+      grid-template-columns: minmax(450px, 0.92fr) 1.45fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .park-store {
+      max-height: 720px;
+      overflow: auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 8px;
+      border: 3px dashed rgba(37, 49, 66, 0.14);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .park-store-card {
+      display: grid;
+      grid-template-rows: 68px minmax(30px, auto) minmax(28px, auto) 34px;
+      gap: 4px;
+      align-items: center;
+      min-height: 170px;
+      padding: 7px;
+      overflow: visible;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 1000;
+      text-align: center;
+      box-shadow: 0 8px 16px rgba(44, 63, 83, 0.1);
+    }
+
+    .park-store-card img {
+      width: 100%;
+      height: 68px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 8px rgba(44, 63, 83, 0.12));
+    }
+
+    .park-store-card strong,
+    .park-store-card span {
+      line-height: 1.08;
+    }
+
+    .park-store-card strong {
+      font-size: clamp(13px, 1.35vw, 17px);
+    }
+
+    .park-store-card span {
+      font-size: clamp(16px, 1.7vw, 21px);
+    }
+
+    .park-buy-btn {
+      min-height: 32px;
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--yellow), #fff4a6);
+      color: var(--ink);
+      font-weight: 1000;
+      box-shadow: inset 0 -3px 0 rgba(180, 140, 32, 0.2);
+    }
+
+    .park-buy-btn:disabled {
+      background: #e4eaee;
+      color: #7a8491;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .park-canvas {
+      position: relative;
+      min-height: 720px;
+      overflow: hidden;
+      border: 5px solid #fff;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 228, 92, 0.28), transparent 18%),
+        radial-gradient(circle at 84% 24%, rgba(79, 195, 247, 0.22), transparent 20%),
+        radial-gradient(circle at 55% 100%, rgba(73, 195, 109, 0.42), transparent 38%),
+        linear-gradient(180deg, #dff9c8, #bff0a8 62%, #a7df8d);
+      box-shadow: inset 0 0 0 2px rgba(37, 49, 66, 0.05);
+    }
+
+    .park-canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.15) 0 2px, transparent 2px 64px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 64px);
+      opacity: 0.42;
+    }
+
+    .park-item {
+      position: absolute;
+      z-index: 5;
+      left: 45%;
+      top: 45%;
+      width: var(--item-width, 190px);
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .park-item:active {
+      cursor: grabbing;
+    }
+
+    .park-item img {
+      display: block;
+      width: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 14px 14px rgba(44, 63, 83, 0.18));
+    }
+
+    .park-item-controls {
+      position: absolute;
+      right: -10px;
+      bottom: -10px;
+    }
+
+    .park-resize-handle {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 3px solid #fff;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 1000;
+      box-shadow: 0 6px 12px rgba(44, 63, 83, 0.18);
+      cursor: nwse-resize;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .park-empty {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 14px 18px;
+      border: 4px solid #fff;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.76);
+      color: #536174;
+      font-weight: 1000;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .page-highlight {
+      position: absolute;
+      z-index: 7;
+      width: clamp(58px, 7vw, 112px);
+      height: clamp(58px, 7vw, 112px);
+      border: 6px solid rgba(255, 228, 92, 0.96);
+      border-radius: 999px;
+      background: rgba(255, 228, 92, 0.16);
+      box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.55), 0 0 28px rgba(255, 120, 173, 0.75);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: highlightPop 0.75s ease-in-out infinite alternate;
+    }
+
+    .page-highlight::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 50%;
+      bottom: -34px;
+      transform: translateX(-50%);
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #fff;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      font-weight: 1000;
+      white-space: nowrap;
+      box-shadow: 0 7px 15px rgba(44, 63, 83, 0.14);
+    }
+
+    @keyframes highlightPop {
+      from { transform: translate(-50%, -50%) scale(0.96); }
+      to { transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    .task-card {
+      left: 18px;
+      bottom: 18px;
+      width: min(520px, calc(100% - 36px));
+      padding: 14px;
+      transform: rotate(-1deg);
+    }
+
+    .task-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .task-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 1000;
+    }
+
+    .task-step {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #e7f8ff;
+      color: #087aad;
+      font-weight: 1000;
+      white-space: nowrap;
+    }
+
+    .sentence-cue {
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border: 3px solid rgba(79, 195, 247, 0.32);
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f0fbff, #fff);
+      color: #087aad;
+      font-size: clamp(24px, 2.4vw, 38px);
+      line-height: 1.18;
+      font-weight: 1000;
+    }
+
+    .choices,
+    .bank,
+    .answer,
+    .match-grid,
+    .order-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .choice,
+    .chip,
+    .match,
+    .drop-zone,
+    .check-btn,
+    .nav-btn {
+      min-height: 48px;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 1000;
+      box-shadow: 0 8px 16px rgba(44, 63, 83, 0.1);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .choice {
+      flex: 1 1 135px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .choice .big {
+      display: block;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 27px;
+      line-height: 1.12;
+    }
+
+    .choice .small {
+      display: block;
+      color: #637083;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .choice:hover,
+    .chip:hover,
+    .match:hover,
+    .nav-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .chip {
+      padding: 10px 13px;
+      font-size: 21px;
+    }
+
+    .answer,
+    .drop-zone {
+      margin-top: 9px;
+      min-height: 64px;
+      padding: 9px;
+      align-items: center;
+      border: 2px dashed rgba(37, 49, 66, 0.24);
+      border-radius: 18px;
+      background: #fffdf7;
+    }
+
+    .drop-zone {
+      justify-content: center;
+      color: #627184;
+    }
+
+    .free-sort {
+      position: relative;
+      min-height: 290px;
+      border: 3px dashed rgba(37, 49, 66, 0.18);
+      border-radius: 24px;
+      background: linear-gradient(180deg, #fff, #fff9df);
+      overflow: hidden;
+    }
+
+    .sandwich-game {
+      position: relative;
+      min-height: 500px;
+      border: 3px dashed rgba(79, 195, 247, 0.45);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 78% 32%, rgba(255, 228, 92, 0.26), transparent 28%),
+        linear-gradient(180deg, #fffdf7, #f0fbff);
+      overflow: hidden;
+    }
+
+    .sandwich-base {
+      position: absolute;
+      left: 58%;
+      top: 54%;
+      width: min(50vw, 500px);
+      max-width: 54%;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 18px 18px rgba(44, 63, 83, 0.18));
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .sandwich-piece {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: clamp(150px, 18vw, 300px);
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-weight: 1000;
+      box-shadow: none;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .sandwich-piece img {
+      width: 100%;
+      height: 165px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 10px rgba(44, 63, 83, 0.16));
+    }
+
+    .sandwich-piece .big {
+      margin-top: 0;
+      font-size: 24px;
+      line-height: 1;
+      text-shadow: 0 2px 0 #fff, 0 -2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff;
+    }
+
+    .sandwich-piece .answer-pinyin,
+    .sandwich-piece .answer-translation {
+      font-size: 11px;
+      line-height: 1.05;
+    }
+
+    .sandwich-piece:active {
+      cursor: grabbing;
+    }
+
+    .dinner-wish-game {
+      display: grid;
+      gap: 12px;
+    }
+
+    .dinner-table {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+      border: 3px dashed rgba(255, 95, 130, 0.35);
+      border-radius: 28px;
+      background: #fffdf7;
+      overflow: hidden;
+    }
+
+    .dinner-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      left: 50%;
+      top: 12%;
+      z-index: 4;
+      max-width: min(72%, 720px);
+      padding: 18px 24px;
+      border: 5px solid #fff;
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      font-family: "KaiTi", "STKaiti", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: clamp(28px, 3vw, 46px);
+      font-weight: 1000;
+      text-align: center;
+      box-shadow: 0 14px 28px rgba(44, 63, 83, 0.16);
+      transform: translateX(-50%);
+    }
+
+    .speech-bubble .bubble-zh {
+      display: block;
+    }
+
+    .speech-bubble .bubble-pinyin,
+    .speech-bubble .bubble-translation {
+      display: block;
+      margin-top: 8px;
+      font-family: "Nunito", "Arial", sans-serif;
+      line-height: 1.2;
+      font-weight: 1000;
+    }
+
+    .speech-bubble .bubble-pinyin {
+      color: #087aad;
+      font-size: clamp(15px, 1.4vw, 22px);
+    }
+
+    .speech-bubble .bubble-translation {
+      color: #637083;
+      font-size: clamp(14px, 1.25vw, 20px);
+    }
+
+    .dinner-menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+      max-height: 320px;
+      padding: 2px 4px 8px;
+      overflow: auto;
+    }
+
+    .dish-choice {
+      min-height: 108px;
+      padding: 7px;
+      border: 3px solid var(--line);
+      border-radius: 22px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 1000;
+      box-shadow: 0 8px 16px rgba(44, 63, 83, 0.12);
+      cursor: pointer;
+    }
+
+    .dish-choice img {
+      width: 100%;
+      height: 62px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .served-dish {
+      position: absolute;
+      z-index: 5;
+      width: clamp(130px, 15vw, 220px);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      filter: drop-shadow(0 12px 12px rgba(44, 63, 83, 0.16));
+    }
+
+    .served-dish:active {
+      cursor: grabbing;
+    }
+
+    .target-visual {
+      position: absolute;
+      right: 28px;
+      bottom: 24px;
+      width: min(42%, 260px);
+      height: 190px;
+      display: grid;
+      place-items: center;
+      color: rgba(37, 49, 66, 0.72);
+      font-size: 24px;
+      font-weight: 1000;
+    }
+
+    .target-visual.basket {
+      border: 6px solid #b97838;
+      border-top: 18px solid #d79b52;
+      border-radius: 28px 28px 44px 44px;
+      background:
+        repeating-linear-gradient(90deg, rgba(139, 86, 42, 0.22) 0 12px, transparent 12px 28px),
+        repeating-linear-gradient(0deg, rgba(139, 86, 42, 0.2) 0 10px, transparent 10px 24px),
+        #f1bf70;
+      box-shadow: inset 0 -18px 0 rgba(139, 86, 42, 0.12), 0 12px 24px rgba(44, 63, 83, 0.14);
+    }
+
+    .target-visual.basket::before {
+      content: "";
+      position: absolute;
+      top: -72px;
+      left: 50%;
+      width: 62%;
+      height: 82px;
+      border: 10px solid #b97838;
+      border-bottom: 0;
+      border-radius: 90px 90px 0 0;
+      transform: translateX(-50%);
+    }
+
+    .target-visual.wardrobe {
+      border: 6px solid #4f9a62;
+      border-radius: 22px;
+      background:
+        linear-gradient(90deg, transparent 49%, rgba(37, 49, 66, 0.18) 50%, transparent 51%),
+        linear-gradient(180deg, #9ee0a7, #70c47b);
+      box-shadow: inset 0 -16px 0 rgba(37, 49, 66, 0.08), 0 12px 24px rgba(44, 63, 83, 0.14);
+    }
+
+    .target-visual.wardrobe::before,
+    .target-visual.wardrobe::after {
+      content: "";
+      position: absolute;
+      top: 46%;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #ffe45c;
+      border: 2px solid rgba(37, 49, 66, 0.28);
+    }
+
+    .target-visual.wardrobe::before { left: 43%; }
+    .target-visual.wardrobe::after { right: 43%; }
+
+    .free-word {
+      position: absolute;
+      z-index: 3;
+      min-width: 88px;
+      min-height: 68px;
+      padding: 10px 14px;
+      border: 3px solid var(--line);
+      border-radius: 20px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 1000;
+      box-shadow: 0 10px 20px rgba(44, 63, 83, 0.14);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .free-word:active {
+      cursor: grabbing;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .match-col {
+      display: grid;
+      gap: 8px;
+    }
+
+    .match {
+      padding: 10px;
+      font-size: 18px;
+    }
+
+    .match.zh {
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 25px;
+    }
+
+    .match.active {
+      border-color: var(--blue);
+      background: #e5f8ff;
+    }
+
+    .order-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      width: 100%;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      font-weight: 1000;
+    }
+
+    .order-rank {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: #ffe86d;
+      color: var(--ink);
+      border: 3px solid #fff;
+      box-shadow: 0 5px 10px rgba(44, 63, 83, 0.14);
+      font-size: 20px;
+      font-weight: 1000;
+      line-height: 1;
+    }
+
+    .mini-btn {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--blue);
+      font-weight: 1000;
+    }
+
+    .check-btn {
+      margin-top: 10px;
+      padding: 11px 16px;
+      background: linear-gradient(135deg, var(--yellow), #fff);
+    }
+
+    .hotspot {
+      position: absolute;
+      z-index: 6;
+      width: clamp(34px, 3.6vw, 58px);
+      height: clamp(34px, 3.6vw, 58px);
+      border: 4px solid #fff;
+      border-radius: 999px;
+      background: rgba(255, 228, 92, 0.95);
+      color: #1b2b3d;
+      font-size: clamp(18px, 2vw, 28px);
+      font-weight: 1000;
+      box-shadow: 0 10px 22px rgba(44, 63, 83, 0.22);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .correct {
+      border-color: #35b85a !important;
+      background: #dcffd9 !important;
+      animation: pop 0.22s ease;
+    }
+
+    @keyframes pop {
+      50% { transform: scale(1.05); }
+    }
+
+    .wrong {
+      border-color: #ff5f82 !important;
+      background: #ffe0e7 !important;
+      animation: shake 0.28s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .book-nav {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .nav-btn {
+      padding: 13px 18px;
+      background: #fff;
+    }
+
+    .next {
+      background: linear-gradient(135deg, var(--yellow), var(--green));
+    }
+
+    .feedback {
+      min-height: 24px;
+      text-align: center;
+      font-weight: 1000;
+      color: #30734a;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .page-menu {
+      position: relative;
+    }
+
+    .page-menu[open] {
+      z-index: 20;
+    }
+
+    .page-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 2px solid #fff;
+      border-radius: 16px;
+      background: rgba(255, 253, 247, 0.92);
+      color: var(--ink);
+      font-weight: 1000;
+      box-shadow: 0 8px 16px rgba(44, 63, 83, 0.12);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .page-tab::-webkit-details-marker {
+      display: none;
+    }
+
+    .page-menu.active .page-tab {
+      border-color: #49c36d;
+      background: linear-gradient(135deg, #fff8bd, #dcffd8);
+      color: #176d3a;
+    }
+
+    .page-tab .page-num {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #063b55;
+    }
+
+    .task-sublist {
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 8px);
+      display: grid;
+      gap: 6px;
+      width: min(320px, 78vw);
+      padding: 10px;
+      border: 3px solid #fff;
+      border-radius: 18px;
+      background: rgba(255, 253, 247, 0.98);
+      box-shadow: 0 14px 28px rgba(44, 63, 83, 0.18);
+    }
+
+    .task-jump {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+      padding: 8px 10px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 1000;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .task-jump.active {
+      border-color: #49c36d;
+      background: #dcffd8;
+    }
+
+    .task-jump .task-num {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--pink);
+      color: #4d1230;
+      font-size: 13px;
+    }
+
+    .task-jump .task-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    .result {
+      display: none;
+      margin-top: 20px;
+      padding: 30px;
+      border: 6px solid #fff;
+      border-radius: 34px;
+      background: rgba(255, 253, 247, 0.94);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .result.show { display: block; }
+    .game.hide { display: none; }
+
+    .result h1 {
+      margin: 0 0 10px;
+      color: #24a35a;
+      font-size: clamp(34px, 6vw, 72px);
+      line-height: 1.02;
+    }
+
+    .result p {
+      margin: 0 auto 18px;
+      max-width: 680px;
+      color: #536174;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    .sparkles {
+      margin: 10px 0 18px;
+      font-size: 44px;
+      letter-spacing: 6px;
+    }
+
+    @media (max-width: 980px) {
+      .topbar {
+        position: static;
+        grid-template-columns: 1fr;
+      }
+
+      .book-wrap {
+        padding: 10px;
+      }
+
+      .story-card,
+      .task-card {
+        position: relative;
+        top: auto;
+        right: auto;
+        left: auto;
+        bottom: auto;
+        width: auto;
+        margin: 10px;
+        transform: none;
+      }
+
+      .book {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .page-img {
+        aspect-ratio: auto;
+      }
+
+      .park-shop-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .park-canvas {
+        min-height: 560px;
+      }
+
+      .hotspot {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app { width: calc(100% - 12px); }
+      .book { border-width: 4px; border-radius: 20px; }
+      .task-card, .story-card { padding: 11px; }
+      .match-grid { grid-template-columns: 1fr; }
+      .book-nav { grid-template-columns: 1fr; }
+      .nav-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="game" id="game">
+      <div class="topbar">
+        <div>
+          <div class="progress-title">
+            <span id="chapterCounter">Глава 1/12</span>
+            <span id="chapterName">早上 — утро</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="pill star-bank" id="starsLabel"><img class="star-icon" src="./assets/image-a88234b299e5.png" alt=""> <span id="starsCount">0</span></div>
+        <button class="pill toggle-btn" type="button" id="togglePinyin" aria-pressed="false">Пиньинь</button>
+        <button class="pill toggle-btn" type="button" id="toggleTranslation" aria-pressed="false">Перевод</button>
+        <button class="pill" type="button" id="restartTop">Начать заново</button>
+      </div>
+
+      <div class="book-wrap">
+        <div class="book" id="book">
+          <img class="page-img" id="pageImg" alt="Страница книги 小象嘟嘟的一天">
+          <div id="hotspots"></div>
+          <button class="cover-start is-hidden" type="button" id="coverStart">Открыть книгу →</button>
+
+          <article class="sticker story-card">
+            <div class="chapter-badge" id="chapterBadge"></div>
+            <p class="zh-text" id="storyChinese"></p>
+            <p class="pinyin" id="storyPinyin"></p>
+            <p class="translation" id="storyRussian"></p>
+          </article>
+
+          <article class="sticker task-card">
+            <div class="task-head">
+              <h2 class="task-title" id="taskTitle"></h2>
+              <span class="task-step" id="taskStep"></span>
+            </div>
+            <div id="taskBody"></div>
+          </article>
+        </div>
+
+        <details class="teacher-hint teacher-panel">
+          <summary>Подсказка для учителя</summary>
+          <p class="teacher-script" id="teacherScript"></p>
+        </details>
+
+        <div class="book-nav">
+          <button class="nav-btn" type="button" id="prevBtn">← Назад</button>
+          <div class="feedback" id="feedback" aria-live="polite">Листай книгу и выполняй задания поверх страницы.</div>
+          <button class="nav-btn next" type="button" id="nextBtn">Дальше →</button>
+        </div>
+        <div class="tabs" id="tabs" aria-label="Главы"></div>
+      </div>
+    </section>
+
+    <section class="result" id="result">
+      <h1>Ты прошёл день вместе с 小象嘟嘟!</h1>
+      <div class="sparkles">⭐ 🌈 ⭐</div>
+      <p id="finalScore"></p>
+      <button class="nav-btn next" type="button" id="restartEnd">Начать заново</button>
+    </section>
+  </main>
+
+  <script>
+    // Каждая глава использует страницу книги как основу, а задания рисуются поверх неё.
+    const chapters = [
+      {
+        title: "早上", ru: "утро", image: "./assets/image-2885064ca26c.png", badge: "☀️",
+        teacher: "先读书上的句子：小象嘟嘟，早上好。然后问：太阳在哪儿？窗户在哪里？小象在哪里？",
+        chinese: "“小象嘟嘟，早上好，该起床了哟。”",
+        pinyin: "“Xiǎo xiàng Dūdū, zǎoshang hǎo, gāi qǐchuáng le yo.”",
+        russian: "«Слонёнок Дуду, доброе утро, пора вставать!»",
+        bookText: "“小象嘟嘟，早上好，该起床了哟。”",
+        bookPinyin: "“Xiǎo xiàng Dūdū, zǎoshang hǎo, gāi qǐchuáng le yo.”",
+        bookRussian: "«Слонёнок Дуду, доброе утро, пора вставать!»",
+        tasks: [
+          { type: "hotspot", prompt: "Найди на странице 太阳、玩具、闹钟、书架.", answer: ["太阳", "玩具", "闹钟", "书架"], teacher: "太阳在哪儿？玩具在哪里？闹钟在哪里？书架在哪里？请孩子一个一个找出来。", spots: [["太阳", 39, 17], ["玩具", 45, 77], ["闹钟", 92, 45], ["书架", 6, 36], ["床", 76, 49], ["枕头", 82, 52]] },
+          { type: "sentence", prompt: "Собери: 小象起床了。", answer: ["小象", "起床", "了"], words: ["起床", "了", "妈妈", "小象"] },
+          { type: "quiz", prompt: "Кто сказал «早上好»?", answer: "妈妈", options: [["妈妈", "мама"], ["朋友", "друг"], ["小企鹅", "пингвин"], ["小象", "слонёнок"]] }
+        ]
+      },
+      {
+        title: "房间", ru: "комната", image: "./assets/image-2885064ca26c.png", badge: "🏠",
+        teacher: "请孩子看房间：床在哪儿？枕头是什么颜色？房间里有几个玩具？一起说：房间里有……",
+        chinese: "房间里有床、枕头、被子、书架、玩具和窗户。",
+        pinyin: "Fángjiān lǐ yǒu chuáng, zhěntou, bèizi, shūjià, wánjù hé chuānghu.",
+        russian: "В комнате есть кровать, подушка, одеяло, книжная полка, игрушки и окно.",
+        bookText: "“小象嘟嘟，早上好，该起床了哟。”",
+        bookPinyin: "“Xiǎo xiàng Dūdū, zǎoshang hǎo, gāi qǐchuáng le yo.”",
+        bookRussian: "«Слонёнок Дуду, доброе утро, пора вставать!»",
+        tasks: [
+          { type: "vocabHighlight", prompt: "Нажимай слова из фразы и смотри, где они на странице.", words: [["床", 76, 49], ["枕头", 82, 52], ["被子", 73, 55], ["书架", 6, 36], ["玩具", 45, 77], ["窗户", 37, 20]] },
+          { type: "glyphDrop", prompt: "Перетащи круги с иероглифами на эти слова на картинке.", targets: [["床", 16, 82], ["枕头", 28, 82], ["被子", 40, 82], ["书架", 52, 82], ["玩具", 64, 82], ["窗户", 76, 82]] },
+          { type: "hotspot", prompt: "Найди 枕头 на странице.", answer: "枕头", spots: [["枕头", 82, 52], ["玩具", 45, 77], ["窗户", 37, 20]] },
+          { type: "match", prompt: "Соедини слово и перевод.", pairs: [["房间", "комната"], ["床", "кровать"], ["被子", "одеяло"]] },
+          { type: "oral", prompt: "Ответь устно.", question: "你的房间里有什么？", example: "Пример: 我的房间里有床和玩具。" }
+        ]
+      },
+      {
+        title: "洗漱间", ru: "ванная", image: "./assets/image-13cb3b55593f.png", badge: "🫧",
+        teacher: "问：小象在做什么？牙刷在哪儿？毛巾是什么颜色？你的牙刷是什么颜色？你的梳子是什么颜色？你通常几点刷牙？请孩子做动作：刷牙、洗脸。",
+        chinese: "小象洗脸，也刷牙。他用牙刷、牙膏和毛巾。",
+        pinyin: "Xiǎo xiàng xǐliǎn, yě shuāyá. Tā yòng yáshuā, yágāo hé máojīn.",
+        russian: "Слонёнок умывается и чистит зубы. Он использует щётку, пасту и полотенце.",
+        bookText: "“上上厕所，洗洗脸，刷刷牙，早上真忙呀。”",
+        bookPinyin: "“Shàng shang cèsuǒ, xǐ xi liǎn, shuā shua yá, zǎoshang zhēn máng ya.”",
+        bookRussian: "«Сходить в туалет, умыться, почистить зубы — какое занятое утро!»",
+        tasks: [
+          { type: "hotspot", prompt: "Найди 牙刷.", answer: "牙刷", spots: [["牙刷", 81, 18], ["毛巾", 16, 14], ["杯子", 11, 26]] },
+          { type: "sentence", prompt: "Собери: 小象刷牙。", answer: ["小象", "刷牙"], words: ["刷牙", "洗脸", "小象", "帽子"] },
+          { type: "order", prompt: "Порядок утром.", answer: ["起床", "洗脸", "刷牙"], items: ["刷牙", "起床", "洗脸"] }
+        ]
+      },
+      {
+        title: "衣服", ru: "одежда", image: "./assets/image-b15fa12d7cba.png", badge: "👕",
+        teacher: "问：穿哪件衣服呢？这是什么衣服？它是什么颜色？请孩子说：我穿……",
+        chinese: "小象穿衣服。他看看裙子、裤子、T恤、雨衣和帽子。",
+        pinyin: "Xiǎo xiàng chuān yīfu. Tā kànkan qúnzi, kùzi, T xù, yǔyī hé màozi.",
+        russian: "Слонёнок одевается. Он смотрит на платье, брюки, футболку, дождевик и шапку.",
+        bookText: "“穿哪件衣服呢？”",
+        bookPinyin: "“Chuān nǎ jiàn yīfu ne?”",
+        bookRussian: "«Какую одежду надеть?»",
+        tasks: [
+          { type: "hotspot", prompt: "Найди 雨衣.", answer: "雨衣", spots: [["雨衣", 78, 13], ["帽子", 36, 85], ["裤子", 70, 40]] },
+          { type: "dressup", prompt: "Одень слонёнка. Нажимай на одежду и называй её по-китайски.", elephant: "./assets/image-c9adf86d0902.png", clothes: [["T恤", "./assets/image-3a6512116f3f.png"], ["裤子", "./assets/image-6d9b2cdb8a13.png"], ["背带裤", "./assets/image-65e942c16e73.png"], ["运动衣", "./assets/image-c3722b73621e.png"], ["裙子", "./assets/image-739e9a6ed53f.png"], ["大衣", "./assets/image-e911c2776974.png"], ["围巾", "./assets/image-0cea0922abca.png"], ["领带", "./assets/image-0965f0709327.png"], ["男式衬衫", "./assets/image-9bf1ef07887d.png"], ["女式衬衫", "./assets/image-603b28314b5f.png"], ["西服上衣", "./assets/image-9f8910b4e026.png"], ["腰带", "./assets/image-f2d24d351a72.png"]] },
+          { type: "drag", prompt: "Положи в шкаф шапку, футболку, дождевик.", answer: ["帽子", "T恤", "雨衣"], items: [["帽子", "шапка"], ["T恤", "футболка"], ["裤子", "брюки"], ["雨衣", "дождевик"], ["裙子", "юбка"], ["球", "мяч"], ["牙刷", "зубная щётка"], ["床", "кровать"]] },
+          { type: "quiz", prompt: "Что делает 小象?", answer: "穿衣服", options: [["穿衣服", "одевается"], ["买东西", "покупает"], ["洗澡", "купается"]] }
+        ]
+      },
+      {
+        title: "朋友", ru: "друзья", image: "./assets/image-3f2c6042fe7a.png", badge: "🤝",
+        teacher: "问：谁来了？有几个朋友？他们要去哪里？一起说：我们一起去公园。",
+        chinese: "朋友来了。小象说：“你好！”大家一起出门。",
+        pinyin: "Péngyou lái le. Xiǎo xiàng shuō: “Nǐ hǎo!” Dàjiā yìqǐ chūmén.",
+        russian: "Пришли друзья. Слонёнок говорит: «Привет!» Все вместе выходят.",
+        bookText: "伙伴们来了。“小象嘟嘟，我们一起去公园玩吧。”",
+        bookPinyin: "Huǒbànmen lái le. “Xiǎo xiàng Dūdū, wǒmen yìqǐ qù gōngyuán wán ba.”",
+        bookRussian: "Пришли друзья. «Слонёнок Дуду, пойдём вместе играть в парк!»",
+        tasks: [
+          { type: "hotspot", prompt: "Найди 小兔子.", answer: "小兔子", spots: [["小兔子", 62, 75], ["小鳄鱼", 72, 75], ["小鸭子", 86, 73], ["小企鹅", 95, 73], ["蚂蚁", 20, 82], ["小猫", 7, 31]] },
+          { type: "sentence", prompt: "Собери: 小象和朋友去公园。", answer: ["小象", "和", "朋友", "去", "公园"], words: ["朋友", "公园", "小象", "买", "和", "去"] },
+          {
+            type: "garden",
+            prompt: "Сад 小象嘟嘟.",
+            teacher: "做花园游戏：答对以后说“水壶满了”，再让孩子说“浇花”。可以问：这是什么颜色？有几个花？小象和朋友在哪里？",
+            beds: [
+              {
+                title: "颜色", ru: "цвета", flower: "🌸",
+                challenges: [
+                  { kind: "choice", prompt: "红色", answer: "красный", options: ["красный", "жёлтый", "зелёный"] },
+                  { kind: "character", prompt: "Выбери иероглиф: синий", answer: "蓝色", options: ["蓝色", "红色", "绿色"] },
+                  { kind: "sentence", prompt: "Собери: 花是红色的。", answer: ["花", "是", "红色", "的"], words: ["红色", "花", "的", "是"] },
+                  { kind: "picture", prompt: "Найди зелёный.", answer: "绿色", options: [["红色", "🔴"], ["绿色", "🟢"], ["蓝色", "🔵"]] },
+                  { kind: "meaning", prompt: "什么颜色？ 🔴", answer: "红色", options: ["红色", "黄色", "蓝色"] }
+                ]
+              },
+              {
+                title: "数字", ru: "числа", flower: "🌼",
+                challenges: [
+                  { kind: "choice", prompt: "三", answer: "3", options: ["1", "2", "3"] },
+                  { kind: "character", prompt: "Выбери иероглиф: пять", answer: "五", options: ["二", "四", "五"] },
+                  { kind: "sentence", prompt: "Собери: 有三朵花。", answer: ["有", "三", "朵", "花"], words: ["三", "有", "花", "朵"] },
+                  { kind: "picture", prompt: "Найди 三.", answer: "三", options: [["一", "🌷"], ["三", "🌷🌷🌷"], ["五", "🌷🌷🌷🌷🌷"]] },
+                  { kind: "meaning", prompt: "这里有几个？🌱🌱🌱", answer: "三", options: ["一", "三", "六"] }
+                ]
+              },
+              {
+                title: "衣服", ru: "одежда", flower: "🌺",
+                challenges: [
+                  { kind: "choice", prompt: "衣服", answer: "одежда", options: ["одежда", "еда", "парк"] },
+                  { kind: "character", prompt: "Выбери: шапка", answer: "帽子", options: ["帽子", "苹果", "球"] },
+                  { kind: "sentence", prompt: "Собери: 小象穿衣服。", answer: ["小象", "穿衣服"], words: ["穿衣服", "小象", "买东西"] },
+                  { kind: "picture", prompt: "Найди 雨衣.", answer: "雨衣", options: [["帽子", "🧢"], ["雨衣", "🧥"], ["T恤", "👕"]] },
+                  { kind: "meaning", prompt: "Дуду надевает одежду. Как сказать?", answer: "小象穿衣服。", options: ["小象穿衣服。", "小象刷牙。", "小象睡觉了。"] }
+                ]
+              },
+              {
+                title: "食物", ru: "еда", flower: "🌻",
+                challenges: [
+                  { kind: "choice", prompt: "苹果", answer: "яблоко", options: ["яблоко", "банан", "молоко"] },
+                  { kind: "character", prompt: "Выбери: хлеб", answer: "面包", options: ["牛奶", "面包", "米饭"] },
+                  { kind: "sentence", prompt: "Собери: 小象买苹果。", answer: ["小象", "买", "苹果"], words: ["苹果", "小象", "买", "公园"] },
+                  { kind: "picture", prompt: "Найди 香蕉.", answer: "香蕉", options: [["苹果", "🍎"], ["香蕉", "🍌"], ["牛奶", "🥛"]] },
+                  { kind: "meaning", prompt: "Что покупает Дуду?", answer: "小象买东西。", options: ["小象买东西。", "小象洗澡。", "小象刷牙。"] }
+                ]
+              },
+              {
+                title: "动物", ru: "животные", flower: "🌷",
+                challenges: [
+                  { kind: "choice", prompt: "小象", answer: "слонёнок", options: ["слонёнок", "кролик", "утёнок"] },
+                  { kind: "character", prompt: "Выбери: кролик", answer: "小兔子", options: ["小企鹅", "小兔子", "小鸭子"] },
+                  { kind: "sentence", prompt: "Собери: 小象和朋友。", answer: ["小象", "和", "朋友"], words: ["朋友", "小象", "和", "厨房"] },
+                  { kind: "picture", prompt: "Найди 小鸭子.", answer: "小鸭子", options: [["小兔子", "🐰"], ["小鸭子", "🦆"], ["小企鹅", "🐧"]] },
+                  { kind: "meaning", prompt: "Кто пришёл?", answer: "朋友", options: ["朋友", "厨房", "书架"] }
+                ]
+              },
+              {
+                title: "公园", ru: "парк", flower: "💐",
+                challenges: [
+                  { kind: "choice", prompt: "公园", answer: "парк", options: ["парк", "магазин", "комната"] },
+                  { kind: "character", prompt: "Выбери: дерево", answer: "树", options: ["花", "树", "球"] },
+                  { kind: "sentence", prompt: "Собери: 小象去公园。", answer: ["小象", "去", "公园"], words: ["公园", "小象", "去", "吃"] },
+                  { kind: "picture", prompt: "Найди 滑梯.", answer: "滑梯", options: [["秋千", "🛝"], ["球", "⚽"], ["滑梯", "🎢"]] },
+                  { kind: "meaning", prompt: "小象去公园。", answer: "Слонёнок идёт в парк", options: ["Слонёнок идёт в парк", "Слонёнок спит", "Слонёнок покупает хлеб"] }
+                ]
+              }
+            ]
+          },
+          { type: "oral", prompt: "Поздоровайся.", question: "你好！你叫什么名字？", example: "Пример: 你好！我叫安娜。" }
+        ]
+      },
+      {
+        title: "公园", ru: "парк", image: "./assets/image-6dddeb5670bd.png", badge: "🌳",
+        teacher: "问：公园里有什么？滑梯在哪儿？秋千上有几个人？球是什么颜色？",
+        chinese: "公园里有树、花、球、滑梯和秋千。伙伴们都在玩儿。",
+        pinyin: "Gōngyuán lǐ yǒu shù, huā, qiú, huátī hé qiūqiān. Huǒbànmen dōu zài wánr.",
+        russian: "В парке есть деревья, цветы, мяч, горка и качели. Друзья играют.",
+        bookText: "伙伴们都在玩儿呢？",
+        bookPinyin: "Huǒbànmen dōu zài wánr ne?",
+        bookRussian: "Друзья все играют?",
+        tasks: [
+          { type: "hotspot", prompt: "Найди 滑梯.", answer: "滑梯", spots: [["滑梯", 70, 20], ["秋千", 36, 12], ["球", 50, 36]] },
+          { type: "match", prompt: "Соедини слова парка.", pairs: [["公园", "парк"], ["秋千", "качели"], ["球", "мяч"]] },
+          { type: "quiz", prompt: "Где играют друзья?", answer: "公园", options: [["公园", "в парке"], ["厨房", "на кухне"], ["商店", "в магазине"]] }
+        ]
+      },
+      {
+        title: "家的周围", ru: "вокруг дома", image: "./assets/image-f0e1a3638d83.png", badge: "🗺️",
+        teacher: "问：学校在哪儿？河在哪里？你看见几辆车？小象和妈妈要去哪里？",
+        chinese: "家的周围有很多地方。小象看见学校、商店、公园和河。",
+        pinyin: "Jiā de zhōuwéi yǒu hěn duō dìfang. Xiǎo xiàng kànjiàn xuéxiào, shāngdiàn, gōngyuán hé hé.",
+        russian: "Вокруг дома много мест. Слонёнок видит школу, магазин, парк и реку.",
+        bookText: "“是小象嘟嘟的妈妈呀。”“您要去哪里啊？”",
+        bookPinyin: "“Shì xiǎo xiàng Dūdū de māma ya.” “Nín yào qù nǎlǐ a?”",
+        bookRussian: "«Это мама слонёнка Дуду». «Куда вы идёте?»",
+        tasks: [
+          { type: "hotspot", prompt: "Найди 学校.", answer: "学校", spots: [["学校", 86, 18], ["河", 67, 58], ["邮局", 90, 62]] },
+          { type: "order", prompt: "Маршрут Дуду.", answer: ["家", "公园", "商店"], items: ["商店", "家", "公园"] },
+          { type: "oral", prompt: "Ответь устно.", question: "你家周围有什么？", example: "Пример: 我家周围有树和商店。" }
+        ]
+      },
+      {
+        title: "买东西", ru: "покупки", image: "./assets/image-730955a54843.png", badge: "🛍️",
+        teacher: "问：商店里有什么？香蕉在哪儿？你想买什么？请孩子说：我想买……",
+        chinese: "小象买东西。他买苹果、香蕉、牛奶、面包、鱼和米饭。",
+        pinyin: "Xiǎo xiàng mǎi dōngxi. Tā mǎi píngguǒ, xiāngjiāo, niúnǎi, miànbāo, yú hé mǐfàn.",
+        russian: "Слонёнок делает покупки: яблоки, бананы, молоко, хлеб, рыбу и рис.",
+        bookText: "“妈妈，今天晚饭吃什么啊？”“你想吃什么呢……”",
+        bookPinyin: "“Māma, jīntiān wǎnfàn chī shénme a?” “Nǐ xiǎng chī shénme ne...”",
+        bookRussian: "«Мама, что сегодня на ужин?» «А что ты хочешь съесть?»",
+        tasks: [
+          { type: "hotspot", prompt: "Найди 香蕉.", answer: "香蕉", spots: [["香蕉", 73, 64], ["鱼铺", 37, 5], ["面包房", 91, 4]] },
+          { type: "drag", prompt: "Положи 苹果 в корзину.", answer: "苹果", items: [["苹果", "яблоко"], ["香蕉", "банан"], ["牛奶", "молоко"], ["面包", "хлеб"], ["鱼", "рыба"], ["米饭", "рис"], ["帽子", "шапка"], ["球", "мяч"], ["牙刷", "зубная щётка"], ["床", "кровать"]] },
+          { type: "sentence", prompt: "Собери: 小象买东西。", answer: ["小象", "买", "东西"], words: ["东西", "厨房", "买", "小象"] }
+        ]
+      },
+      {
+        title: "厨房", ru: "кухня", image: "./assets/image-31a7e7c9baa3.png", badge: "🍳",
+        teacher: "问：厨房里有什么？冰箱在哪儿？锅是什么颜色？桌子上有几样东西？做三明治吧：把香肠、奶酪、西红柿、生菜、鸡蛋、番茄酱、蛋黄酱、芥末酱放在面包上。你喜欢什么？",
+        chinese: "厨房里有很多东西。有冰箱、杯子、盘子、刀和锅。",
+        pinyin: "Chúfáng lǐ yǒu hěn duō dōngxi. Yǒu bīngxiāng, bēizi, pánzi, dāo hé guō.",
+        russian: "На кухне много вещей: холодильник, чашка, тарелка, нож и кастрюля.",
+        bookText: "“厨房里有很多东西呀。”",
+        bookPinyin: "“Chúfáng lǐ yǒu hěn duō dōngxi ya.”",
+        bookRussian: "«На кухне очень много вещей!»",
+        tasks: [
+          { type: "hotspot", prompt: "Найди 冰箱.", answer: "冰箱", spots: [["冰箱", 9, 14], ["锅", 45, 18], ["刀", 64, 27]] },
+          { type: "sandwich", prompt: "Сделай 三明治.", base: "./assets/image-a29c745fda9b.png", ingredients: [["香肠", "sausage", "./assets/image-4e32b42b536c.png"], ["奶酪", "cheese", "./assets/image-ba72d8d991c2.png"], ["西红柿", "tomato", "./assets/image-302009062586.png"], ["生菜", "lettuce", "./assets/image-d6ac4eb55033.png"], ["鸡蛋", "egg", "./assets/image-cb9069ac4c6a.png"], ["番茄酱", "ketchup", "./assets/image-528f556b10bd.png"], ["蛋黄酱", "mayo", "./assets/image-5f2a3dbc893e.png"], ["芥末酱", "mustard", "./assets/image-2bd510e310a5.png"]] },
+          { type: "match", prompt: "Соедини кухонные слова.", pairs: [["厨房", "кухня"], ["冰箱", "холодильник"], ["盘子", "тарелка"]] },
+          { type: "quiz", prompt: "Где много вещей?", answer: "厨房", options: [["厨房", "на кухне"], ["公园", "в парке"], ["房间", "в комнате"]] }
+        ]
+      },
+      {
+        title: "晚餐", ru: "ужин", image: "./assets/image-faddabf9e681.png", badge: "🍚",
+        teacher: "问：你看见什么菜？米饭在哪儿？大家喜欢吃什么？请孩子说：我喜欢吃……",
+        chinese: "大家一起吃晚饭。桌子上有鱼、米饭、面包和牛奶。",
+        pinyin: "Dàjiā yìqǐ chī wǎnfàn. Zhuōzi shàng yǒu yú, mǐfàn, miànbāo hé niúnǎi.",
+        russian: "Все вместе ужинают. На столе есть рыба, рис, хлеб и молоко.",
+        bookText: "“哇，看上去很好吃。”大家都喜欢吃什么？",
+        bookPinyin: "“Wa, kàn shàngqu hěn hǎochī.” Dàjiā dōu xǐhuan chī shénme?",
+        bookRussian: "«Ого, выглядит очень вкусно». Что всем нравится есть?",
+        tasks: [
+          { type: "hotspot", prompt: "Найди 米饭.", answer: "米饭", spots: [["米饭", 74, 82], ["烤鱼", 58, 27], ["饺子", 60, 65]] },
+          {
+            type: "dinnerWishes",
+            prompt: "Кто что хочет съесть?",
+            background: "./assets/image-c4c0b497a38f.png",
+            animals: [
+              { name: "小象", wants: ["烤鱼", "米饭"] },
+              { name: "小鸭子", wants: ["味噌汤"] },
+              { name: "小兔子", wants: ["沙拉"] },
+              { name: "小鳄鱼", wants: ["拉面"] },
+              { name: "小企鹅", wants: ["寿司拼盘"] }
+            ],
+            dishes: [
+              ["法式焗菜", "./assets/image-2551eecd8108.png"],
+              ["肉丸子", "./assets/image-e208c78dddf3.png"],
+              ["寿司拼盘", "./assets/image-173a3ae2c219.png"],
+              ["炸猪排", "./assets/image-9f4def0ce14f.png"],
+              ["乌冬面", "./assets/image-a95766f3fa70.png"],
+              ["沙拉", "./assets/image-5f81a3b8205d.png"],
+              ["油炸蔬菜", "./assets/image-0f8e91429f31.png"],
+              ["拌海鲜", "./assets/image-cdbf1ac15226.png"],
+              ["拉面", "./assets/image-3bba443d720b.png"],
+              ["意大利面", "./assets/image-56ee7e4c8ad2.png"],
+              ["煎鸡蛋", "./assets/image-e8b175a82462.png"],
+              ["煎蛋卷", "./assets/image-5eca7ebbfb90.png"],
+              ["牛排", "./assets/image-6132eb2cbe8e.png"],
+              ["烧麦", "./assets/image-f5c9f7657d7d.png"],
+              ["汉堡牛肉饼", "./assets/image-dc49d14315a0.png"],
+              ["米饭", "./assets/image-0fc8c1272704.png"],
+              ["味噌汤", "./assets/image-236ed8822cd3.png"],
+              ["黄瓜", "./assets/image-355ed1614631.png"],
+              ["饺子", "./assets/image-600d42a2694f.png"],
+              ["三明治", "./assets/image-036cdbca638e.png"],
+              ["咖喱饭", "./assets/image-c98c7344b96c.png"],
+              ["烤鱼", "./assets/image-54421eb08fe8.png"]
+            ]
+          },
+          { type: "sentence", prompt: "Собери: 大家一起吃晚饭。", answer: ["大家", "一起", "吃", "晚饭"], words: ["吃", "大家", "睡觉", "晚饭", "一起"] },
+          { type: "oral", prompt: "Ответь устно.", question: "你晚饭吃什么？", example: "Пример: 我晚饭吃米饭和鱼。" }
+        ]
+      },
+      {
+        title: "晚上 / 浴室", ru: "вечер и ванная", image: "./assets/image-9676cc899ffa.png", badge: "🌙",
+        teacher: "问：晚上有什么？月亮在哪儿？小象洗澡了吗？洗澡以后做什么？",
+        chinese: "晚上，小象洗澡。洗完澡，小象睡觉了。",
+        pinyin: "Wǎnshang, xiǎo xiàng xǐzǎo. Xǐ wán zǎo, xiǎo xiàng shuìjiào le.",
+        russian: "Вечером слонёнок принимает ванну. После ванны он ложится спать.",
+        bookText: "“爸爸的椅子坐着真舒服啊！”",
+        bookPinyin: "“Bàba de yǐzi zuòzhe zhēn shūfu a!”",
+        bookRussian: "«На папином кресле так удобно сидеть!»",
+        tasks: [
+          { type: "hotspot", prompt: "Найди 月亮 на вечерней странице.", answer: "月亮", spots: [["月亮", 94, 8], ["电视", 34, 24], ["沙发", 72, 83]] },
+          { type: "order", prompt: "Вечерний порядок.", image: "./assets/image-7102c5c8c180.png", answer: ["洗澡", "睡觉"], items: ["睡觉", "洗澡"] },
+          { type: "sentence", prompt: "Собери: 小象睡觉了。", image: "./assets/image-7102c5c8c180.png", answer: ["小象", "睡觉", "了"], words: ["了", "洗澡", "小象", "睡觉"] }
+        ]
+      },
+      {
+        title: "复习", ru: "проверка", image: "./assets/image-d820f8080cb6.png", badge: "⭐",
+        skipReading: true,
+        teacher: "请孩子回忆小象嘟嘟的一天：先做什么？然后做什么？最后做什么？可以让孩子说：第一，小象起床。第二，小象刷牙。",
+        chinese: "复习小象嘟嘟的一天。",
+        pinyin: "Fùxí Xiǎo xiàng Dūdū de yì tiān.",
+        russian: "Повторяем день слонёнка Дуду.",
+        tasks: [
+          {
+            type: "dayOrder",
+            prompt: "Расставь день 小象嘟嘟 по порядку.",
+            teacher: "问：第一是什么？第二是什么？请孩子把数字放到句子上。然后一起读完整的一天。",
+            items: [
+              { emoji: "☀️", text: "小象起床了。", order: 1 },
+              { emoji: "🪥", text: "小象刷牙。", order: 2 },
+              { emoji: "👕", text: "小象穿衣服。", order: 3 },
+              { emoji: "🤝", text: "小象和朋友去公园。", order: 4 },
+              { emoji: "🛍️", text: "小象买东西。", order: 5 },
+              { emoji: "🍳", text: "厨房里有很多东西。", order: 6 },
+              { emoji: "🍚", text: "大家一起吃晚饭。", order: 7 },
+              { emoji: "🛁", text: "小象洗澡。", order: 8 },
+              { emoji: "🌙", text: "小象睡觉了。", order: 9 }
+            ]
+          }
+        ]
+      },
+      {
+        title: "商店", ru: "магазин парка", image: "./assets/image-d820f8080cb6.png", badge: "🛒",
+        skipReading: true,
+        teacher: "让孩子用星星买公园里的东西。可以问：你想买什么？这个多少钱？你把它放在哪里？大一点还是小一点？",
+        chinese: "用星星买东西，做自己的公园。",
+        pinyin: "Yòng xīngxing mǎi dōngxi, zuò zìjǐ de gōngyuán.",
+        russian: "Покупаем предметы за звёздочки и создаём свой парк.",
+        tasks: [
+          {
+            type: "parkShop",
+            prompt: "Магазин: купи предметы за ⭐ и расставь свой парк.",
+            teacher: "问：你想买什么？长椅多少钱？你有几颗星？请孩子把东西放到公园里，然后拖动角落改变大小。",
+            items: [
+              { name: "长椅", ru: "скамья", price: 1, src: "./assets/image-affad0d3ade1.png", width: 230 },
+              { name: "垃圾桶", ru: "урна", price: 1, src: "./assets/image-021b4d972a3e.png", width: 110 },
+              { name: "气球", ru: "шарики", price: 1, src: "./assets/image-a1e1040ac709.png", width: 120 },
+              { name: "小男孩", ru: "мальчик", price: 2, src: "./assets/image-611654e233c7.png", width: 135 },
+              { name: "骑车的小松鼠", ru: "белка на велосипеде", price: 2, src: "./assets/image-295ce72c2680.png", width: 155 },
+              { name: "秋千", ru: "качели", price: 3, src: "./assets/image-26f89a7fe43b.png", width: 230 },
+              { name: "踢球", ru: "игра в мяч", price: 3, src: "./assets/image-8141fd698b1e.png", width: 280 },
+              { name: "清洁工", ru: "работник парка", price: 3, src: "./assets/image-5ffdab4b1f49.png", width: 175 },
+              { name: "喷泉", ru: "фонтан", price: 4, src: "./assets/image-57a901ce6e89.png", width: 250 },
+              { name: "朋友长椅", ru: "скамья с животными", price: 4, src: "./assets/image-5be777daab46.png", width: 270 },
+              { name: "花园小象", ru: "слонёнок-садовник", price: 5, src: "./assets/image-242521329991.png", width: 260 },
+              { name: "大垃圾桶", ru: "большая урна", price: 2, src: "./assets/image-27d9eae98d42.png", width: 125 },
+              { name: "草地长椅", ru: "скамья с травой", price: 2, src: "./assets/image-696faded1151.png", width: 240 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let showCover = true;
+    let chapterIndex = 0;
+    let taskIndex = 0;
+    let stars = 0;
+    let solved = {};
+    let matchPick = {};
+    let dragged = "";
+    let showPinyin = false;
+    let showTranslation = false;
+    let sandwichLayer = 8;
+    let dinnerWishState = { current: 0, served: {} };
+    let dinnerDishLayer = 8;
+    let gardenState = {};
+    let dayOrderSelected = "";
+    let parkShopState = { key: "", items: [], nextId: 1, layer: 10 };
+
+    const helpers = {
+      "小象": ["xiǎo xiàng", "слонёнок"], "嘟嘟": ["Dūdū", "Дуду"], "起床": ["qǐchuáng", "вставать"],
+      "了": ["le", ""], "妈妈": ["māma", "мама"], "太阳": ["tàiyáng", "солнце"],
+      "房间": ["fángjiān", "комната"], "床": ["chuáng", "кровать"], "枕头": ["zhěntou", "подушка"],
+      "被子": ["bèizi", "одеяло"], "书架": ["shūjià", "книжная полка"], "玩具": ["wánjù", "игрушки"],
+      "窗户": ["chuānghu", "окно"], "洗脸": ["xǐliǎn", "умывать лицо"], "刷牙": ["shuāyá", "чистить зубы"],
+      "牙刷": ["yáshuā", "зубная щётка"], "毛巾": ["máojīn", "полотенце"], "杯子": ["bēizi", "чашка"],
+      "帽子": ["màozi", "шапка"], "苹果": ["píngguǒ", "яблоко"], "球": ["qiú", "мяч"],
+      "雨衣": ["yǔyī", "дождевик"], "穿衣服": ["chuān yīfu", "одевается"], "买东西": ["mǎi dōngxi", "покупает"],
+      "洗澡": ["xǐzǎo", "купается"], "朋友": ["péngyou", "друг"], "和": ["hé", "и"], "去": ["qù", "идти"],
+      "公园": ["gōngyuán", "парк"], "小兔子": ["xiǎo tùzi", "кролик"], "小鳄鱼": ["xiǎo èyú", "крокодил"],
+      "小企鹅": ["xiǎo qǐ'é", "пингвин"], "小鸭子": ["xiǎo yāzi", "утёнок"], "蚂蚁": ["mǎyǐ", "муравей"],
+      "小猫": ["xiǎo māo", "котёнок"], "秋千": ["qiūqiān", "качели"], "滑梯": ["huátī", "горка"],
+      "树": ["shù", "дерево"], "花": ["huā", "цветок"], "厨房": ["chúfáng", "кухня"],
+      "商店": ["shāngdiàn", "магазин"], "学校": ["xuéxiào", "школа"], "河": ["hé", "река"],
+      "邮局": ["yóujú", "почта"], "家": ["jiā", "дом"], "香蕉": ["xiāngjiāo", "банан"],
+      "牛奶": ["niúnǎi", "молоко"], "面包": ["miànbāo", "хлеб"], "鱼": ["yú", "рыба"],
+      "东西": ["dōngxi", "вещи"], "冰箱": ["bīngxiāng", "холодильник"],
+      "锅": ["guō", "кастрюля"], "刀": ["dāo", "нож"], "盘子": ["pánzi", "тарелка"],
+      "生菜": ["shēngcài", "салат"], "西红柿": ["xīhóngshì", "помидор"], "鸡蛋": ["jīdàn", "яйцо"],
+      "奶酪": ["nǎilào", "сыр"], "香肠": ["xiāngcháng", "колбаска"],
+      "番茄酱": ["fānqiéjiàng", "кетчуп"], "蛋黄酱": ["dànhuángjiàng", "майонез"],
+      "芥末酱": ["jièmòjiàng", "горчица"], "沙拉酱": ["shālājiàng", "соус"],
+      "烤鱼": ["kǎoyú", "запечённая рыба"], "拉面": ["lāmiàn", "рамен"], "沙拉": ["shālā", "салат"],
+      "寿司拼盘": ["shòusī pīnpán", "суши-сет"], "味噌汤": ["wèi cēng tāng", "мисо-суп"],
+      "法式焗菜": ["fǎshì jú cài", "гратен"], "肉丸子": ["ròuwánzi", "мясные шарики"],
+      "炸猪排": ["zhá zhūpái", "свиная котлета"], "乌冬面": ["wūdōngmiàn", "удон"],
+      "油炸蔬菜": ["yóuzhá shūcài", "жареные овощи"], "拌海鲜": ["bàn hǎixiān", "морепродукты"],
+      "意大利面": ["yìdàlìmiàn", "паста"], "煎鸡蛋": ["jiān jīdàn", "яичница"],
+      "煎蛋卷": ["jiān dàn juǎn", "омлет"], "汉堡牛肉饼": ["hànbǎo niúròu bǐng", "говяжья котлета для бургера"],
+      "烧麦": ["shāomài", "шаомай"], "黄瓜": ["huángguā", "огурец"],
+      "饺子": ["jiǎozi", "пельмени"],
+      "三明治": ["sānmíngzhì", "сэндвич"], "牛排": ["niúpái", "стейк"], "咖喱饭": ["gālí fàn", "карри с рисом"],
+      "米饭": ["mǐfàn", "рис"], "大家": ["dàjiā", "все"], "一起": ["yìqǐ", "вместе"],
+      "吃": ["chī", "есть"], "晚饭": ["wǎnfàn", "ужин"], "睡觉": ["shuìjiào", "спать"],
+      "月亮": ["yuèliang", "луна"], "电视": ["diànshì", "телевизор"], "沙发": ["shāfā", "диван"]
+      , "T恤": ["T xù", "футболка"], "裤子": ["kùzi", "брюки"], "背带裤": ["bēidài kù", "комбинезон"],
+      "运动衣": ["yùndòngyī", "спортивная куртка"], "裙子": ["qúnzi", "юбка"], "大衣": ["dàyī", "пальто"],
+      "围巾": ["wéijīn", "шарф"], "领带": ["lǐngdài", "галстук"], "男式衬衫": ["nánshì chènshān", "мужская рубашка"],
+      "女式衬衫": ["nǚshì chènshān", "женская блузка"], "西服上衣": ["xīfú shàngyī", "пиджак"], "腰带": ["yāodài", "ремень"],
+      "颜色": ["yánsè", "цвета"], "数字": ["shùzì", "числа"], "衣服": ["yīfu", "одежда"], "食物": ["shíwù", "еда"],
+      "动物": ["dòngwù", "животные"], "红色": ["hóngsè", "красный"], "蓝色": ["lánsè", "синий"],
+      "绿色": ["lǜsè", "зелёный"], "黄色": ["huángsè", "жёлтый"], "三": ["sān", "три"],
+      "五": ["wǔ", "пять"], "一": ["yī", "один"], "二": ["èr", "два"], "四": ["sì", "четыре"],
+      "六": ["liù", "шесть"], "有": ["yǒu", "есть"], "朵": ["duǒ", "счётное слово для цветов"],
+      "是": ["shì", "быть"], "的": ["de", ""], "小象穿衣服。": ["Xiǎo xiàng chuān yīfu.", "Слонёнок одевается."],
+      "小象刷牙。": ["Xiǎo xiàng shuāyá.", "Слонёнок чистит зубы."], "小象睡觉了。": ["Xiǎo xiàng shuìjiào le.", "Слонёнок уснул."],
+      "小象买东西。": ["Xiǎo xiàng mǎi dōngxi.", "Слонёнок делает покупки."], "小象洗澡。": ["Xiǎo xiàng xǐzǎo.", "Слонёнок купается."],
+      "小象去公园。": ["Xiǎo xiàng qù gōngyuán.", "Слонёнок идёт в парк."],
+      "小象起床了。": ["Xiǎo xiàng qǐchuáng le.", "Слонёнок встал."],
+      "小象和朋友去公园。": ["Xiǎo xiàng hé péngyou qù gōngyuán.", "Слонёнок с друзьями идёт в парк."],
+      "厨房里有很多东西。": ["Chúfáng lǐ yǒu hěn duō dōngxi.", "На кухне много вещей."],
+      "大家一起吃晚饭。": ["Dàjiā yìqǐ chī wǎnfàn.", "Все вместе ужинают."]
+    };
+
+    const els = {
+      game: document.getElementById("game"),
+      result: document.getElementById("result"),
+      book: document.getElementById("book"),
+      pageImg: document.getElementById("pageImg"),
+      hotspots: document.getElementById("hotspots"),
+      coverStart: document.getElementById("coverStart"),
+      chapterCounter: document.getElementById("chapterCounter"),
+      chapterName: document.getElementById("chapterName"),
+      progressFill: document.getElementById("progressFill"),
+      starsLabel: document.getElementById("starsLabel"),
+      starsCount: document.getElementById("starsCount"),
+      chapterBadge: document.getElementById("chapterBadge"),
+      storyChinese: document.getElementById("storyChinese"),
+      storyPinyin: document.getElementById("storyPinyin"),
+      storyRussian: document.getElementById("storyRussian"),
+      teacherScript: document.getElementById("teacherScript"),
+      togglePinyin: document.getElementById("togglePinyin"),
+      toggleTranslation: document.getElementById("toggleTranslation"),
+      taskTitle: document.getElementById("taskTitle"),
+      taskStep: document.getElementById("taskStep"),
+      taskBody: document.getElementById("taskBody"),
+      feedback: document.getElementById("feedback"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      tabs: document.getElementById("tabs"),
+      finalScore: document.getElementById("finalScore"),
+      restartTop: document.getElementById("restartTop"),
+      restartEnd: document.getElementById("restartEnd")
+    };
+
+    function key() {
+      return `${chapterIndex}-${taskIndex}`;
+    }
+
+    function shuffle(items) {
+      return [...items].sort(() => Math.random() - 0.5);
+    }
+
+    function getTasks(chapter) {
+      if (chapter.skipReading) return [...chapter.tasks];
+      return [
+        {
+          type: "reading",
+          prompt: "Прочитай текст со страницы книги.",
+          text: chapter.bookText || chapter.chinese,
+          pinyin: chapter.bookPinyin || chapter.pinyin,
+          russian: chapter.bookRussian || chapter.russian
+        },
+        ...chapter.tasks
+      ];
+    }
+
+    function metaFor(value, fallbackRussian = "") {
+      const found = helpers[value] || ["", fallbackRussian];
+      return { pinyin: found[0] || "", russian: fallbackRussian || found[1] || "" };
+    }
+
+    function answerMarkup(value, fallbackRussian = "") {
+      const meta = metaFor(value, fallbackRussian);
+      return `<span class="big">${value}</span><span class="answer-pinyin">${meta.pinyin}</span><span class="answer-translation">${meta.russian}</span>`;
+    }
+
+    function sentencePinyin(words) {
+      return words.map(word => metaFor(word).pinyin || word).join(" ");
+    }
+
+    function render() {
+      if (showCover) {
+        renderCover();
+        return;
+      }
+      const chapter = chapters[chapterIndex];
+      const tasks = getTasks(chapter);
+      const task = tasks[taskIndex];
+      els.game.classList.remove("cover-mode");
+      els.book.classList.remove("cover-mode");
+      els.coverStart.classList.add("is-hidden");
+      els.book.classList.add("turning");
+      window.setTimeout(() => els.book.classList.remove("turning"), 180);
+      els.book.classList.toggle("reading-mode", task.type === "reading");
+      els.book.classList.toggle("practice-mode", task.type !== "reading");
+      els.book.classList.toggle("dinner-game-mode", task.type === "dinnerWishes");
+      els.book.classList.toggle("garden-game-mode", task.type === "garden");
+      els.book.classList.toggle("final-check-mode", task.type === "dayOrder");
+      els.book.classList.toggle("park-shop-mode", task.type === "parkShop");
+
+      els.pageImg.src = task.image || chapter.image;
+      els.chapterCounter.textContent = `Глава ${chapterIndex + 1}/${chapters.length}`;
+      els.chapterName.textContent = `${chapter.title} — ${chapter.ru}`;
+      els.progressFill.style.width = `${((chapterIndex + 1) / chapters.length) * 100}%`;
+      updateStars();
+      els.chapterBadge.textContent = `${chapter.badge} ${chapter.title} — ${chapter.ru}`;
+      els.storyChinese.textContent = chapter.chinese;
+      els.storyPinyin.textContent = chapter.pinyin;
+      els.storyRussian.textContent = chapter.russian;
+      els.teacherScript.textContent = task.teacher ? `${chapter.teacher || ""} ${task.teacher}` : (chapter.teacher || "Посмотрите на страницу и задайте ребёнку 2-3 вопроса по картинке.");
+      updateTextToggles();
+      els.taskTitle.textContent = task.prompt;
+      els.taskStep.textContent = `${taskIndex + 1}/${tasks.length}`;
+      els.feedback.textContent = solved[key()] ? "Это задание уже выполнено. Можно листать дальше." : "Выполни задание на странице.";
+
+      renderHotspots(task);
+      renderTask(task);
+      renderTabs();
+      els.prevBtn.disabled = chapterIndex === 0 && taskIndex === 0;
+      els.nextBtn.textContent = chapterIndex === chapters.length - 1 && taskIndex === tasks.length - 1 ? "Результат →" : "Дальше →";
+    }
+
+    function renderCover() {
+      els.game.classList.add("cover-mode");
+      els.book.classList.add("cover-mode");
+      els.book.classList.remove("reading-mode", "practice-mode", "dinner-game-mode", "garden-game-mode", "final-check-mode", "park-shop-mode", "turning");
+      els.pageImg.src = "./assets/image-d820f8080cb6.png";
+      els.pageImg.alt = "Обложка книги 小象嘟嘟的一天";
+      els.hotspots.innerHTML = "";
+      els.coverStart.classList.remove("is-hidden");
+      els.chapterCounter.textContent = "Обложка";
+      els.chapterName.textContent = "小象嘟嘟的一天";
+      els.progressFill.style.width = "0%";
+      updateStars();
+      els.chapterBadge.textContent = "";
+      els.storyChinese.textContent = "";
+      els.storyPinyin.textContent = "";
+      els.storyRussian.textContent = "";
+      els.teacherScript.textContent = "";
+      els.taskTitle.textContent = "";
+      els.taskStep.textContent = "";
+      els.taskBody.innerHTML = "";
+      els.feedback.textContent = "Нажми «Открыть книгу», чтобы начать читать историю.";
+      els.prevBtn.disabled = true;
+      els.nextBtn.textContent = "Открыть книгу →";
+      renderTabs();
+    }
+
+    function updateTextToggles() {
+      document.body.classList.toggle("show-pinyin", showPinyin);
+      document.body.classList.toggle("show-translation", showTranslation);
+      els.storyPinyin.classList.toggle("is-hidden", !showPinyin);
+      els.storyRussian.classList.toggle("is-hidden", !showTranslation);
+      els.taskBody.querySelectorAll(".answer-pinyin, .reading-pinyin, .bubble-pinyin").forEach(item => item.classList.toggle("is-hidden", !showPinyin));
+      els.taskBody.querySelectorAll(".answer-translation, .reading-translation, .bubble-translation").forEach(item => item.classList.toggle("is-hidden", !showTranslation));
+      els.hotspots.querySelectorAll(".answer-pinyin, .reading-pinyin").forEach(item => item.classList.toggle("is-hidden", !showPinyin));
+      els.hotspots.querySelectorAll(".answer-translation, .reading-translation").forEach(item => item.classList.toggle("is-hidden", !showTranslation));
+      els.togglePinyin.classList.toggle("active", showPinyin);
+      els.toggleTranslation.classList.toggle("active", showTranslation);
+      els.togglePinyin.setAttribute("aria-pressed", String(showPinyin));
+      els.toggleTranslation.setAttribute("aria-pressed", String(showTranslation));
+    }
+
+    function togglePinyin() {
+      showPinyin = !showPinyin;
+      updateTextToggles();
+    }
+
+    function toggleTranslation() {
+      showTranslation = !showTranslation;
+      updateTextToggles();
+    }
+
+    function renderTabs() {
+      els.tabs.innerHTML = chapters.map((chapter, chapterNumber) => {
+        const tasks = getTasks(chapter);
+        const active = chapterNumber === chapterIndex ? " active" : "";
+        return `<details class="page-menu${active}"><summary class="page-tab"><span class="page-num">${chapterNumber + 1}</span><span>${chapter.title}</span></summary><div class="task-sublist">${tasks.map((task, taskNumber) => `<button class="task-jump ${chapterNumber === chapterIndex && taskNumber === taskIndex ? "active" : ""}" type="button" data-page="${chapterNumber}" data-task="${taskNumber}"><span class="task-num">${taskNumber + 1}</span><span class="task-label">${task.prompt}</span></button>`).join("")}</div></details>`;
+      }).join("");
+      els.tabs.querySelectorAll("[data-task]").forEach(button => {
+        button.addEventListener("click", () => jumpToTask(Number(button.dataset.page), Number(button.dataset.task)));
+      });
+      els.tabs.querySelectorAll(".page-menu").forEach(menu => {
+        menu.addEventListener("toggle", () => {
+          if (!menu.open) return;
+          els.tabs.querySelectorAll(".page-menu[open]").forEach(otherMenu => {
+            if (otherMenu !== menu) otherMenu.open = false;
+          });
+        });
+      });
+    }
+
+    function jumpToChapter(index) {
+      jumpToTask(index, 0);
+    }
+
+    function jumpToTask(index, taskNumber) {
+      showCover = false;
+      chapterIndex = index;
+      taskIndex = taskNumber;
+      els.result.classList.remove("show");
+      els.game.classList.remove("hide");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderHotspots(task) {
+      els.hotspots.innerHTML = "";
+      if (task.type === "glyphDrop") {
+        const targets = task.targets || [[task.target, task.startX || 18, task.startY || 82]];
+        targets.forEach(([word, x, y]) => {
+          const token = document.createElement("div");
+          const meta = metaFor(word);
+          token.className = "glyph-free-token";
+          token.dataset.value = word;
+          token.style.left = `${x}%`;
+          token.style.top = `${y}%`;
+          token.style.setProperty("--glyph-scale", word.length > 1 ? "0.86" : "1");
+          token.innerHTML = `<span class="big">${word}</span><span class="answer-pinyin">${meta.pinyin}</span>`;
+          makeFreeGlyphDraggable(token);
+          els.hotspots.appendChild(token);
+        });
+        updateTextToggles();
+        return;
+      }
+      if (task.type !== "hotspot") return;
+      task.spots.forEach(([value, x, y]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "hotspot";
+        button.textContent = "?";
+        button.style.left = `${x}%`;
+        button.style.top = `${y}%`;
+        button.dataset.value = value;
+        button.addEventListener("click", () => checkHotspot(button, task.answer));
+        els.hotspots.appendChild(button);
+      });
+    }
+
+    function renderTask(task) {
+      matchPick = {};
+      dragged = "";
+      if (task.type === "reading") {
+        els.taskBody.innerHTML = `<div class="reading-card"><p class="zh-text">${task.text}</p><p class="pinyin reading-pinyin">${task.pinyin}</p><p class="translation reading-translation">${task.russian}</p><button class="check-btn" data-action="reading">Я прочитал(а)</button></div>`;
+        updateTextToggles();
+      }
+
+      if (task.type === "hotspot") {
+        els.taskBody.innerHTML = `<div class="translation answer-translation">Нажми на жёлтую метку на странице.</div>`;
+        updateTextToggles();
+        return;
+      }
+
+      if (task.type === "quiz") {
+        els.taskBody.innerHTML = `<div class="choices">${task.options.map(([zh]) => `<button class="choice" data-action="quiz" data-value="${zh}"><span class="big">${zh}</span></button>`).join("")}</div>`;
+      }
+
+      if (task.type === "sentence") {
+        els.taskTitle.textContent = "Собери предложение иероглифами.";
+        els.taskBody.innerHTML = `<p class="sentence-cue">${sentencePinyin(task.answer)}</p><div class="bank">${shuffle(task.words).map(word => `<button class="chip" draggable="true" data-action="word" data-value="${word}"><span class="big">${word}</span></button>`).join("")}</div><div class="answer" id="answerZone"></div><button class="check-btn" data-action="checkSentence">Проверить</button>`;
+      }
+
+      if (task.type === "match") {
+        const left = shuffle(task.pairs.map(pair => pair[0]));
+        const right = shuffle(task.pairs.map(pair => pair[1]));
+        els.taskBody.innerHTML = `<div class="match-grid"><div class="match-col">${left.map(word => `<button class="match zh" data-action="left" data-value="${word}">${answerMarkup(word)}</button>`).join("")}</div><div class="match-col">${right.map(word => `<button class="match" data-action="right" data-value="${word}"><span class="big">${word}</span></button>`).join("")}</div></div>`;
+      }
+
+      if (task.type === "order") {
+        els.taskBody.innerHTML = `<div class="order-list" id="orderList">${task.items.map((item, index) => `<div class="order-item" data-value="${item}"><span class="order-rank">${index + 1}</span><span>${answerMarkup(item)}</span><span><button class="mini-btn" data-action="up">↑</button> <button class="mini-btn" data-action="down">↓</button></span></div>`).join("")}</div><button class="check-btn" data-action="checkOrder">Проверить</button>`;
+      }
+
+      if (task.type === "drag") {
+        const isWardrobe = task.prompt.includes("шкаф");
+        const targetClass = isWardrobe ? "wardrobe" : "basket";
+        const targetText = isWardrobe ? "衣柜" : "篮子";
+        const mixedItems = shuffle(task.items);
+        const placeFreeWord = (index) => {
+          const col = index % 5;
+          const row = Math.floor(index / 5);
+          return `left:${10 + col * 14}%; top:${14 + row * 24}%;`;
+        };
+        els.taskBody.innerHTML = `<div class="translation answer-translation">Перетаскивай слова свободно. Учитель проверяет сам.</div><div class="free-sort" id="freeSort"><div class="target-visual ${targetClass}">${targetText}</div>${mixedItems.map(([zh, ru], index) => `<div class="free-word" data-action="freeWord" data-value="${zh}" style="${placeFreeWord(index)}">${answerMarkup(zh, ru)}</div>`).join("")}</div><button class="check-btn" data-action="freeDone">Готово</button>`;
+      }
+
+      if (task.type === "oral") {
+        els.taskBody.innerHTML = `<p class="zh-text" style="font-size:28px">${task.question}</p><p class="translation answer-translation">${task.example}</p><button class="check-btn" data-action="oral">Я ответил</button>`;
+      }
+
+      if (task.type === "vocabHighlight") {
+        els.taskBody.innerHTML = `<div class="translation answer-translation">Нажми слово, чтобы увидеть предмет на странице.</div><div class="vocab-buttons">${task.words.map(([word, x, y]) => `<button class="vocab-btn" data-action="highlight" data-value="${word}" data-x="${x}" data-y="${y}">${answerMarkup(word)}</button>`).join("")}</div><button class="check-btn" data-action="vocabDone">Все предметы посмотрел(а)</button>`;
+      }
+
+      if (task.type === "glyphDrop") {
+        els.taskBody.innerHTML = `<div class="translation answer-translation">Перетаскивай круги с иероглифами по странице. Учитель проверяет сам.</div><button class="check-btn" data-action="glyphDone">Готово</button>`;
+      }
+
+      if (task.type === "dressup") {
+        els.taskBody.innerHTML = `<div class="dressup"><div class="elephant-stage" id="dressStage"><img class="elephant-base" src="${task.elephant}" alt="Слонёнок"></div><div class="wardrobe">${task.clothes.map(([word, src]) => `<button class="clothes-btn" data-action="clothes" data-word="${word}" data-src="${src}"><img src="${src}" alt="${word}"><span>${answerMarkup(word)}</span></button>`).join("")}</div></div><button class="check-btn" data-action="dressDone">Готово</button>`;
+      }
+
+      if (task.type === "sandwich") {
+        const placeIngredient = (index) => {
+          const col = index % 2;
+          const row = Math.floor(index / 2);
+          return `left:${7 + col * 18}%; top:${7 + row * 21}%;`;
+        };
+        els.taskBody.innerHTML = `<div class="translation answer-translation">Перетащи ингредиенты на хлеб и собери бутерброд как хочешь. Учитель проверяет сам.</div><div class="sandwich-game" id="sandwichGame"><img class="sandwich-base" src="${task.base}" alt="面包">${task.ingredients.map(([word, kind, src], index) => `<div class="sandwich-piece ${kind}" data-action="sandwichIngredient" data-value="${word}" style="${placeIngredient(index)}">${src ? `<img src="${src}" alt="${word}">` : ""}${answerMarkup(word)}</div>`).join("")}</div><button class="check-btn" data-action="sandwichDone">Бутерброд готов</button>`;
+      }
+
+      if (task.type === "garden") {
+        els.taskBody.innerHTML = gardenMarkup(task);
+      }
+
+      if (task.type === "dinnerWishes") {
+        dinnerWishState = { current: 0, order: shuffle(task.animals.map((_, index) => index)), served: {} };
+        const menu = shuffle(task.dishes);
+        els.taskBody.innerHTML = `<div class="dinner-wish-game"><div class="dinner-table" id="dinnerTable"><img class="dinner-bg" src="${task.background}" alt="晚餐"><div class="speech-bubble" id="dinnerBubble">${dinnerBubbleMarkup(task)}</div></div><div class="dinner-menu">${menu.map(([word, src]) => `<button class="dish-choice" type="button" data-action="dishChoice" data-value="${word}" data-src="${src}"><img src="${src}" alt="${word}">${answerMarkup(word)}</button>`).join("")}</div><button class="check-btn" data-action="dinnerDone">Готово</button></div>`;
+      }
+
+      if (task.type === "dayOrder") {
+        els.taskBody.innerHTML = dayOrderMarkup(task);
+      }
+
+      if (task.type === "parkShop") {
+        els.taskBody.innerHTML = parkShopMarkup(task);
+      }
+
+      updateTextToggles();
+      bindTask(task);
+    }
+
+    function bindTask(task) {
+      els.taskBody.querySelectorAll("[data-action]").forEach(el => {
+        const action = el.dataset.action;
+        if (action === "reading") el.addEventListener("click", () => complete(el));
+        if (action === "quiz") el.addEventListener("click", () => checkButton(el, el.dataset.value === task.answer));
+        if (action === "word") el.addEventListener("click", () => moveWord(el));
+        if (action === "word") bindChipDrag(el);
+        if (action === "checkSentence") el.addEventListener("click", () => checkSentence(task.answer));
+        if (action === "left" || action === "right") el.addEventListener("click", () => checkMatch(el, task.pairs));
+        if (action === "up" || action === "down") el.addEventListener("click", () => moveOrder(el, action));
+        if (action === "checkOrder") el.addEventListener("click", () => checkOrder(task.answer));
+        if (action === "oral") el.addEventListener("click", () => complete(el));
+        if (action === "highlight") el.addEventListener("click", () => showHighlight(el));
+        if (action === "vocabDone") el.addEventListener("click", () => complete(el));
+        if (action === "glyphDone") el.addEventListener("click", () => complete(el));
+        if (action === "clothes") el.addEventListener("click", () => dressElephant(el));
+        if (action === "dressDone") el.addEventListener("click", () => complete(el));
+        if (action === "sandwichIngredient") makeSandwichIngredientDraggable(el);
+        if (action === "sandwichDone") el.addEventListener("click", () => complete(el));
+        if (action === "gardenAnswer") el.addEventListener("click", () => selectGardenAnswer(el, task));
+        if (action === "gardenWord") el.addEventListener("click", () => selectGardenWord(el, task));
+        if (action === "gardenWater") el.addEventListener("click", () => waterGarden(task, el));
+        if (action === "gardenNext") el.addEventListener("click", () => nextGardenBed(task));
+        if (action === "gardenRestart") el.addEventListener("click", () => restartGarden(task));
+        if (action === "dishChoice") el.addEventListener("click", () => chooseDinnerDish(el, task));
+        if (action === "dinnerDone") el.addEventListener("click", () => complete(el));
+        if (action === "dayNumber") bindDayNumber(el);
+        if (action === "daySticker") bindDaySticker(el);
+        if (action === "checkDayOrder") el.addEventListener("click", () => checkDayOrder(task));
+        if (action === "buyParkItem") el.addEventListener("click", () => buyParkItem(el, task));
+        if (action === "collectAllStars") el.addEventListener("click", () => collectAllStars(task));
+        if (action === "parkDone") el.addEventListener("click", () => finishParkShop());
+        if (action === "parkItem") makeParkItemDraggable(el);
+        if (action === "parkResize") makeParkItemResizable(el);
+        if (action === "freeWord") makeFreeTaskTokenDraggable(el);
+        if (action === "freeDone") el.addEventListener("click", () => complete(el));
+        if (action === "drop") {
+          el.addEventListener("dragover", event => event.preventDefault());
+          el.addEventListener("drop", event => {
+            event.preventDefault();
+            dragged = event.dataTransfer.getData("text/plain");
+            checkDrop(el, task.answer);
+          });
+          el.addEventListener("click", () => checkDrop(el, task.answer));
+        }
+        if (action === "drag") {
+          el.addEventListener("dragstart", event => {
+            dragged = el.dataset.value;
+            event.dataTransfer.setData("text/plain", dragged);
+          });
+          el.addEventListener("click", () => {
+            dragged = el.dataset.value;
+            els.feedback.textContent = `Выбрано: ${dragged}. Теперь нажми на корзину.`;
+          });
+        }
+      });
+    }
+
+    function complete(source) {
+      if (solved[key()]) return;
+      solved[key()] = true;
+      stars += 1;
+      animateStarToBank(source);
+      updateStars();
+      els.feedback.textContent = "Правильно! Звёздочка твоя.";
+      const card = source.closest(".choice, .chip, .match, .drop-zone, .answer, .order-list, .check-btn, .hotspot, .reading-card, .vocab-btn") || source;
+      card.classList.add("correct");
+    }
+
+    function wrong(source) {
+      source.classList.remove("wrong");
+      void source.offsetWidth;
+      source.classList.add("wrong");
+      els.feedback.textContent = "Почти! Попробуй ещё раз.";
+    }
+
+    function checkHotspot(button, answer) {
+      if (solved[key()]) return;
+      if (Array.isArray(answer)) {
+        if (!answer.includes(button.dataset.value)) {
+          wrong(button);
+          return;
+        }
+        button.classList.add("correct");
+        button.disabled = true;
+        const found = [...els.hotspots.querySelectorAll(".hotspot.correct")].filter(item => answer.includes(item.dataset.value)).length;
+        els.feedback.textContent = `Найдено: ${found}/${answer.length}.`;
+        if (found >= answer.length) complete(els.hotspots);
+        return;
+      }
+      button.dataset.value === answer ? complete(button) : wrong(button);
+    }
+
+    function checkButton(button, ok) {
+      if (solved[key()]) return;
+      ok ? complete(button) : wrong(button);
+    }
+
+    function updateStars() {
+      els.starsCount.textContent = stars;
+    }
+
+    function animateStarToBank(source) {
+      const from = source?.getBoundingClientRect ? source.getBoundingClientRect() : els.book.getBoundingClientRect();
+      const to = els.starsLabel.getBoundingClientRect();
+      const star = document.createElement("img");
+      star.src = "./assets/image-a88234b299e5.png";
+      star.alt = "";
+      star.className = "flying-star";
+      star.style.left = `${from.left + from.width / 2 - 27}px`;
+      star.style.top = `${from.top + from.height / 2 - 27}px`;
+      star.style.setProperty("--to-x", `${to.left + to.width / 2 - 27}px`);
+      star.style.setProperty("--to-y", `${to.top + to.height / 2 - 27}px`);
+      document.body.appendChild(star);
+      window.setTimeout(() => star.remove(), 760);
+    }
+
+    function moveWord(button) {
+      if (solved[key()]) return;
+      const zone = document.getElementById("answerZone");
+      const bank = els.taskBody.querySelector(".bank");
+      button.parentElement === zone ? bank.appendChild(button) : zone.appendChild(button);
+      bindChipDrag(button);
+    }
+
+    function bindChipDrag(chip) {
+      chip.addEventListener("dragstart", event => {
+        event.dataTransfer.setData("text/chip-id", chip.dataset.value);
+        chip.classList.add("active");
+      });
+      chip.addEventListener("dragover", event => {
+        if (chip.parentElement?.id === "answerZone") event.preventDefault();
+      });
+      chip.addEventListener("drop", event => {
+        const zone = document.getElementById("answerZone");
+        if (!zone || chip.parentElement !== zone) return;
+        event.preventDefault();
+        const value = event.dataTransfer.getData("text/chip-id");
+        const draggedChip = [...zone.querySelectorAll(".chip")].find(item => item.dataset.value === value && item !== chip);
+        if (draggedChip) zone.insertBefore(draggedChip, chip);
+      });
+      chip.addEventListener("dragend", () => chip.classList.remove("active"));
+    }
+
+    function checkSentence(answer) {
+      if (solved[key()]) return;
+      const zone = document.getElementById("answerZone");
+      const value = [...zone.querySelectorAll(".chip")].map(chip => chip.dataset.value);
+      value.join("|") === answer.join("|") ? complete(zone) : wrong(zone);
+    }
+
+    function checkMatch(button, pairs) {
+      if (solved[key()]) return;
+      const side = button.dataset.action;
+      button.parentElement.querySelectorAll(".match").forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+      matchPick[side] = button;
+      if (!matchPick.left || !matchPick.right) return;
+
+      const ok = pairs.some(([left, right]) => left === matchPick.left.dataset.value && right === matchPick.right.dataset.value);
+      if (ok) {
+        matchPick.left.classList.add("correct");
+        matchPick.right.classList.add("correct");
+        matchPick.left.disabled = true;
+        matchPick.right.disabled = true;
+        matchPick = {};
+        const allDone = [...els.taskBody.querySelectorAll(".match")].every(item => item.classList.contains("correct"));
+        if (allDone) complete(els.taskBody);
+      } else {
+        wrong(matchPick.left);
+        wrong(matchPick.right);
+        matchPick.left.classList.remove("active");
+        matchPick.right.classList.remove("active");
+        matchPick = {};
+      }
+    }
+
+    function moveOrder(button, direction) {
+      const item = button.closest(".order-item");
+      const list = document.getElementById("orderList");
+      if (direction === "up" && item.previousElementSibling) list.insertBefore(item, item.previousElementSibling);
+      if (direction === "down" && item.nextElementSibling) list.insertBefore(item.nextElementSibling, item);
+      updateOrderNumbers(list);
+    }
+
+    function updateOrderNumbers(list) {
+      if (!list) return;
+      [...list.querySelectorAll(".order-item")].forEach((item, index) => {
+        const rank = item.querySelector(".order-rank");
+        if (rank) rank.textContent = index + 1;
+      });
+    }
+
+    function checkOrder(answer) {
+      if (solved[key()]) return;
+      const list = document.getElementById("orderList");
+      const value = [...list.querySelectorAll(".order-item")].map(item => item.dataset.value);
+      value.join("|") === answer.join("|") ? complete(list) : wrong(list);
+    }
+
+    function checkDrop(zone, answer) {
+      if (solved[key()]) return;
+      if (dragged === answer) {
+        zone.textContent = `${answer} на месте!`;
+        complete(zone);
+      } else {
+        wrong(zone);
+      }
+    }
+
+    function makeFreeGlyphDraggable(token) {
+      token.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        token.setPointerCapture(event.pointerId);
+        moveFreeGlyph(token, event.clientX, event.clientY);
+        els.feedback.textContent = `Поставь ${token.dataset.value} на нужное место.`;
+      });
+      token.addEventListener("pointermove", event => {
+        if (event.buttons !== 1 && event.pointerType !== "touch") return;
+        moveFreeGlyph(token, event.clientX, event.clientY);
+      });
+      token.addEventListener("pointerup", event => {
+        token.releasePointerCapture(event.pointerId);
+      });
+    }
+
+    function moveFreeGlyph(token, clientX, clientY) {
+      const rect = els.book.getBoundingClientRect();
+      const x = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(4, Math.min(96, ((clientY - rect.top) / rect.height) * 100));
+      token.style.left = `${x}%`;
+      token.style.top = `${y}%`;
+    }
+
+    function makeFreeTaskTokenDraggable(token) {
+      token.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        token.setPointerCapture(event.pointerId);
+        moveInsideFreeSort(token, event.clientX, event.clientY);
+      });
+      token.addEventListener("pointermove", event => {
+        if (event.buttons !== 1 && event.pointerType !== "touch") return;
+        moveInsideFreeSort(token, event.clientX, event.clientY);
+      });
+      token.addEventListener("pointerup", event => {
+        token.releasePointerCapture(event.pointerId);
+      });
+    }
+
+    function moveInsideFreeSort(token, clientX, clientY) {
+      const area = document.getElementById("freeSort");
+      if (!area) return;
+      const rect = area.getBoundingClientRect();
+      const x = Math.max(2, Math.min(86, ((clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(4, Math.min(78, ((clientY - rect.top) / rect.height) * 100));
+      token.style.left = `${x}%`;
+      token.style.top = `${y}%`;
+    }
+
+    function makeSandwichIngredientDraggable(piece) {
+      piece.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        piece.setPointerCapture(event.pointerId);
+        const area = document.getElementById("sandwichGame");
+        if (area) {
+          const areaRect = area.getBoundingClientRect();
+          const pieceRect = piece.getBoundingClientRect();
+          piece.dataset.grabX = String(((event.clientX - pieceRect.left) / areaRect.width) * 100);
+          piece.dataset.grabY = String(((event.clientY - pieceRect.top) / areaRect.height) * 100);
+        }
+        piece.style.zIndex = sandwichLayer++;
+      });
+      piece.addEventListener("pointermove", event => {
+        if (event.buttons !== 1 && event.pointerType !== "touch") return;
+        moveInsideSandwich(piece, event.clientX, event.clientY);
+      });
+      piece.addEventListener("pointerup", event => {
+        piece.releasePointerCapture(event.pointerId);
+      });
+    }
+
+    function moveInsideSandwich(piece, clientX, clientY) {
+      const area = document.getElementById("sandwichGame");
+      if (!area) return;
+      const rect = area.getBoundingClientRect();
+      const grabX = Number(piece.dataset.grabX || 0);
+      const grabY = Number(piece.dataset.grabY || 0);
+      const x = Math.max(3, Math.min(86, ((clientX - rect.left) / rect.width) * 100 - grabX));
+      const y = Math.max(5, Math.min(78, ((clientY - rect.top) / rect.height) * 100 - grabY));
+      piece.style.left = `${x}%`;
+      piece.style.top = `${y}%`;
+    }
+
+    function dayOrderMarkup(task) {
+      dayOrderSelected = "";
+      const numbers = task.items.map(item => item.order);
+      const stickers = shuffle(task.items);
+      return `<div class="day-order-game">
+        <p class="day-hint">Перенеси цифры на стикеры: что было сначала, что потом?</p>
+        <div class="day-number-bank">${numbers.map(number => `<button class="day-number" type="button" draggable="true" data-action="dayNumber" data-number="${number}">${number}</button>`).join("")}</div>
+        <div class="day-stickers">${stickers.map(item => {
+          const meta = metaFor(item.text);
+          return `<div class="day-sticker" data-action="daySticker" data-order="${item.order}"><span class="day-slot">?</span><span class="day-emoji">${item.emoji}</span><span class="day-phrase">${item.text}</span><span class="answer-pinyin">${meta.pinyin}</span><span class="answer-translation">${meta.russian}</span></div>`;
+        }).join("")}</div>
+        <button class="check-btn" data-action="checkDayOrder">Проверить порядок</button>
+      </div>`;
+    }
+
+    function bindDayNumber(button) {
+      button.addEventListener("click", () => {
+        dayOrderSelected = button.dataset.number;
+        els.taskBody.querySelectorAll(".day-number").forEach(item => item.classList.toggle("active", item === button));
+        els.feedback.textContent = `Выбрана цифра ${dayOrderSelected}. Теперь нажми на стикер.`;
+      });
+      button.addEventListener("dragstart", event => {
+        dayOrderSelected = button.dataset.number;
+        event.dataTransfer.setData("text/plain", dayOrderSelected);
+      });
+    }
+
+    function bindDaySticker(sticker) {
+      sticker.addEventListener("dragover", event => event.preventDefault());
+      sticker.addEventListener("drop", event => {
+        event.preventDefault();
+        const number = event.dataTransfer.getData("text/plain") || dayOrderSelected;
+        placeDayNumber(sticker, number);
+      });
+      sticker.addEventListener("click", () => placeDayNumber(sticker, dayOrderSelected));
+    }
+
+    function placeDayNumber(sticker, number) {
+      if (solved[key()] || !number) return;
+      els.taskBody.querySelectorAll(".day-sticker").forEach(item => {
+        if (item !== sticker && item.dataset.given === number) {
+          item.dataset.given = "";
+          item.querySelector(".day-slot").textContent = "?";
+          item.classList.remove("correct", "wrong");
+        }
+      });
+      sticker.dataset.given = number;
+      sticker.querySelector(".day-slot").textContent = number;
+      sticker.classList.remove("correct", "wrong");
+      els.taskBody.querySelectorAll(".day-number").forEach(item => {
+        item.classList.toggle("used", [...els.taskBody.querySelectorAll(".day-sticker")].some(stickerItem => stickerItem.dataset.given === item.dataset.number));
+        item.classList.remove("active");
+      });
+      dayOrderSelected = "";
+      els.feedback.textContent = `Цифра ${number} поставлена на стикер.`;
+    }
+
+    function checkDayOrder(task) {
+      if (solved[key()]) return;
+      const stickers = [...els.taskBody.querySelectorAll(".day-sticker")];
+      const allFilled = stickers.every(sticker => sticker.dataset.given);
+      stickers.forEach(sticker => {
+        const isCorrect = sticker.dataset.given && Number(sticker.dataset.given) === Number(sticker.dataset.order);
+        sticker.classList.toggle("correct", Boolean(isCorrect));
+        sticker.classList.toggle("wrong", !isCorrect);
+      });
+      const ok = allFilled && stickers.every(sticker => sticker.classList.contains("correct"));
+      if (ok) {
+        complete(els.taskBody.querySelector(".day-order-game"));
+      } else {
+        wrong(els.taskBody.querySelector(".day-order-game"));
+        els.feedback.textContent = "Проверь стикеры с крестиком и переставь цифры.";
+      }
+    }
+
+    function getParkShopState() {
+      const currentKey = key();
+      if (parkShopState.key !== currentKey) {
+        parkShopState = { key: currentKey, items: [], nextId: 1, layer: 10 };
+      }
+      return parkShopState;
+    }
+
+    function parkShopMarkup(task) {
+      const state = getParkShopState();
+      const store = task.items.map((item, index) => {
+        const disabled = stars < item.price ? "disabled" : "";
+        return `<div class="park-store-card"><img src="${item.src}" alt="${item.ru}"><strong>${item.ru}</strong><span>${item.name}</span><button class="park-buy-btn" type="button" data-action="buyParkItem" data-index="${index}" ${disabled}>⭐ ${item.price}</button></div>`;
+      }).join("");
+      const placed = state.items.map(item => parkPlacedItemMarkup(item)).join("");
+      return `<div class="park-shop-game">
+        <div class="park-shop-top">
+          <span class="park-shop-pill">Твои звёздочки: ⭐ ${stars}</span>
+          <span class="park-shop-pill">Куплено: ${state.items.length}</span>
+          <button class="check-btn" data-action="collectAllStars">Собрать все звёздочки</button>
+          <button class="check-btn" data-action="parkDone">Парк готов</button>
+        </div>
+        <div class="park-shop-layout">
+          <div class="park-store">${store}</div>
+          <div class="park-canvas" id="parkCanvas">
+            ${state.items.length ? "" : `<div class="park-empty">Купи предмет слева и поставь его в парк.</div>`}
+            ${placed}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function parkPlacedItemMarkup(item) {
+      return `<div class="park-item" data-action="parkItem" data-id="${item.id}" style="left:${item.x}%; top:${item.y}%; width:${item.width}px; z-index:${item.z};"><img src="${item.src}" alt="${item.ru}"><div class="park-item-controls"><button class="park-resize-handle" type="button" data-action="parkResize" data-id="${item.id}" aria-label="Изменить размер">↘</button></div></div>`;
+    }
+
+    function buyParkItem(button, task) {
+      const item = task.items[Number(button.dataset.index)];
+      if (!item || stars < item.price) {
+        wrong(button);
+        els.feedback.textContent = "Не хватает звёздочек для покупки.";
+        return;
+      }
+      const state = getParkShopState();
+      stars -= item.price;
+      updateStars();
+      state.items.push({
+        id: state.nextId++,
+        src: item.src,
+        ru: item.ru,
+        x: 42 + (state.items.length % 4) * 8,
+        y: 38 + Math.floor(state.items.length / 4) * 10,
+        width: item.width,
+        z: state.layer++
+      });
+      renderTask(task);
+      els.feedback.textContent = `Куплено: ${item.ru}. Теперь поставь предмет в парк.`;
+    }
+
+    function collectAllStars(task) {
+      const maxStars = chapters.reduce((sum, chapter, index) => {
+        if (index > chapterIndex) return sum;
+        const tasks = getTasks(chapter);
+        const count = index === chapterIndex ? taskIndex : tasks.length;
+        return sum + tasks.slice(0, count).filter(item => item.type !== "parkShop").length;
+      }, 0);
+      stars = Math.max(stars, maxStars);
+      updateStars();
+      renderTask(task);
+      els.feedback.textContent = `Звёздочки собраны: ⭐ ${stars}. Можно покупать предметы для парка.`;
+    }
+
+    function finishParkShop() {
+      els.feedback.textContent = "Парк готов! Можно двигать предметы дальше или перейти к результату.";
+      const game = els.taskBody.querySelector(".park-shop-game");
+      if (game) game.classList.add("correct");
+    }
+
+    function makeParkItemDraggable(item) {
+      item.addEventListener("pointerdown", event => {
+        if (event.target.closest(".park-resize-handle")) return;
+        event.preventDefault();
+        item.setPointerCapture(event.pointerId);
+        item.dataset.dragging = "true";
+        const itemRect = item.getBoundingClientRect();
+        item.dataset.grabOffsetX = String(event.clientX - (itemRect.left + itemRect.width / 2));
+        item.dataset.grabOffsetY = String(event.clientY - (itemRect.top + itemRect.height / 2));
+        const state = getParkShopState();
+        const data = state.items.find(placed => String(placed.id) === item.dataset.id);
+        if (data) {
+          data.z = state.layer++;
+          item.style.zIndex = data.z;
+        }
+      });
+      item.addEventListener("pointermove", event => {
+        if (item.dataset.dragging !== "true") return;
+        moveParkItem(item, event.clientX, event.clientY);
+      });
+      item.addEventListener("pointerup", event => {
+        item.dataset.dragging = "";
+        item.dataset.grabOffsetX = "";
+        item.dataset.grabOffsetY = "";
+        item.releasePointerCapture(event.pointerId);
+      });
+      item.addEventListener("pointercancel", event => {
+        item.dataset.dragging = "";
+        item.dataset.grabOffsetX = "";
+        item.dataset.grabOffsetY = "";
+        if (item.hasPointerCapture(event.pointerId)) item.releasePointerCapture(event.pointerId);
+      });
+    }
+
+    function moveParkItem(item, clientX, clientY) {
+      const canvas = document.getElementById("parkCanvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const grabOffsetX = Number(item.dataset.grabOffsetX) || 0;
+      const grabOffsetY = Number(item.dataset.grabOffsetY) || 0;
+      const x = Math.max(3, Math.min(97, ((clientX - grabOffsetX - rect.left) / rect.width) * 100));
+      const y = Math.max(5, Math.min(95, ((clientY - grabOffsetY - rect.top) / rect.height) * 100));
+      item.style.left = `${x}%`;
+      item.style.top = `${y}%`;
+      const data = getParkShopState().items.find(placed => String(placed.id) === item.dataset.id);
+      if (data) {
+        data.x = x;
+        data.y = y;
+      }
+    }
+
+    function makeParkItemResizable(handle) {
+      handle.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const item = handle.closest(".park-item");
+        if (!item) return;
+        handle.setPointerCapture(event.pointerId);
+        handle.dataset.resizing = "true";
+        handle.dataset.startX = String(event.clientX);
+        handle.dataset.startWidth = String(item.getBoundingClientRect().width);
+      });
+      handle.addEventListener("pointermove", event => {
+        if (handle.dataset.resizing !== "true") return;
+        const item = handle.closest(".park-item");
+        if (!item) return;
+        const startX = Number(handle.dataset.startX || event.clientX);
+        const startWidth = Number(handle.dataset.startWidth || item.getBoundingClientRect().width);
+        const nextWidth = Math.max(60, Math.min(520, startWidth + (event.clientX - startX)));
+        item.style.width = `${nextWidth}px`;
+        const data = getParkShopState().items.find(placed => String(placed.id) === item.dataset.id);
+        if (data) data.width = nextWidth;
+      });
+      handle.addEventListener("pointerup", event => {
+        handle.dataset.resizing = "";
+        handle.releasePointerCapture(event.pointerId);
+      });
+    }
+
+    function getGardenState(task) {
+      const currentKey = key();
+      if (gardenState.key !== currentKey) {
+        gardenState = {
+          key: currentKey,
+          bed: 0,
+          stage: 0,
+          ready: false,
+          selected: "",
+          sentence: [],
+          message: "Ответь правильно, чтобы наполнить лейку.",
+          completed: [],
+          awarded: []
+        };
+      }
+      return gardenState;
+    }
+
+    function gardenMarkup(task) {
+      const state = getGardenState(task);
+      const finished = state.completed.length >= task.beds.length;
+      if (finished) {
+        return `<div class="garden-game"><div class="garden-top"><span class="garden-pill">Сад готов</span><span class="garden-pill">⭐ ${state.completed.length}/${task.beds.length}</span></div><div class="garden-field"><div class="watering-hero ready"><img src="./assets/image-4dba3f59a10b.png" alt="小象嘟嘟 поливает цветы"></div><div class="garden-bed"></div><div class="plant grow">${gardenPlant(5)}</div></div><div class="garden-flowers">${task.beds.map(() => gardenPlant(5)).join("")}</div><p class="garden-message">Сад 小象嘟嘟 вырос! Все грядки открыты.</p><button class="check-btn" data-action="gardenRestart">Начать заново</button></div>`;
+      }
+      const bed = task.beds[state.bed];
+      const challenge = bed.challenges[Math.min(state.stage, bed.challenges.length - 1)];
+      const challengePrompt = challenge.kind === "sentence" ? "Собери предложение иероглифами." : challenge.prompt;
+      return `<div class="garden-game">
+        <div class="garden-top">
+          <span class="garden-pill">Грядка ${state.bed + 1}/${task.beds.length}</span>
+          <span class="garden-pill">${bed.title} — ${bed.ru}</span>
+          <span class="garden-pill">Рост ${state.stage}/5</span>
+        </div>
+        <div class="garden-field">
+          <div class="watering-hero ${state.ready ? "ready" : ""} ${state.drops ? "watering-now" : ""}"><img src="./assets/image-4dba3f59a10b.png" alt="小象嘟嘟 поливает цветок"></div>
+          <div class="garden-bed"></div>
+          <div class="plant ${state.justGrew ? "grow" : ""}">${gardenPlant(state.stage)}</div>
+          <div class="water-drops ${state.drops ? "show" : ""}"><span>💧</span><span>💧</span><span>💧</span></div>
+        </div>
+        <div class="garden-question">
+          <p class="garden-prompt">${challengePrompt}</p>
+          ${gardenChallengeMarkup(challenge, state)}
+        </div>
+        <div class="garden-controls">
+          <button class="check-btn" data-action="gardenWater" ${state.ready ? "" : "disabled"}>浇花</button>
+          ${state.stage >= 5 ? `<button class="check-btn" data-action="gardenNext">${state.bed === task.beds.length - 1 ? "Показать сад" : "Следующая грядка"}</button>` : ""}
+          <button class="check-btn" data-action="gardenRestart">Начать заново</button>
+          <p class="garden-message">${state.message}</p>
+        </div>
+      </div>`;
+    }
+
+    function gardenChallengeMarkup(challenge, state) {
+      if (challenge.kind === "sentence") {
+        const answer = state.sentence.map(word => `<button class="chip" data-action="gardenWord" data-source="answer" data-value="${word}"><span class="big">${word}</span></button>`).join("");
+        const bank = challenge.words.map(word => `<button class="chip" data-action="gardenWord" data-source="bank" data-value="${word}"><span class="big">${word}</span></button>`).join("");
+        return `<p class="sentence-cue">${sentencePinyin(challenge.answer)}</p><div class="garden-sentence" id="gardenSentence">${answer}</div><div class="bank">${bank}</div>`;
+      }
+      const options = challenge.options.map(option => {
+        const value = Array.isArray(option) ? option[0] : option;
+        const visual = Array.isArray(option) ? `<span class="emoji">${option[1]}</span>` : "";
+        return `<button class="garden-answer ${state.selected === value ? "active" : ""}" data-action="gardenAnswer" data-value="${value}">${visual}<span>${value}</span></button>`;
+      }).join("");
+      return `<div class="garden-answers">${options}</div>`;
+    }
+
+    function gardenPlant(stage) {
+      const stages = [
+        "./assets/image-be5ae7a98ec8.png",
+        "./assets/image-85df6e15d545.png",
+        "./assets/image-5c4b5804aa58.png",
+        "./assets/image-5c4b5804aa58.png",
+        "./assets/image-2f0195f138b8.png",
+        "./assets/image-2f0195f138b8.png"
+      ];
+      const safeStage = Math.min(stage, stages.length - 1);
+      return `<img class="plant-stage stage-${safeStage}" src="${stages[safeStage]}" alt="Этап роста цветка ${safeStage}">`;
+    }
+
+    function currentGardenChallenge(task) {
+      const state = getGardenState(task);
+      const bed = task.beds[state.bed];
+      return bed.challenges[Math.min(state.stage, bed.challenges.length - 1)];
+    }
+
+    function selectGardenAnswer(button, task) {
+      if (gardenState.ready) return;
+      gardenState.selected = button.dataset.value;
+      els.taskBody.querySelectorAll(".garden-answer").forEach(item => item.classList.toggle("active", item === button));
+      checkGarden(task, button);
+    }
+
+    function selectGardenWord(button, task) {
+      if (gardenState.ready) return;
+      if (button.dataset.source === "answer") {
+        const index = gardenState.sentence.indexOf(button.dataset.value);
+        if (index >= 0) gardenState.sentence.splice(index, 1);
+      } else {
+        gardenState.sentence.push(button.dataset.value);
+      }
+      const challenge = currentGardenChallenge(task);
+      const value = challenge.kind === "sentence" ? gardenState.sentence.join("|") : gardenState.selected;
+      const answer = challenge.kind === "sentence" ? challenge.answer.join("|") : challenge.answer;
+      if (value === answer) {
+        fillGardenCan(task);
+        return;
+      }
+      gardenState.message = "Собери фразу правильно — вода сразу появится в лейке.";
+      renderTask(task);
+    }
+
+    function checkGarden(task, button) {
+      const state = getGardenState(task);
+      if (state.ready || state.stage >= 5) return;
+      const challenge = currentGardenChallenge(task);
+      const value = challenge.kind === "sentence" ? state.sentence.join("|") : state.selected;
+      const answer = challenge.kind === "sentence" ? challenge.answer.join("|") : challenge.answer;
+      if (value === answer) {
+        fillGardenCan(task);
+        return;
+      }
+      state.message = "Почти! Попробуй ещё раз.";
+      wrong(button);
+    }
+
+    function fillGardenCan(task) {
+      const state = getGardenState(task);
+      if (state.ready || state.stage >= 5) return;
+      state.ready = true;
+      state.message = "水来了！Нажми «浇花», чтобы полить цветочек.";
+      renderTask(task);
+    }
+
+    function waterGarden(task, button) {
+      const state = getGardenState(task);
+      if (!state.ready || state.stage >= 5) return;
+      state.ready = false;
+      state.stage += 1;
+      state.selected = "";
+      state.sentence = [];
+      state.drops = true;
+      state.justGrew = true;
+      state.message = state.stage >= 5 ? "Цветок вырос! Открылась новая грядка!" : "Цветок подрос! Ответь на следующее задание.";
+      if (state.stage >= 5) finishGardenBed(task, button);
+      renderTask(task);
+      const gardenKey = key();
+      setTimeout(() => {
+        if (key() !== gardenKey) return;
+        state.drops = false;
+        state.justGrew = false;
+        renderTask(task);
+      }, 760);
+    }
+
+    function finishGardenBed(task, source) {
+      const state = getGardenState(task);
+      if (!state.completed.includes(state.bed)) state.completed.push(state.bed);
+      if (!state.awarded.includes(state.bed)) {
+        state.awarded.push(state.bed);
+        stars += 1;
+        animateStarToBank(source);
+        updateStars();
+      }
+      if (state.completed.length >= task.beds.length) {
+        solved[key()] = true;
+        state.message = "Сад 小象嘟嘟 вырос! Все цветы раскрылись.";
+      }
+    }
+
+    function nextGardenBed(task) {
+      const state = getGardenState(task);
+      if (state.bed < task.beds.length - 1) {
+        state.bed += 1;
+        state.stage = 0;
+        state.ready = false;
+        state.selected = "";
+        state.sentence = [];
+        state.message = "Открылась новая грядка! Ответь правильно, чтобы наполнить лейку.";
+      } else {
+        state.completed = task.beds.map((_, index) => index);
+      }
+      renderTask(task);
+    }
+
+    function restartGarden(task) {
+      const awarded = gardenState.awarded || [];
+      gardenState = {
+        key: key(),
+        bed: 0,
+        stage: 0,
+        ready: false,
+        selected: "",
+        sentence: [],
+        message: "Сад начался заново. Ответь правильно, чтобы наполнить лейку.",
+        completed: [],
+        awarded
+      };
+      renderTask(task);
+    }
+
+    function dinnerBubbleText(task) {
+      const animalIndex = dinnerWishState.order?.[dinnerWishState.current] ?? dinnerWishState.current;
+      const animal = task.animals[animalIndex] || task.animals[task.animals.length - 1];
+      return `${animal.name}：我想吃${animal.wants.join("和")}。`;
+    }
+
+    function dinnerBubblePinyin(task) {
+      const animalIndex = dinnerWishState.order?.[dinnerWishState.current] ?? dinnerWishState.current;
+      const animal = task.animals[animalIndex] || task.animals[task.animals.length - 1];
+      const name = metaFor(animal.name).pinyin || animal.name;
+      const dishes = animal.wants.map(word => metaFor(word).pinyin || word).join(" hé ");
+      return `${name}: wǒ xiǎng chī ${dishes}.`;
+    }
+
+    function dinnerBubbleTranslation(task) {
+      const animalIndex = dinnerWishState.order?.[dinnerWishState.current] ?? dinnerWishState.current;
+      const animal = task.animals[animalIndex] || task.animals[task.animals.length - 1];
+      const name = metaFor(animal.name).russian || animal.name;
+      const dishes = animal.wants.map(word => metaFor(word).russian || word).join(" и ");
+      return `${name}: я хочу съесть ${dishes}.`;
+    }
+
+    function dinnerBubbleMarkup(task) {
+      return `<span class="bubble-zh">${dinnerBubbleText(task)}</span><span class="bubble-pinyin">${dinnerBubblePinyin(task)}</span><span class="bubble-translation">${dinnerBubbleTranslation(task)}</span>`;
+    }
+
+    function chooseDinnerDish(button, task) {
+      const animalIndex = dinnerWishState.order?.[dinnerWishState.current] ?? dinnerWishState.current;
+      const animal = task.animals[animalIndex];
+      if (!animal) {
+        complete(button);
+        return;
+      }
+      const wanted = animal.wants.includes(button.dataset.value);
+      if (!wanted) {
+        wrong(button);
+        return;
+      }
+      const servedForAnimal = dinnerWishState.served[animalIndex] || [];
+      if (servedForAnimal.includes(button.dataset.value)) return;
+      servedForAnimal.push(button.dataset.value);
+      dinnerWishState.served[animalIndex] = servedForAnimal;
+      button.classList.add("correct");
+      addDinnerDish(button);
+      if (servedForAnimal.length >= animal.wants.length) {
+        dinnerWishState.current += 1;
+        const bubble = document.getElementById("dinnerBubble");
+        if (bubble && dinnerWishState.current < dinnerWishState.order.length) {
+          bubble.innerHTML = dinnerBubbleMarkup(task);
+          updateTextToggles();
+          els.feedback.textContent = "Отлично! Следующее животное выбирает блюдо.";
+        } else {
+          if (bubble) bubble.innerHTML = `<span class="bubble-zh">大家一起吃晚饭。</span><span class="bubble-pinyin">Dàjiā yìqǐ chī wǎnfàn.</span><span class="bubble-translation">Все вместе ужинают.</span>`;
+          updateTextToggles();
+          complete(button);
+        }
+      }
+    }
+
+    function addDinnerDish(button) {
+      const table = document.getElementById("dinnerTable");
+      if (!table) return;
+      const img = document.createElement("img");
+      img.className = "served-dish";
+      img.src = button.dataset.src;
+      img.alt = button.dataset.value;
+      const count = table.querySelectorAll(".served-dish").length;
+      img.style.left = `${24 + (count % 4) * 15}%`;
+      img.style.top = `${48 + Math.floor(count / 4) * 16}%`;
+      img.style.zIndex = dinnerDishLayer++;
+      table.appendChild(img);
+      makeDinnerDishDraggable(img);
+    }
+
+    function makeDinnerDishDraggable(dish) {
+      dish.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        dish.setPointerCapture(event.pointerId);
+        const table = document.getElementById("dinnerTable");
+        if (table) {
+          const tableRect = table.getBoundingClientRect();
+          const dishRect = dish.getBoundingClientRect();
+          dish.dataset.grabX = String(((event.clientX - dishRect.left) / tableRect.width) * 100);
+          dish.dataset.grabY = String(((event.clientY - dishRect.top) / tableRect.height) * 100);
+        }
+        dish.style.zIndex = dinnerDishLayer++;
+      });
+      dish.addEventListener("pointermove", event => {
+        if (event.buttons !== 1 && event.pointerType !== "touch") return;
+        moveDinnerDish(dish, event.clientX, event.clientY);
+      });
+      dish.addEventListener("pointerup", event => {
+        dish.releasePointerCapture(event.pointerId);
+      });
+    }
+
+    function moveDinnerDish(dish, clientX, clientY) {
+      const table = document.getElementById("dinnerTable");
+      if (!table) return;
+      const rect = table.getBoundingClientRect();
+      const grabX = Number(dish.dataset.grabX || 0);
+      const grabY = Number(dish.dataset.grabY || 0);
+      const x = Math.max(2, Math.min(86, ((clientX - rect.left) / rect.width) * 100 - grabX));
+      const y = Math.max(28, Math.min(82, ((clientY - rect.top) / rect.height) * 100 - grabY));
+      dish.style.left = `${x}%`;
+      dish.style.top = `${y}%`;
+    }
+
+    function dressElephant(button) {
+      const stage = document.getElementById("dressStage");
+      if (!stage) return;
+      const img = document.createElement("img");
+      img.className = "dressed-item";
+      img.src = button.dataset.src;
+      img.alt = button.dataset.word;
+      const size = clothingSize(button.dataset.word);
+      img.style.setProperty("--item-width", size.width);
+      img.style.left = size.left;
+      img.style.top = size.top;
+      stage.appendChild(img);
+      makeDressItemDraggable(img);
+      button.classList.add("correct");
+      els.feedback.textContent = `穿 ${button.dataset.word}`;
+    }
+
+    function clothingSize(word) {
+      if (["围巾", "领带", "腰带"].includes(word)) return { width: "30%", left: "50%", top: word === "腰带" ? "63%" : "39%" };
+      if (["裤子", "背带裤"].includes(word)) return { width: "40%", left: "50%", top: "65%" };
+      if (["裙子", "大衣"].includes(word)) return { width: "48%", left: "50%", top: "55%" };
+      return { width: "42%", left: "50%", top: "50%" };
+    }
+
+    function makeDressItemDraggable(item) {
+      item.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        item.setPointerCapture(event.pointerId);
+        moveDressItem(item, event.clientX, event.clientY);
+      });
+      item.addEventListener("pointermove", event => {
+        if (event.buttons !== 1 && event.pointerType !== "touch") return;
+        moveDressItem(item, event.clientX, event.clientY);
+      });
+      item.addEventListener("pointerup", event => {
+        item.releasePointerCapture(event.pointerId);
+      });
+    }
+
+    function moveDressItem(item, clientX, clientY) {
+      const stage = document.getElementById("dressStage");
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const x = Math.max(8, Math.min(92, ((clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(8, Math.min(92, ((clientY - rect.top) / rect.height) * 100));
+      item.style.left = `${x}%`;
+      item.style.top = `${y}%`;
+    }
+
+    function showHighlight(source, directX, directY) {
+      const value = typeof source === "string" ? source : source.dataset.value;
+      const x = directX || source.dataset.x;
+      const y = directY || source.dataset.y;
+      els.taskBody.querySelectorAll(".vocab-btn").forEach(item => item.classList.remove("correct"));
+      if (typeof source !== "string") source.classList.add("correct");
+      els.hotspots.innerHTML = `<div class="page-highlight" data-label="${value}" style="left:${x}%; top:${y}%;"></div>`;
+      els.feedback.textContent = `Смотри на странице: ${value}`;
+    }
+
+    function next() {
+      if (showCover) {
+        showCover = false;
+        chapterIndex = 0;
+        taskIndex = 0;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const chapter = chapters[chapterIndex];
+      const tasks = getTasks(chapter);
+      if (taskIndex < tasks.length - 1) {
+        taskIndex += 1;
+      } else if (chapterIndex < chapters.length - 1) {
+        chapterIndex += 1;
+        taskIndex = 0;
+      } else {
+        showResult();
+        return;
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function prev() {
+      if (showCover) return;
+      if (taskIndex > 0) {
+        taskIndex -= 1;
+      } else if (chapterIndex > 0) {
+        chapterIndex -= 1;
+        taskIndex = getTasks(chapters[chapterIndex]).length - 1;
+      } else {
+        showCover = true;
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showResult() {
+      const total = chapters.reduce((sum, chapter) => sum + getTasks(chapter).length, 0);
+      els.game.classList.add("hide");
+      els.result.classList.add("show");
+      els.finalScore.textContent = `Твой результат: ${stars} из ${total} звёздочек. Можно пройти ещё раз и собрать больше!`;
+    }
+
+    function restart() {
+      showCover = true;
+      chapterIndex = 0;
+      taskIndex = 0;
+      stars = 0;
+      solved = {};
+      parkShopState = { key: "", items: [], nextId: 1, layer: 10 };
+      els.result.classList.remove("show");
+      els.game.classList.remove("hide");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    els.nextBtn.addEventListener("click", next);
+    els.prevBtn.addEventListener("click", prev);
+    els.coverStart.addEventListener("click", next);
+    els.togglePinyin.addEventListener("click", togglePinyin);
+    els.toggleTranslation.addEventListener("click", toggleTranslation);
+    els.restartTop.addEventListener("click", restart);
+    els.restartEnd.addEventListener("click", restart);
+    render();
+  </script>
+</body>
+</html>
