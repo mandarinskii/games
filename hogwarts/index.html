@@ -54,7 +54,7 @@ aside,dialog{background:linear-gradient(155deg,#172e41,#0d1d2b 75%);border:1px s
 <aside aria-label="Управление игрой">
 
 <section id="playing" hidden><h2 id="turn"></h2><div class="dice" id="dice" aria-label="Кубик">⚄</div><button class="primary wide" id="roll">Бросить кубик</button><p class="status subtle" id="status" role="status"></p><ul class="players" id="players"></ul></section>
-<label class="pinyin-switch rule-switch"><input type="checkbox" id="stayOnWrong" role="switch"> При ошибке остаться на клетке</label><details class="rules"><summary>Как играть</summary><p>Бросайте кубик по очереди. После остановки выберите ответ. За верный ответ фишка идёт ещё на одну клетку. После трансфигурации фишка остаётся там, куда её перенёс портал. Если включить «При ошибке остаться на клетке», особая клетка срабатывает только после правильного ответа. Кто первым доберётся до финиша, побеждает.</p></details>
+<label class="pinyin-switch rule-switch"><input type="checkbox" id="stayOnWrong" role="switch"> При ошибке остаться на клетке</label><details class="rules"><summary>Как играть</summary><p>Бросайте кубик по очереди. После остановки выберите ответ. После ответа выполните действие клетки. Фишка завершает ход на этой клетке или там, куда её перенесло действие. Если включить «При ошибке остаться на клетке», особая клетка срабатывает только после правильного ответа. Кто первым доберётся до финиша, побеждает.</p></details>
 </aside></div></main>
 <dialog id="quiz" aria-labelledby="question"><img id="still" class="still" alt="Кадр из фильма о Гарри Поттере"><div class="card"><div class="quiz-meta"><p id="quizMeta" class="subtle"></p><label class="pinyin-switch"><input type="checkbox" id="pinyin" checked> Показывать пиньинь</label></div><h2 id="question"></h2><div class="choices" id="choices"></div><p id="feedback" class="feedback" role="status" hidden></p><button id="continueGame" class="primary wide" hidden>Продолжить</button></div></dialog>
 <dialog id="victory" aria-labelledby="winner"><div class="card win"><p class="win-icon">🏆</p><h2 id="winner"></h2><p id="winStats"></p><div class="actions win-actions"><button class="primary" id="again">Начать заново</button><button id="winMenu">В меню</button></div></div></dialog>
@@ -412,7 +412,7 @@ function answerQuestion(button){
   const feedback=byId('feedback');
   const success=isPortal(people[active].pos)
     ?'✨ Верно! Портал перенесёт фишку на другую клетку.'
-    :'✨ Верно! Один шаг вперёд.';
+    :'✨ Верно!';
   feedback.textContent=correct?success:'Правильный ответ';
   if(!correct){
     const answerText=document.createElement('span');
@@ -446,7 +446,7 @@ byId('continueGame').addEventListener('click',async()=>{
   const effect=stay?undefined:effects.get(p.pos);
   const portal=isPortal(p.pos);
   let message='Кубик переходит к следующему игроку.';
-  if(correct)message='✨ Верный ответ: шаг вперёд.';
+  if(correct)message='✨ Верный ответ. Ход завершён.';
   if(stay)message='Фишка остаётся на клетке '+p.pos+'.';
   if(effect){
     const [move,description]=effect;
@@ -462,7 +462,6 @@ byId('continueGame').addEventListener('click',async()=>{
     if(move==='skip')p.skip=true;
     else await walk(p.pos+move,portal);
   }
-  if(correct&&!portal&&p.pos<40)await walk(p.pos+1);
   if(p.pos===40){finish();return;}
   const skipped=[];
   do{
