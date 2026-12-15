@@ -1,7 +1,7 @@
-.mp-game-logo{display:block;position:relative;flex:0 1 auto;width:clamp(170px,24vw,285px);max-width:100%;aspect-ratio:480/75;margin:0 0 8px;filter:drop-shadow(0 2px 6px #0007)}
+.mp-game-logo{display:block;position:relative;flex:0 1 auto;width:clamp(120px,17vw,195px);max-width:100%;aspect-ratio:480/75;margin:0 0 8px;filter:drop-shadow(0 2px 6px #0007)}
 .mp-game-logo img{position:absolute;inset:0;width:100%;height:auto;max-width:none;display:block;pointer-events:none}
 .mp-game-logo .mp-logo-word{clip-path:inset(0 19% 0 0);transform:scale(.92);transform-origin:75% 50%}
 .mp-game-logo .mp-logo-play{clip-path:inset(0 0 0 81%)}
 .mp-game-logo.mp-logo-centered{margin-inline:auto}
 @media print{.mp-game-logo:not(.mp-print-logo){display:none!important}}
-.mp-game-logo.mp-print-logo{width:160px;margin-bottom:4px}
+.mp-game-logo.mp-print-logo{width:125px;margin-bottom:4px}
