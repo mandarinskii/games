@@ -54,9 +54,9 @@ aside,dialog{background:linear-gradient(155deg,#172e41,#0d1d2b 75%);border:1px s
 <aside aria-label="Управление игрой">
 
 <section id="playing" hidden><h2 id="turn"></h2><div class="dice" id="dice" aria-label="Кубик">⚄</div><button class="primary wide" id="roll">Бросить кубик</button><p class="status subtle" id="status" role="status"></p><ul class="players" id="players"></ul></section>
-<label class="pinyin-switch rule-switch"><input type="checkbox" id="stayOnWrong" role="switch"> При ошибке остаться на клетке</label><details class="rules"><summary>Как играть</summary><p>Бросайте кубик по очереди. После остановки выберите ответ. После ответа выполните действие клетки. Фишка завершает ход на этой клетке или там, куда её перенесло действие. Если включить «При ошибке остаться на клетке», особая клетка срабатывает только после правильного ответа. Кто первым доберётся до финиша, побеждает.</p></details>
+<label class="pinyin-switch rule-switch"><input type="checkbox" id="stayOnWrong" role="switch"> При ошибке вернуться назад</label><details class="rules"><summary>Как играть</summary><p>Бросайте кубик по очереди. После остановки выберите ответ. После ответа выполните действие клетки. Фишка завершает ход на этой клетке или там, куда её перенесло действие. Если включить «При ошибке вернуться назад», при неверном ответе или пропуске вопроса фишка возвращается туда, где стояла до броска, и эффект клетки не срабатывает. Кто первым доберётся до финиша, побеждает.</p></details>
 </aside></div></main>
-<dialog id="quiz" aria-labelledby="question"><img id="still" class="still" alt="Кадр из фильма о Гарри Поттере"><div class="card"><div class="quiz-meta"><p id="quizMeta" class="subtle"></p><label class="pinyin-switch"><input type="checkbox" id="pinyin" checked> Показывать пиньинь</label></div><h2 id="question"></h2><div class="choices" id="choices"></div><p id="feedback" class="feedback" role="status" hidden></p><button id="continueGame" class="primary wide" hidden>Продолжить</button></div></dialog>
+<dialog id="quiz" aria-labelledby="question"><img id="still" class="still" alt="Кадр из фильма о Гарри Поттере"><div class="card"><div class="quiz-meta"><p id="quizMeta" class="subtle"></p><label class="pinyin-switch"><input type="checkbox" id="pinyin" checked> Показывать пиньинь</label></div><h2 id="question"></h2><div class="choices" id="choices"></div><p id="feedback" class="feedback" role="status" hidden></p><button id="skipQuestion" class="wide" type="button" hidden>Пропустить вопрос</button><button id="continueGame" class="primary wide" hidden>Продолжить</button></div></dialog>
 <dialog id="victory" aria-labelledby="winner"><div class="card win"><p class="win-icon">🏆</p><h2 id="winner"></h2><p id="winStats"></p><div class="actions win-actions"><button class="primary" id="again">Начать заново</button><button id="winMenu">В меню</button></div></div></dialog>
 <script>
 'use strict';
@@ -382,6 +382,7 @@ function showQuestion(){
   byId('still').style.objectPosition=photoIndex===6?'center 35%':photoIndex===11?'center 46%':'center';
   byId('feedback').hidden=true;
   byId('continueGame').hidden=true;
+  byId('skipQuestion').hidden=!stayOnWrong.checked;
   const options=byId('choices');
   options.replaceChildren();
   for(const label of shuffle([answer,wrong1,wrong2])){
@@ -402,7 +403,8 @@ function answerQuestion(button){
   if(answered)return;
   answered=true;
   const answer=currentQuestion[1];
-  correct=button.dataset.answer==='true';
+  correct=button?.dataset.answer==='true';
+  byId('skipQuestion').hidden=true;
   for(const option of byId('choices').children){
     option.disabled=true;
     if(option.dataset.answer==='true')option.className='correct';
@@ -422,7 +424,7 @@ function answerQuestion(button){
     if(stayOnWrong.checked){
       const rule=document.createElement('span');
       rule.style.display='block';
-      rule.textContent='Фишка остаётся на этой клетке.';
+      rule.textContent='Фишка вернётся туда, где стояла до броска.';
       feedback.append(rule);
     }
   }
@@ -430,6 +432,7 @@ function answerQuestion(button){
   byId('continueGame').hidden=false;
   byId('continueGame').focus();
 }
+byId('skipQuestion').addEventListener('click',()=>answerQuestion());
 function finish(){
   const p=people[active];
   byId('winner').textContent=p.name+' — в Хогвартсе!';
@@ -442,12 +445,16 @@ byId('continueGame').addEventListener('click',async()=>{
   if(!quiz.open||!answered)return;
   quiz.close();
   const p=people[active];
-  const stay=!correct&&stayOnWrong.checked;
-  const effect=stay?undefined:effects.get(p.pos);
+  const returnOnError=!correct&&stayOnWrong.checked;
+  const effect=returnOnError?undefined:effects.get(p.pos);
   const portal=isPortal(p.pos);
   let message='Кубик переходит к следующему игроку.';
   if(correct)message='✨ Верный ответ. Ход завершён.';
-  if(stay)message='Фишка остаётся на клетке '+p.pos+'.';
+  if(returnOnError){
+    message=rollOrigin===0?'Фишка возвращается на старт.':'Фишка возвращается на клетку '+rollOrigin+'.';
+    note(message);
+    await walk(rollOrigin);
+  }
   if(effect){
     const [move,description]=effect;
     message=description;
@@ -479,6 +486,7 @@ byId('continueGame').addEventListener('click',async()=>{
 byId('roll').addEventListener('click',async()=>{
   if(locked)return;
   locked=true;
+  rollOrigin=people[active].pos;
   render();
   const dice=byId('dice'), result=1+Math.floor(Math.random()*6);
   dice.classList.add('rolling');
@@ -509,6 +517,7 @@ byId('setup').addEventListener('submit',event=>{
   startRound();
 });
 let lastOpeningQuestion;
+let rollOrigin=0;
 function shuffleDeck(){
   deck=shuffle(questions);
   const last=deck.length-1;
