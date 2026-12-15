@@ -116,6 +116,15 @@ footer small{opacity:1}footer .foot{font-size:13px}
 @media(max-width:590px){.cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.cover{height:115px}.cover-icon{width:70px;height:70px;font-size:40px}.cover-icon img{width:49px;height:49px}}
 </style>
 <link rel="stylesheet" href="../shared/game-brand.css"><style>.logo .mp-game-logo:last-child{margin:0;padding:0;background:none;transform:none;border-radius:0}</style>
+<style>
+.game-card{color:inherit;text-decoration:none}
+.game-card:focus-visible{outline:3px solid #576320;outline-offset:4px}
+.game-card:hover h3,.game-card:focus-visible h3{text-decoration:underline;text-underline-offset:.16em}
+.game-card .cover{height:auto;aspect-ratio:16/9;display:block;background:#e8e8d9}
+.game-card .cover img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(1.2px) saturate(.86);transform:scale(1.025)}
+.game-card .cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#f9f4dc0b,#33381827)}
+@media(prefers-reduced-motion:reduce){.game-card{transition:none}.game-card:hover{transform:none}}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="shell header-inner">
@@ -140,40 +149,143 @@ footer small{opacity:1}footer .foot{font-size:13px}
 <script>
 "use strict";
 const games=[
-{"name":"霍格沃茨之旅 — Дорога в Хогвартс","description":"Бросайте кубик, двигайте фишки и отвечайте на простые вопросы по фильмам на китайском. От 1 до 6 игроков, пиньинь можно отключить.","level":"Начальный","topic":"Культура","emoji":"🪄","cover":"dice","url":"../hogwarts/","type":"Интерактивная игра"},
-{name:"你去海边带什么？",description:"Что возьмёшь с собой на море? Интерактивная игра для тренировки китайской лексики.",level:"Начальный",topic:"Лексика",emoji:"🏖️",cover:"beach",url:"../",type:"Интерактивная игра"},
-{name:"Прописи иероглифов",description:"Создавай свои прописи: порядок черт, пиньинь, тренировка написания и листы для печати.",level:"Начальный",topic:"Лексика",emoji:"✍️",cover:"hanzi",url:"../propisi/",type:"Генератор прописей"},
-{name:"端午节 — Праздник драконьих лодок",description:"Шесть уровней: викторина о празднике, слова, фонетика, предложения и фабрика цзунцзы. Играй самостоятельно или командами.",level:"Начальный",topic:"Культура",emoji:"🐉",cover:"duanwu",url:"../duanwu/",type:"Интерактивная игра"},
-{name:"冰箱里的食物 — Продукты в холодильнике",description:"Четыре режима: собирай продукты, проверяй срок годности, расставляй их на полках и выполняй просьбы голодного холодильника на слух.",level:"Начальный",topic:"Лексика",emoji:"🥛",cover:"fridge",url:"../fridge/",type:"Интерактивная игра"},
-{name:"Талисман-трекер на урок",description:"Обсуждай дату, погоду и настроение, создавай талисман, отмечай баллы и заполняй календарь стикерами.",level:"Начальный",topic:"Разговорная практика",emoji:"✨",cover:"tracker",url:"../lesson-tracker/",type:"Интерактивный трекер"},
-{name:"小象嘟嘟的一天 — День слонёнка Дуду",description:"Проживи день со слонёнком Дуду: читай историю, одевай героя, поливай сад и выполняй задания по китайскому языку.",level:"Начальный",topic:"Чтение",emoji:"🐘",cover:"dudu",url:"../dudu/",type:"Интерактивная книга"},
-{name:"Кубики: иероглифы и пиньинь",description:"Бросай кубик, читай слова, закрашивай клетки и находи пары. Три игровых листа с настройкой слов для учителя.",level:"Начальный",topic:"Чтение",emoji:"🎲",cover:"dice",url:"../dice-review/",type:"Интерактивная игра"},
-{name:"月份树 — Дерево месяцев",description:"Собери дерево из 12 месяцев: размещай китайские карточки на нужных листьях и повторяй названия с пиньинем или без подсказок.",level:"Начальный",topic:"Лексика",emoji:"🌳",cover:"months",url:"../months-tree/",type:"Интерактивная игра"},
-{name:"Discover China — повторение Unit 7",description:"Три игры: найди лишнее слово, восстанови диалог «Поход в кино» и выбери правильный пиньинь. Собирай до 100 баллов.",level:"Начальный",topic:"Лексика",emoji:"🎯",cover:"discover",url:"../discover-china-unit-7/",type:"Интерактивная игра"},
-{name:"Гонка иероглифов",description:"Играй вдвоём: бросай кубик, пиши или читай слова и двигайся к финишу. Темы HSK 1–2 и свои наборы слов.",level:"Начальный",topic:"Лексика",emoji:"🏁",cover:"race",url:"../character-race/",type:"Игра для двоих"},
-{name:"Иероглиф-ралли",description:"Читай иероглифы на скорость и передавай шайбу сопернику. Игра для двух учеников: свои знаки, подсказки тонов и время на ответ.",level:"Начальный",topic:"Чтение",emoji:"🏒",cover:"rally",url:"../kanji-rally/",type:"Игра для двоих"},
-{name:"Китайские палочки",description:"Бери от 1 до 3 палочек, читай слова и оставь сопернику последнюю. Игра для двух учеников со своим списком лексики.",level:"Начальный",topic:"Чтение",emoji:"🥢",cover:"sticks",url:"../chinese-sticks/",type:"Игра для двоих"}
+  {
+    "name": "Дорога в Хогвартс · 霍格沃茨之旅",
+    "description": "Потренировать чтение простых вопросов на китайском и вспомнить фильмы о Гарри Поттере. Ходилка с кубиком для 1–6 игроков, с пиньинем или без.",
+    "url": "../hogwarts/",
+    "slug": "hogwarts",
+    "level": "Начальный",
+    "topic": "Культура"
+  },
+  {
+    "name": "Пляжная сумка · 你去海边带什么？",
+    "description": "Повторить летнюю лексику по-китайски. Собрать пляжную сумку и вспомнить, как называются вещи, которые берут к морю.",
+    "url": "../",
+    "slug": "beach",
+    "level": "Начальный",
+    "topic": "Лексика"
+  },
+  {
+    "name": "Прописи китайских иероглифов",
+    "description": "Потренировать написание иероглифов и порядок черт. Собрать лист со своими знаками и пиньинем и распечатать его.",
+    "url": "../propisi/",
+    "slug": "propisi",
+    "level": "Начальный",
+    "topic": "Лексика"
+  },
+  {
+    "name": "Праздник драконьих лодок · 端午节",
+    "description": "Узнать больше о празднике Дуаньу, повторить тематические слова, потренировать произношение и собрать предложения.",
+    "url": "../duanwu/",
+    "slug": "duanwu",
+    "level": "Начальный",
+    "topic": "Культура"
+  },
+  {
+    "name": "Продукты в холодильнике · 冰箱里的食物",
+    "description": "Повторить названия продуктов и понимать просьбы о еде на слух. Найти нужные продукты, проверить сроки годности и разложить всё по полкам.",
+    "url": "../fridge/",
+    "slug": "fridge",
+    "level": "Начальный",
+    "topic": "Лексика"
+  },
+  {
+    "name": "Талисман урока: дата, погода и настроение",
+    "description": "Поговорить по-китайски о дате, погоде и настроении. Выбрать талисман урока и отмечать свои успехи.",
+    "url": "../lesson-tracker/",
+    "slug": "lesson-tracker",
+    "level": "Начальный",
+    "topic": "Разговорная практика"
+  },
+  {
+    "name": "День слонёнка Дуду · 小象嘟嘟的一天",
+    "description": "Потренировать чтение простых фраз о распорядке дня, одежде и саде. Читать историю Дуду и выполнять задания по сюжету.",
+    "url": "../dudu/",
+    "slug": "dudu",
+    "level": "Начальный",
+    "topic": "Чтение"
+  },
+  {
+    "name": "Кубики: чтение иероглифов и пиньиня",
+    "description": "Повторить чтение слов: бросать кубик, читать иероглифы и пиньинь, закрашивать клетки и искать пары.",
+    "url": "../dice-review/",
+    "slug": "dice-review",
+    "level": "Начальный",
+    "topic": "Чтение"
+  },
+  {
+    "name": "Дерево месяцев · 月份树",
+    "description": "Выучить названия 12 месяцев и потренировать их порядок. Разложить карточки по листьям дерева с подсказками или без.",
+    "url": "../months-tree/",
+    "slug": "months-tree",
+    "level": "Начальный",
+    "topic": "Лексика"
+  },
+  {
+    "name": "Поход в кино · Discover China, урок 7",
+    "description": "Повторить слова из урока 7, восстановить диалог о походе в кино и выбрать правильный пиньинь.",
+    "url": "../discover-china-unit-7/",
+    "slug": "discover-china-unit-7",
+    "level": "Начальный",
+    "topic": "Лексика"
+  },
+  {
+    "name": "Гонка иероглифов: чтение и письмо",
+    "description": "Потренировать чтение или написание слов в гонке на двоих. Можно взять лексику HSK 1–2 или ввести свой список.",
+    "url": "../character-race/",
+    "slug": "character-race",
+    "level": "Начальный",
+    "topic": "Лексика"
+  },
+  {
+    "name": "Иероглиф-ралли: чтение на скорость",
+    "description": "Потренировать чтение иероглифов и произношение тонов. Распознавать знаки на время и передавать шайбу сопернику.",
+    "url": "../kanji-rally/",
+    "slug": "kanji-rally",
+    "level": "Начальный",
+    "topic": "Чтение"
+  },
+  {
+    "name": "Китайские палочки: повторение слов",
+    "description": "Повторить лексику вслух в игре на двоих. Брать по 1–3 палочки, читать слова и постараться оставить сопернику последнюю.",
+    "url": "../chinese-sticks/",
+    "slug": "chinese-sticks",
+    "level": "Начальный",
+    "topic": "Чтение"
+  }
 ];
 const grid=document.getElementById("games"),empty=document.getElementById("empty"),counter=document.getElementById("counter");
 const search=document.getElementById("search"),level=document.getElementById("level"),topic=document.getElementById("topic");
 function render(){
  const q=search.value.trim().toLocaleLowerCase("ru");
- const matches=games.filter(g=>(!q||(g.name+" "+g.description+" "+g.topic+" "+g.type).toLocaleLowerCase("ru").includes(q))&&(!level.value||g.level===level.value)&&(!topic.value||g.topic===topic.value));
+ const matches=games.filter(g=>(!q||(g.name+" "+g.description+" "+g.topic).toLocaleLowerCase("ru").includes(q))&&(!level.value||g.level===level.value)&&(!topic.value||g.topic===topic.value));
  grid.replaceChildren();
  for(const g of matches){
-  const card=document.createElement("article");card.className="game-card";
-  const cover=document.createElement("div");cover.className="cover "+g.cover;
-  const stamp=document.createElement("span");stamp.className="cover-stamp";stamp.textContent=g.type;
-  const visual=document.createElement("span");visual.className="cover-icon";if(g.cover==="hanzi"){const img=document.createElement("img");img.src="./assets/book.webp";img.alt="";img.loading="lazy";visual.append(img)}else{visual.textContent=g.emoji;}
-  const corner=document.createElement("span");corner.className="corner";corner.textContent="✳";
-  cover.append(stamp,visual,corner);
-  const body=document.createElement("div");body.className="card-body";
-  const title=document.createElement("h3");title.textContent=g.name;
-  const desc=document.createElement("p");desc.textContent=g.description;
-  const bottom=document.createElement("div");bottom.className="card-bottom";
-  const meta=document.createElement("span");meta.className="card-meta";meta.textContent=g.level+" · "+g.topic;
-  const a=document.createElement("a");a.className="card-link";a.href=g.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="ОТКРЫТЬ ↗";a.setAttribute("aria-label","Открыть "+g.name);
-  bottom.append(meta,a);body.append(title,desc,bottom);card.append(cover,body);grid.append(card);
+  const card=document.createElement("a");
+  card.className="game-card";
+  card.href=g.url;
+  const cover=document.createElement("div");
+  cover.className="cover";
+  const picture=document.createElement("img");
+  picture.src="./assets/previews/"+g.slug+".jpg";
+  picture.alt="";
+  picture.width=800;
+  picture.height=449;
+  picture.loading="lazy";
+  picture.decoding="async";
+  cover.append(picture);
+  const body=document.createElement("div");
+  body.className="card-body";
+  const title=document.createElement("h3");
+  title.textContent=g.name;
+  const desc=document.createElement("p");
+  desc.textContent=g.description;
+  const meta=document.createElement("span");
+  meta.className="card-meta";
+  meta.textContent=g.level+" · "+g.topic;
+  body.append(title,desc,meta);
+  card.append(cover,body);
+  grid.append(card);
  }
  counter.textContent=matches.length+" из "+games.length;empty.hidden=matches.length>0;
 }
