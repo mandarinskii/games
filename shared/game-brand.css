@@ -3,4 +3,5 @@
 .mp-game-logo .mp-logo-word{clip-path:inset(0 19% 0 0);transform:scale(.92);transform-origin:75% 50%}
 .mp-game-logo .mp-logo-play{clip-path:inset(0 0 0 81%)}
 .mp-game-logo.mp-logo-centered{margin-inline:auto}
-@media print{.mp-game-logo{display:none!important}}
+@media print{.mp-game-logo:not(.mp-print-logo){display:none!important}}
+.mp-game-logo.mp-print-logo{width:160px;margin-bottom:4px}
