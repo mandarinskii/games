@@ -1044,12 +1044,7 @@
             <input id="playerTwoInput" type="text" maxlength="24" value="Ученик 2" />
           </label>
           <div class="panel-title" style="font-size: 19px; margin-top: 18px;">Количество палочек</div>
-          <div class="choice-row" role="radiogroup" aria-label="Количество палочек">
-            <label class="radio-card"><input type="radio" name="stickCount" value="15" checked /><span>15</span></label>
-            <label class="radio-card"><input type="radio" name="stickCount" value="20" /><span>20</span></label>
-            <label class="radio-card"><input type="radio" name="stickCount" value="25" /><span>25</span></label>
-            <label class="radio-card"><input type="radio" name="stickCount" value="30" /><span>30</span></label>
-          </div>
+          <output id="vocabularyCount" class="score-pill" aria-live="polite">0</output>
           <p class="hint">Побеждает тот, кто оставит сопернику последнюю палочку. За ход можно нажать 1, 2 или 3 палочки.</p>
           <div class="button-row">
             <button id="startBtn" type="button">Старт</button>
@@ -1064,7 +1059,7 @@
             Список слов
             <textarea id="vocabularyInput" spellcheck="false"></textarea>
           </label>
-          <p class="hint">Формат: только иероглифы. Можно писать через запятую или каждое слово с новой строки. Если слов меньше, чем палочек, они повторятся.</p>
+          <p class="hint">Формат: только иероглифы, через запятую или с новой строки. Одно слово в списке — одна палочка.</p>
         </div>
       </div>
     </section>
@@ -1266,25 +1261,21 @@
       return result;
     }
 
-    function buildStickDeck(vocabulary, count) {
-      const deck = [];
-      while (deck.length < count) {
-        deck.push(...shuffle(vocabulary));
-      }
-      return deck.slice(0, count).map((item, index) => ({ ...item, id: `${item.word}-${index}`, removed: false }));
+    function buildStickDeck(vocabulary) {
+      return shuffle(vocabulary).map((item, index) => ({ ...item, id: `${item.word}-${index}`, removed: false }));
     }
 
     function remainingSticks() {
       return state.sticks.filter((stick) => !stick.removed);
     }
 
-    function selectedStickCount() {
-      return Number(document.querySelector("input[name='stickCount']:checked").value);
+    function updateVocabularyCount() {
+      document.getElementById("vocabularyCount").textContent = parseVocabulary(els.vocabularyInput.value).length;
     }
 
     function startGame() {
       const vocabulary = parseVocabulary(els.vocabularyInput.value);
-      const requestedCount = selectedStickCount();
+      const requestedCount = vocabulary.length;
 
       if (vocabulary.length === 0) {
         els.setupError.textContent = "Добавьте хотя бы одно слово для палочек.";
@@ -1297,7 +1288,7 @@
       ];
       state.currentPlayer = 0;
       state.stickCount = requestedCount;
-      state.sticks = buildStickDeck(vocabulary, requestedCount);
+      state.sticks = buildStickDeck(vocabulary);
       state.sticksRenderedOnce = false;
       state.currentTurnWords = [];
       state.taken = [0, 0];
@@ -1501,9 +1492,12 @@
     }
 
     els.vocabularyInput.value = formatVocabulary(DEFAULT_VOCABULARY);
+    updateVocabularyCount();
+    els.vocabularyInput.addEventListener("input", updateVocabularyCount);
     els.startBtn.addEventListener("click", startGame);
     els.restoreWordsBtn.addEventListener("click", () => {
       els.vocabularyInput.value = formatVocabulary(DEFAULT_VOCABULARY);
+      updateVocabularyCount();
       els.setupError.textContent = "";
     });
     els.restartGameBtn.addEventListener("click", startGame);
