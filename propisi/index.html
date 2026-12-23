@@ -51,6 +51,7 @@
         <fieldset class="worksheet-options"><legend class="field-label">Добавить в прописи</legend>
           <label class="worksheet-option"><input id="orderToggle" type="checkbox" checked><span>Порядок черт</span></label>
           <label class="worksheet-option"><input id="samplesToggle" type="checkbox" checked><span>Образец + пустые клетки<small>Первая строка — образцы, вторая — пустая</small></span></label>
+          <label class="worksheet-option"><input id="sampleOnlyToggle" type="checkbox"><span>Только образец<small>Одна строка образцов без пустой строки</small></span></label>
         </fieldset>
         <div class="two-cols">
           <label><span class="field-label">Сетка</span><select id="gridSelect"><option value="tian">田 — четыре части</option><option value="mi">米 — диагонали</option><option value="square">Квадрат</option></select></label>
@@ -110,7 +111,7 @@
   <script src="stroke-names.js"></script>
   <script src="word-player.js"></script>
   <script src="character-info.js"></script>
-  <script src="app.js"></script>
-  <script src="print-layout.js"></script>
+  <script src="app.js?v=sample-only-1"></script>
+  <script src="print-layout.js?v=sample-only-1"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 let printPreparing=null;
 function closePrintPreview(){document.body.classList.remove('print-preview-open');const root=$('printPages');if(root){root.setAttribute('aria-hidden','true');root.removeAttribute('role');root.removeAttribute('aria-modal');}$('previewPrintBtn').focus();}
 function buildPrintPages(){
-  if(!state.items.length||(!$('orderToggle').checked&&!$('samplesToggle').checked)){document.body.classList.remove('has-print-layout');$('printPages')?.remove();return null;}
+  if(!state.items.length||!worksheetHasContent()){document.body.classList.remove('has-print-layout');$('printPages')?.remove();return null;}
   const wasOpen=document.body.classList.contains('print-preview-open');document.body.classList.remove('print-preview-open');$('printPages')?.remove();
   const root=document.createElement('div');root.id='printPages';root.className='print-pages';root.setAttribute('aria-hidden','true');root.innerHTML='<div class="print-toolbar"><span>Предпросмотр печати · A4</span><div><button id="closePrintPreview" type="button">Закрыть</button><button id="printFromPreview" type="button">Печать / PDF</button></div></div>';document.body.append(root);
   const pages=[];let page,lastGroup=null;
@@ -19,7 +19,7 @@ function buildPrintPages(){
     if(unit.getBoundingClientRect().height>page.body.clientHeight){unit.style.zoom=String((page.body.clientHeight-2)/unit.getBoundingClientRect().height);}
     lastGroup=group;
   });});
-  pages.forEach((p,i)=>{p.footer.textContent=`${i+1} / ${pages.length}`;if(!$('samplesToggle').checked)return;
+  pages.forEach((p,i)=>{p.footer.textContent=`${i+1} / ${pages.length}`;if(!$('samplesToggle').checked||$('sampleOnlyToggle').checked)return;
     const space=p.body.clientHeight-p.items.getBoundingClientRect().height-8;if(space<25)return;
     const rows=Math.max(1,Math.round(space/(18*96/25.4))),columns=Math.max(1,Math.round(p.body.clientWidth/(space/rows))),filler=document.createElement('div');filler.className='print-filler';filler.setAttribute('aria-label','Дополнительные клетки для письма');filler.style.height=`${space}px`;filler.style.gridTemplateColumns=`repeat(${columns},minmax(0,1fr))`;filler.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;filler.innerHTML=Array.from({length:rows*columns},()=>`<div class="cell ${$('gridSelect').value}"></div>`).join('');p.body.append(filler);
   });
@@ -33,6 +33,6 @@ async function preparePrint(){
   try{return await printPreparing;}finally{printPreparing=null;}
 }
 $('previewPrintBtn').onclick=async()=>{const button=$('previewPrintBtn');button.disabled=true;const original=button.textContent;button.textContent='Готовим страницы…';try{const root=await preparePrint();if(root)openPrintPreview(root);}catch{toast('Не удалось подготовить печать. Попробуйте ещё раз.');}finally{button.disabled=$('printBtn').disabled;button.textContent=original;}};
-$('printBtn').onclick=async()=>{const button=$('printBtn');button.disabled=true;try{const root=await preparePrint();if(root)window.print();}catch{toast('Не удалось подготовить печать. Попробуйте ещё раз.');}finally{button.disabled=!state.items.length||(!$('orderToggle').checked&&!$('samplesToggle').checked);}};
+$('printBtn').onclick=async()=>{const button=$('printBtn');button.disabled=true;try{const root=await preparePrint();if(root)window.print();}catch{toast('Не удалось подготовить печать. Попробуйте ещё раз.');}finally{button.disabled=!state.items.length||!worksheetHasContent();}};
 window.addEventListener('beforeprint',()=>{if(!document.querySelector('#worksheetRows .row-content .hint'))buildPrintPages();});
 document.addEventListener('keydown',event=>{if(!document.body.classList.contains('print-preview-open'))return;if(event.key==='Escape'){event.preventDefault();closePrintPreview();}if(event.key==='Tab'){const first=$('closePrintPreview'),last=$('printFromPreview');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
